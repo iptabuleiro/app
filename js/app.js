@@ -194,7 +194,7 @@ document.getElementById('listaCoordBairro').innerHTML=coordBairro.map(function(m
 var cvAtual=null;
 function abrirConversa(tipo,i){var m=(tipo==='igreja'?ministerios:coordBairro)[i];cvAtual={tipo:tipo,i:i,m:m};
   document.getElementById('cvTit').textContent=m[3];
-  document.getElementById('cvCoord').textContent='WhatsApp da equipe: a cadastrar';
+  document.getElementById('cvCoord').textContent='WhatsApp: (82) 99621-0019';
   document.getElementById('cvDispGrupo').hidden=!(tipo==='bairro'&&i>0);
   validarInteresse();abrirSheet('sh-conversa')}
 document.querySelectorAll('#cvDisp button,#cvTurno button').forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
@@ -205,7 +205,7 @@ function enviarInteresse(e){e.preventDefault();if(document.getElementById('cvBtn
   document.getElementById('cvOkTxt').textContent='A equipe vai falar com você pelo WhatsApp, e a confirmação chega no seu e-mail. Antes de qualquer escala vem uma conversa: queremos te conhecer.';
   var bt=document.getElementById('bt-'+cvAtual.tipo+cvAtual.i);bt.innerHTML=CHECK;bt.classList.add('feito');var ln=document.getElementById('ln-'+cvAtual.tipo+cvAtual.i);ln.onclick=null;ln.classList.remove('clic');ln.querySelector(':scope>div>span').textContent='Cadastro enviado · a equipe vai falar com você';
   document.getElementById('cv-form').hidden=true;document.getElementById('cv-ok').hidden=false;sheetAberta.scrollTop=0}
-function duvidaZap(){toast('Abriria o WhatsApp da equipe')}
+function duvidaZap(){window.open('https://wa.me/5582996210019','_blank','noopener')}
 
 /* ===== Crianças no De Graça ===== */
 var crQ=1;
