@@ -88,11 +88,11 @@ Deno.serve(async (req) => {
     const { data: marcou } = await db.from(tabela).update({ confirmado_em: new Date().toISOString() }).eq("id", id).is("confirmado_em", null).select("id");
     if (!marcou?.length) return resp(200, { ok: true, ja: true });
 
-    const user = Deno.env.get("SMTP_USER")!, pass = Deno.env.get("SMTP_PASS")!;
+    const user = (Deno.env.get("SMTP_USER") || "").trim(), pass = (Deno.env.get("SMTP_PASS") || "").replace(/\s+/g, "");
     const c = conteudo(tabela, r);
     try {
       const smtp = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: user, password: pass } } });
-      await smtp.send({ from: `IPT · Igreja Presbiteriana do Tabuleiro <${user}>`, to: email, replyTo: user, subject: c.assunto, html: html(c), content: "auto" });
+      await smtp.send({ from: `IPT Igreja Presbiteriana do Tabuleiro <${user}>`, to: email, replyTo: user, subject: c.assunto, html: html(c), content: "auto" });
       await smtp.close();
     } catch (e) {
       await db.from(tabela).update({ confirmado_em: null }).eq("id", id); // deixa tentar de novo
