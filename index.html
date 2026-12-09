@@ -688,11 +688,11 @@
           <input type="file" id="cFoto" accept="image/*" capture="user" hidden>
         </div>
         <div class="grupo"><label for="cNome">Nome completo *</label><input class="campo" id="cNome" autocomplete="name"></div>
-        <div class="cad-2"><div class="grupo"><label for="cNasc">Nascimento</label><input class="campo" id="cNasc" type="date"></div>
+        <div class="cad-2"><div class="grupo"><label for="cNasc">Nascimento</label><input class="campo cdata" id="cNasc" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
         <div class="grupo"><label for="cCivil">Estado civil</label><select class="campo" id="cCivil"><option></option><option>Solteiro(a)</option><option>Casado(a)</option><option>Separado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div></div>
         <div class="grupo"><label for="cNat">Naturalidade (cidade e estado)</label><input class="campo" id="cNat" placeholder="Ex.: Maceió-AL"></div>
         <div class="grupo"><label for="cCpf">CPF *</label><input class="campo" id="cCpf" inputmode="numeric" placeholder="000.000.000-00"></div>
-        <div class="cad-2"><div class="grupo"><label for="cEsc">Escolaridade</label><select class="campo" id="cEsc"><option></option><option>Fundamental incompleto</option><option>Fundamental completo</option><option>Médio incompleto</option><option>Médio completo</option><option>Superior incompleto</option><option>Superior completo</option><option>Pós-graduação</option></select></div>
+        <div class="cad-1"><div class="grupo"><label for="cEsc">Escolaridade</label><select class="campo" id="cEsc"><option></option><option>Fundamental incompleto</option><option>Fundamental completo</option><option>Médio incompleto</option><option>Médio completo</option><option>Superior incompleto</option><option>Superior completo</option><option>Pós-graduação</option></select></div>
         <div class="grupo"><label for="cProf">Profissão</label><input class="campo" id="cProf"></div></div>
       </section>
       <section class="cad-et" data-et="1" hidden>
@@ -709,8 +709,8 @@
         <div id="cMembro" hidden>
           <div class="grupo"><span class="tit">Como você se tornou membro?</span><div class="chips" id="cAdm"><button type="button">Batismo e profissão de fé</button><button type="button">Profissão de fé</button><button type="button">Transferência</button><button type="button">Jurisdição a pedido</button><button type="button">Jurisdição ex officio</button><button type="button">Não sei</button></div></div>
           <div class="grupo"><label for="cOrigem">De qual igreja ou origem religiosa você veio?</label><input class="campo" id="cOrigem" placeholder="Se for o caso"></div>
-          <div class="cad-2"><div class="grupo"><label for="cBat">Data do batismo</label><input class="campo" id="cBat" type="date"></div>
-          <div class="grupo"><label for="cPf">Data da profissão de fé</label><input class="campo" id="cPf" type="date"></div></div>
+          <div class="cad-2"><div class="grupo"><label for="cBat">Data do batismo</label><input class="campo cdata" id="cBat" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
+          <div class="grupo"><label for="cPf">Data da profissão de fé</label><input class="campo cdata" id="cPf" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div></div>
           <div class="grupo"><label for="cBatIg">Igreja do batismo</label><input class="campo" id="cBatIg" placeholder="Se não lembrar, pode deixar em branco"></div>
         </div>
         <p class="cad-dica">Se não lembrar alguma data, deixe em branco. O Conselho confere nos livros da igreja.</p>
@@ -718,7 +718,7 @@
       <section class="cad-et" data-et="3" hidden>
         <small class="cad-n">4 de 5</small><h2>Sua família</h2>
         <div class="cad-2"><div class="grupo"><label for="cConj">Cônjuge (se for casado)</label><input class="campo" id="cConj"></div>
-        <div class="grupo"><label for="cCas">Data do casamento</label><input class="campo" id="cCas" type="date"></div></div>
+        <div class="grupo"><label for="cCas">Data do casamento</label><input class="campo cdata" id="cCas" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div></div>
         <span class="tit">Filhos (para o rol de não comungantes)</span>
         <div id="cFilhos"></div>
         <button type="button" class="cd-bt2" onclick="addFilho()">Adicionar filho ou filha</button>
@@ -1069,5 +1069,6 @@
 <script src="js/app.js"></script>
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/painel.js"></script>
 </body>
 </html>

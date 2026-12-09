@@ -809,7 +809,7 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .cad-et{background:#fff;border-radius:24px;padding:20px 18px;box-shadow:var(--sombra);animation:qsDesce .25s ease}
 .cad-n{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--salvia)}
 .cad-et h2{font-family:var(--t-marca);font-weight:500;font-size:21px;color:var(--v3);margin:4px 0 14px}
-.cad-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cad-1>.grupo+.grupo{margin-top:14px}.cad-2>.grupo{min-width:0}.cad-et .cad-2+.tit{display:block;margin-top:22px}.cad-2{align-items:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cad-dica{font-size:13px;color:var(--t2);margin-top:6px}
 .cad-filho{border:1.5px solid #E3DCCD;border-radius:16px;padding:12px;margin:8px 0}
 .cad-rem{font-size:13px;color:var(--tijolo);font-weight:600;min-height:36px}
