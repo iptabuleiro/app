@@ -60,9 +60,24 @@
       $('lcEnviar').onclick=function(){if(!arquivo){toast('Escolha o arquivo de áudio');return}enviar([{blob:arquivo,tipo:arquivo.type||'audio/mpeg',ext:(arquivo.name.split('.').pop()||'mp3').toLowerCase()}])};
       return}
     a.innerHTML='<div class="lc-gr"><small id="lcEst">Pronto para gravar</small><div class="t" id="lcTempo">0:00</div><div class="lc-nivel"><i id="lcNiv"></i></div><div class="lc-bts" id="lcBts"><button class="lc-rec" id="lcIni">● Gravar</button></div><small id="lcInfo" style="margin-top:10px">Deixe o celular perto do púlpito, com a tela ligada e o app aberto.</small></div>'+
-      '<p class="ld-obs">Não bloqueie o celular nem troque de app durante a gravação: o sistema do celular pode parar o microfone. O app mantém a tela acesa e guarda uma cópia a cada 10 segundos.</p>';
+      '<div class="grupo" style="margin-top:12px"><label for="lcEnt">Entrada de som</label><select class="campo" id="lcEnt"><option value="">Microfone do aparelho</option></select></div>'+
+      '<label class="consent" style="margin-top:4px"><input type="checkbox" id="lcMesa"><span>O som vem da <b>mesa de som</b> (desliga o ajuste automático de volume)</span></label>'+
+      '<button type="button" class="link-termo" id="lcBusca">Procurar a mesa ou interface conectada</button>'+
+      '<p class="ld-obs">Não bloqueie o aparelho nem troque de app durante a gravação: o sistema pode parar o som. O app mantém a tela acesa e guarda uma cópia a cada 10 segundos.</p>';
     $('lcIni').onclick=iniciar;
+    try{$('lcMesa').checked=localStorage.getItem('ipt_mesa')==='1'}catch(x){}
+    $('lcMesa').onchange=function(){try{localStorage.setItem('ipt_mesa',this.checked?'1':'0')}catch(x){}};
+    $('lcEnt').onchange=function(){try{localStorage.setItem('ipt_entrada',this.value)}catch(x){}};
+    $('lcBusca').onclick=function(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop()});entradas(true)}).catch(function(){toast('Libere o microfone para o app nas configurações.')})};
+    entradas(false);
   }
+
+  function entradas(avisar){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+    navigator.mediaDevices.enumerateDevices().then(function(ds){var sel=$('lcEnt');if(!sel)return;var ins=ds.filter(function(d){return d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications'});
+      var salvo='';try{salvo=localStorage.getItem('ipt_entrada')||''}catch(x){}
+      sel.innerHTML='<option value="">Padrão do aparelho</option>'+ins.map(function(d,i){return '<option value="'+e(d.deviceId)+'"'+(d.deviceId===salvo?' selected':'')+'>'+e(d.label||('Entrada '+(i+1)))+'</option>'}).join('');
+      if(avisar)toast(ins.length>1?'Escolha a mesa ou interface na lista':'Só achamos o microfone do aparelho. Confira o cabo ou adaptador.')}).catch(function(){})}
 
   // ---------- gravar ----------
   function tipoGravacao(){var t=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/aac'];for(var i=0;i<t.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t[i]))return t[i];return ''}
@@ -71,7 +86,7 @@
   function iniciar(){
     if(!window.MediaRecorder){toast('Este navegador não grava áudio. Atualize o celular ou use o envio de arquivo.');return}
     if(!$('lcT').value.trim()){toast('Escreva o título antes de gravar');$('lcT').focus();return}
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}}).then(function(st){
+    (function(){var mesa=$('lcMesa')&&$('lcMesa').checked,ent=$('lcEnt')&&$('lcEnt').value,c={echoCancellation:false,noiseSuppression:false,autoGainControl:!mesa,channelCount:1};if(ent)c.deviceId={exact:ent};return navigator.mediaDevices.getUserMedia({audio:c})})().then(function(st){
       G.stream=st;G.tipo=tipoGravacao();G.parte=0;G.partes=[];G.acum=0;limpar();acender();medidor(st);novaParte();
       G.timer=setInterval(relogio,500);botoes();$('lcEst').innerHTML='<span class="lc-dot"></span>Gravando';
       if(window.IPT_METRICA)IPT_METRICA('clique','gravar pregação',{});
