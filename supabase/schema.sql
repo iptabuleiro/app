@@ -286,3 +286,6 @@ grant insert on public.motivos_oracao, public.pedidos_visita, public.servir, pub
 grant select on public.avisos, public.musicas_semana to anon;
 grant select, insert, update, delete on public.perfis, public.membros, public.filhos, public.contatos, public.motivos_oracao, public.pedidos_visita, public.servir, public.inscricoes, public.avisos, public.musicas_semana to authenticated;
 grant select on public.pessoas_cuidado to authenticated;
+
+-- ===== dez/2026: engrenagem do admin, métricas, programações com álbum, curtidas e comentários =====
+-- (aplicado como a migração admin_metricas_album_pregacoes; ver o texto completo no histórico do projeto)

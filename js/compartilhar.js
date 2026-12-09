@@ -2,12 +2,12 @@
    O endereço acompanha a navegação; quem abre o link cai direto na página. */
 (function(){
   var BASE=location.origin+location.pathname;
-  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro'};
+  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',album:'Álbuns da IPT'};
   var SUBS={quem:'qsAba',ouvir:'ovAba',mural:'muAba',servir:'aba'};
   var FOLHAS={oracao:['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir']};
-  var cur={v:'inicio',sub:null,folha:null},indo=false;
+  var cur={v:'inicio',sub:null,folha:null,extra:null},indo=false,ROTAS={};
 
-  function rota(){return cur.folha?cur.folha:(cur.v+(cur.sub?'/'+cur.sub:''))}
+  function rota(){return cur.extra?cur.extra.rota:cur.folha?cur.folha:(cur.v+(cur.sub?'/'+cur.sub:''))}
   function marcar(novo){if(indo)return;var h='#'+rota();if(location.hash===h)return;
     try{novo?history.pushState(null,'',h):history.replaceState(null,'',h)}catch(e){}}
 
@@ -19,8 +19,8 @@
     window[nome]=function(a){var r=f.apply(this,arguments);if(cur.v===v){cur.sub=a;marcar(false)}return r}});
   var ab=window.abrirSheet,fe=window.fecharSheet;
   window.abrirSheet=function(id){var r=ab.apply(this,arguments);var k=Object.keys(FOLHAS).filter(function(k){return FOLHAS[k][0]===id})[0];
-    if(k){cur.folha=k;marcar(false)}botaoFolha(id,k);return r};
-  window.fecharSheet=function(){var r=fe.apply(this,arguments);if(cur.folha){cur.folha=null;marcar(false)}return r};
+    if(k){cur.folha=k;cur.extra=null;marcar(false)}else cur.extra=null;botaoFolha(id,k);return r};
+  window.fecharSheet=function(){var r=fe.apply(this,arguments);if(cur.folha||cur.extra){cur.folha=null;cur.extra=null;marcar(false)}return r};
 
   // ---------- abre o que veio no link ----------
   function ir(){
@@ -28,7 +28,8 @@
     if(!h)return;indo=true;
     var en=document.getElementById('entrada');if(en&&!en.classList.contains('escondida')&&window.abrirInicio)try{abrirInicio()}catch(e){}
     try{
-      if(FOLHAS[v]){abrirSheet(FOLHAS[v][0]);cur.folha=v}
+      if(ROTAS[v]){ROTAS[v](p.slice(1))}
+      else if(FOLHAS[v]){abrirSheet(FOLHAS[v][0]);cur.folha=v}
       else if(VISTAS[v]){
         if(document.querySelector('.sheet.on'))fe();
         if(v==='culto'&&window.abrirCulto)abrirCulto();else if(v==='cad'&&window.abrirCadastro)abrirCadastro();else window.mostrar(v);
@@ -42,6 +43,7 @@
 
   // ---------- compartilhar ----------
   function titulo(){
+    if(cur.extra)return cur.extra.titulo;
     if(cur.folha)return FOLHAS[cur.folha][1]+' · IPT';
     var b=cur.sub&&document.querySelector('.qs-abas button.on,.ov-abas button.on,.mu-abas button.on,.seg button.on');
     var t=VISTAS[cur.v]||'IPT';
@@ -55,6 +57,9 @@
     try{navigator.clipboard.writeText(url).then(ok,function(){prompt('Copie o link:',url)})}catch(e){prompt('Copie o link:',url)}
   }
   window.IPT_COMPARTILHAR=compartilhar;
+  // outras partes do app registram links próprios (ex.: #pregacao/ID, #album/ID)
+  window.IPT_LINK={registrar:function(pref,fn){ROTAS[pref]=fn},
+    marcar:function(r,t,sheetId){cur.extra={rota:r,titulo:t};marcar(false);if(sheetId)botaoFolha(sheetId,'x')}};
   var ICONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 
   var css=document.createElement('style');

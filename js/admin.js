@@ -1,0 +1,163 @@
+/* Engrenagem do admin: editar o app sem mexer no código.
+   · Modo edição: toque em qualquer texto, imagem ou link e troque. Vale para todos, na hora.
+   · Agenda da semana e novas pregações em formulário.
+   As mudanças ficam na tabela "conteudo" e são aplicadas por cima do app quando ele abre. */
+(function(){
+  var sb=window.IPT_DB;
+  var $=function(id){return document.getElementById(id)};
+  function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function admin(){return ((window.IPT_AUTH||{}).perfil||{}).papel==='admin'}
+  function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+  function norm(t){return String(t||'').replace(/\s+/g,' ').trim()}
+  var C={};try{C=JSON.parse(localStorage.getItem('ipt_conteudo')||'{}')}catch(x){}
+
+  // ---------- aplicar as mudanças ----------
+  function escopo(el){var v=el.closest('.vista,.sheet,#entrada,.topo,.nav');return v?(v.id||v.className.split(' ')[0]):'app'}
+  function textosDiretos(el){return [].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()})}
+  function chaveTexto(el){if(el.dataset.o==null){var t=norm(textosDiretos(el).map(function(n){return n.nodeValue}).join(' '));el.dataset.o=t}return el.dataset.o?'t:'+escopo(el)+':'+hash(el.dataset.o):null}
+  function porTexto(el,novo){var ns=textosDiretos(el);if(!ns.length)return;ns[0].nodeValue=(/^\s/.test(ns[0].nodeValue)?' ':'')+novo+(/\s$/.test(ns[ns.length-1].nodeValue)?' ':'');for(var i=1;i<ns.length;i++)ns[i].nodeValue=''}
+  var aplicando=false;
+  function aplicar(raiz){
+    if(aplicando||!Object.keys(C).length)return;aplicando=true;
+    try{
+      (raiz||document.body).querySelectorAll('*').forEach(function(el){
+        if(el.closest('.adm-ui')||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|svg|path)$/i.test(el.tagName))return;
+        if(textosDiretos(el).length){var k=chaveTexto(el);if(k&&C[k]&&C[k].txt!=null&&norm(textosDiretos(el).map(function(n){return n.nodeValue}).join(' '))!==C[k].txt)porTexto(el,C[k].txt)}
+        if(el.tagName==='IMG'){if(el.dataset.os==null)el.dataset.os=el.getAttribute('src')||'';var ki='i:'+escopo(el)+':'+hash(el.dataset.os);if(C[ki]&&C[ki].src&&el.getAttribute('src')!==C[ki].src)el.setAttribute('src',C[ki].src)}
+        if(el.tagName==='A'&&el.getAttribute('href')&&!/^#/.test(el.getAttribute('href'))){if(el.dataset.oh==null)el.dataset.oh=el.getAttribute('href');var kl='l:'+hash(el.dataset.oh);if(C[kl]&&C[kl].href&&el.getAttribute('href')!==C[kl].href)el.setAttribute('href',C[kl].href)}
+      });
+    }catch(x){console.error(x)}
+    aplicando=false;
+  }
+  function listas(){
+    if(C.agenda&&C.agenda.dias&&window.agenda&&window.montarAgenda){window.agenda.length=0;C.agenda.dias.forEach(function(d){window.agenda.push(d)});try{montarAgenda()}catch(x){}}
+    if(C.pregacoes&&C.pregacoes.novas&&window.SERVO&&!window.__pregNovas){window.__pregNovas=1;C.pregacoes.novas.slice().reverse().forEach(function(m){if(!SERVO.some(function(x){return x[4]===m[4]}))SERVO.unshift(m)});try{listarServo()}catch(x){}}
+  }
+  var t=null;new MutationObserver(function(){if(aplicando)return;clearTimeout(t);t=setTimeout(function(){aplicar()},250)}).observe(document.body,{childList:true,subtree:true,characterData:false});
+  aplicar();listas();
+  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
+  function gravar(k,v){C[k]=v;try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}
+    return sb.from('conteudo').upsert({chave:k,valor:v,atualizado_em:new Date().toISOString()}).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos salvar. Confira se você é admin.');return false}return true})}
+  function apagar(k){delete C[k];try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}return sb.from('conteudo').delete().eq('chave',k)}
+
+  // ---------- interface ----------
+  var css=document.createElement('style');
+  css.textContent='body:has(.sheet.on) .adm-faixa{display:none}.adm-gear svg{width:23px;height:23px}.adm-faixa{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;background:var(--v3);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px}.adm-faixa[hidden]{display:none}.adm-faixa b{flex:1}.adm-faixa button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--v1);color:var(--v3);font-weight:700}'+
+    'body.adm-editando .vista *:not(.adm-ui *),body.adm-editando .sheet *:not(.adm-ui *){cursor:text}body.adm-editando .adm-alvo{outline:2px dashed var(--v1);outline-offset:2px;border-radius:4px}'+
+    '.adm-menu{display:flex;flex-direction:column;gap:8px}.adm-menu button{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sombra);width:100%}.adm-menu b{display:block;color:var(--v3)}.adm-menu small{color:var(--t2);font-size:13px}.adm-menu .ic{flex:0 0 40px;height:40px;border-radius:12px;background:#E4ECE2;color:var(--v2);display:grid;place-items:center;font-size:18px}'+
+    '.adm-dia{background:#fff;border-radius:16px;padding:12px;margin-top:8px;box-shadow:var(--sombra)}.adm-dia h4{margin:0 0 6px;color:var(--v3)}.adm-it{display:grid;grid-template-columns:70px 1fr 28px;gap:6px;margin-top:6px}.adm-it input{min-height:40px;border-radius:10px;background:var(--papel);border:0;padding:0 10px;font:inherit;min-width:0}.adm-it .det{grid-column:2/3}.adm-it .x{color:var(--tijolo);font-weight:700}'+
+    '.adm-mud{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}.adm-mud span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mud button{color:var(--tijolo);font-weight:600;font-size:13px}';
+  document.head.appendChild(css);
+  function sheet(id,t){var s=$(id);if(!s){s=document.createElement('div');s.className='sheet adm-ui';s.id=id;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.innerHTML='<div class="alca"></div><h2></h2><div class="cs-corpo"></div>';document.body.appendChild(s)}s.querySelector('h2').textContent=t;return s}
+
+  // engrenagem no topo (só admin)
+  var ic=document.querySelector('.topo .icones'),gear=null;
+  function poeGear(){if(!ic)return;if(admin()&&!gear){gear=document.createElement('button');gear.className='ib adm-gear adm-ui';gear.setAttribute('aria-label','Editar o app');
+      gear.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+      gear.onclick=menu;ic.insertBefore(gear,ic.firstChild)}
+    if(gear)gear.hidden=!admin()}
+  setInterval(poeGear,1500);setTimeout(poeGear,400);
+
+  function menu(){
+    var s=sheet('sh-adm','Editar o app'),c=s.querySelector('.cs-corpo');
+    c.innerHTML='<div class="adm-menu">'+
+      '<button id="admTxt"><span class="ic">✎</span><span><b>Editar textos, imagens e links</b><small>Toque em qualquer coisa da tela para trocar. Vale para todos, na hora.</small></span></button>'+
+      '<button id="admAg"><span class="ic">◷</span><span><b>Agenda da semana</b><small>Cultos, oficinas e horários de cada dia</small></span></button>'+
+      '<button id="admPr"><span class="ic">▶</span><span><b>Pregações</b><small>Acrescentar mensagens novas à lista</small></span></button>'+
+      '<button id="admProg"><span class="ic">▦</span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
+      '<button id="admMt"><span class="ic">▥</span><span><b>Métricas de acesso</b><small>Quem usa, o que vê, lê e toca</small></span></button>'+
+      '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
+    $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
+    function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);
+    $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
+    $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
+    abrirSheet('sh-adm');
+  }
+
+  // ---------- modo edição ----------
+  var faixa=document.createElement('div');faixa.className='adm-faixa adm-ui';faixa.hidden=true;faixa.innerHTML='<b>Modo edição: toque no que quer mudar</b><button type="button" id="admFim">Concluir</button>';document.body.appendChild(faixa);
+  $('admFim').onclick=function(){modo(false)};
+  var editando=false;
+  function modo(on){editando=on!==false;faixa.hidden=!editando;document.body.classList.toggle('adm-editando',editando);if(editando)toast('Toque num texto, imagem ou link. Para navegar, toque em Concluir.')}
+  function alvo(t){
+    if(!t||t.closest('.adm-ui'))return null;
+    var img=t.closest('img');if(img)return img;
+    var el=t.nodeType===3?t.parentElement:t;
+    if(el.closest('svg'))el=el.closest('svg').parentElement;
+    while(el&&el!==document.body&&!textosDiretos(el).length){var f=[].filter.call(el.children,function(x){return norm(x.textContent)});if(f.length===1&&!/^(svg)$/i.test(f[0].tagName))el=f[0];else{el=null;break}}
+    return el&&el!==document.body?el:null;
+  }
+  document.addEventListener('click',function(ev){if(!editando)return;var el=alvo(ev.target);if(!el){if(!ev.target.closest('.adm-ui')){ev.preventDefault();ev.stopPropagation()}return}
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();editar(el)},true);
+  function editar(el){
+    document.querySelectorAll('.adm-alvo').forEach(function(x){x.classList.remove('adm-alvo')});el.classList.add('adm-alvo');
+    var a=el.closest('a[href]'),s=sheet('sh-adm-ed','Editar'),c=s.querySelector('.cs-corpo');
+    if(el.tagName==='IMG'){
+      if(el.dataset.os==null)el.dataset.os=el.getAttribute('src')||'';var ki='i:'+escopo(el)+':'+hash(el.dataset.os);
+      c.innerHTML='<img src="'+e(el.getAttribute('src'))+'" alt="" style="width:100%;border-radius:14px;max-height:220px;object-fit:cover"><p class="ld-obs">Escolha uma nova imagem (JPG ou PNG). Ela é reduzida no envio.</p>'+
+        '<label class="bt-p" style="display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;cursor:pointer">Trocar imagem<input type="file" id="admImg" accept="image/*" hidden></label>'+
+        (C[ki]?'<button class="bt-s" id="admOrig" style="width:100%;margin-top:8px">Voltar à imagem original</button>':'');
+      $('admImg').onchange=function(){var f=this.files[0];if(!f)return;toast('Enviando…');reduzir(f).then(function(b){var cam='app/'+Date.now()+'.jpg';
+        return sb.storage.from('site').upload(cam,b,{contentType:'image/jpeg',upsert:true}).then(function(r){if(r.error)throw r.error;var u=sb.storage.from('site').getPublicUrl(cam).data.publicUrl;return gravar(ki,{src:u,orig:el.dataset.os}).then(function(ok){if(ok){el.setAttribute('src',u);toast('Imagem trocada');fecharSheet()}})})}).catch(function(x){console.error(x);toast('Não conseguimos enviar a imagem.')})};
+      if($('admOrig'))$('admOrig').onclick=function(){apagar(ki).then(function(){el.setAttribute('src',el.dataset.os);toast('Imagem original de volta');fecharSheet()})};
+    }else{
+      var k=chaveTexto(el),atual=norm(textosDiretos(el).map(function(n){return n.nodeValue}).join(' '));
+      var kl=a&&!/^#/.test(a.getAttribute('href'))?(a.dataset.oh==null?(a.dataset.oh=a.getAttribute('href')):0,'l:'+hash(a.dataset.oh)):null;
+      c.innerHTML=(k?'<div class="grupo"><label for="admT">Texto</label><textarea class="msg" id="admT" style="min-height:'+(atual.length>80?160:70)+'px">'+e(atual)+'</textarea></div>':'<p class="ld-obs">Este item não tem texto próprio.</p>')+
+        (kl?'<div class="grupo"><label for="admL">Link (endereço que abre ao tocar)</label><input class="campo" id="admL" value="'+e(a.getAttribute('href'))+'"></div>':'')+
+        '<p class="ld-obs">A mudança vale para todos assim que você salvar.'+(k&&C[k]?' Original: “'+e(el.dataset.o.slice(0,140))+'”':'')+'</p>'+
+        '<div class="cs-bar" style="display:flex;gap:8px"><button class="bt-p" id="admS">Salvar</button>'+((k&&C[k])||(kl&&C[kl])?'<button class="bt-s" id="admV">Voltar ao original</button>':'')+'</div>';
+      $('admS').onclick=function(){var ps=[];
+        if(k){var n=norm($('admT').value);if(!n){toast('O texto não pode ficar vazio');return}if(n!==el.dataset.o)ps.push(gravar(k,{txt:n,orig:el.dataset.o,onde:escopo(el)}).then(function(ok){if(ok)porTexto(el,n);return ok}));else if(C[k]){ps.push(apagar(k).then(function(){porTexto(el,el.dataset.o);return true}))}}
+        if(kl){var h=$('admL').value.trim();if(h&&h!==a.dataset.oh)ps.push(gravar(kl,{href:h,orig:a.dataset.oh}).then(function(ok){if(ok)a.setAttribute('href',h);return ok}))}
+        Promise.all(ps).then(function(r){if(r.every(Boolean)){toast(ps.length?'Salvo para todos':'Nada mudou');fecharSheet()}})};
+      if($('admV'))$('admV').onclick=function(){Promise.all([k&&C[k]?apagar(k):0,kl&&C[kl]?apagar(kl):0]).then(function(){if(k)porTexto(el,el.dataset.o);if(kl)a.setAttribute('href',a.dataset.oh);toast('Original de volta');fecharSheet()})};
+    }
+    abrirSheet('sh-adm-ed');
+  }
+  var fs=window.fecharSheet;window.fecharSheet=function(){document.querySelectorAll('.adm-alvo').forEach(function(x){x.classList.remove('adm-alvo')});return fs.apply(this,arguments)};
+  function reduzir(f){return new Promise(function(ok){var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var M=1800,r=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(function(b){ok(b||f)},'image/jpeg',0.85)};img.onerror=function(){ok(f)};img.src=u})}
+
+  // ---------- agenda da semana ----------
+  function agendaEd(){
+    var s=sheet('sh-adm-ag','Agenda da semana'),c=s.querySelector('.cs-corpo');
+    var dias=JSON.parse(JSON.stringify((C.agenda&&C.agenda.dias)||window.agenda||[]));
+    function des(){c.innerHTML='<p class="ld-obs">Aparece no Mural › Agenda da semana. Detalhe é opcional (ex.: Oficina · crianças de 6 a 12 anos).</p>'+dias.map(function(d,i){return '<div class="adm-dia"><h4>'+e(d[0])+'</h4>'+d[1].map(function(it,j){return '<div class="adm-it"><input data-i="'+i+'" data-j="'+j+'" data-k="0" value="'+e(it[0])+'" placeholder="19h"><input data-i="'+i+'" data-j="'+j+'" data-k="1" value="'+e(it[1])+'" placeholder="Atividade"><button class="x" data-i="'+i+'" data-j="'+j+'" aria-label="Tirar">×</button><input class="det" data-i="'+i+'" data-j="'+j+'" data-k="2" value="'+e(it[2]||'')+'" placeholder="Detalhe"></div>'}).join('')+'<button class="link-termo" data-add="'+i+'" style="margin-top:6px">+ Atividade</button></div>'}).join('')+
+      '<div class="cs-bar" style="display:flex;gap:8px;margin-top:12px"><button class="bt-p" id="agS">Salvar agenda</button>'+(C.agenda?'<button class="bt-s" id="agV">Voltar à original</button>':'')+'</div>';
+      c.querySelectorAll('input[data-k]').forEach(function(x){x.oninput=function(){dias[x.dataset.i][1][x.dataset.j][x.dataset.k]=x.value}});
+      c.querySelectorAll('.x').forEach(function(x){x.onclick=function(){dias[x.dataset.i][1].splice(+x.dataset.j,1);des()}});
+      c.querySelectorAll('[data-add]').forEach(function(x){x.onclick=function(){dias[x.dataset.add][1].push(['','','']);des()}});
+      $('agS').onclick=function(){dias.forEach(function(d){d[1]=d[1].filter(function(it){return norm(it[1])}).sort(function(a,b){return parseInt(a[0])-parseInt(b[0])})});gravar('agenda',{dias:dias}).then(function(ok){if(ok){listas();toast('Agenda salva');fecharSheet()}})};
+      if($('agV'))$('agV').onclick=function(){apagar('agenda').then(function(){toast('Agenda original de volta. Feche e abra o app.');fecharSheet()})};
+    }
+    des();abrirSheet('sh-adm-ag');
+  }
+
+  // ---------- pregações novas ----------
+  function pregEd(){
+    var s=sheet('sh-adm-pr','Pregações'),c=s.querySelector('.cs-corpo'),novas=(C.pregacoes&&C.pregacoes.novas)||[];
+    function des(){c.innerHTML='<p class="ld-obs">Acrescente a mensagem quando o vídeo sair no YouTube. Ela entra no topo da lista em Ouvir.</p>'+
+      '<div class="ld-form"><div class="cad-2"><div class="grupo"><label for="prN">Nº</label><input class="campo" id="prN" inputmode="numeric" value="'+((window.SERVO&&SERVO[0]&&SERVO[0][0]+1)||'')+'"></div><div class="grupo"><label for="prD">Duração</label><input class="campo" id="prD" placeholder="1h05"></div></div>'+
+      '<div class="grupo"><label for="prT">Título</label><input class="campo" id="prT"></div><div class="grupo"><label for="prR">Texto bíblico</label><input class="campo" id="prR" placeholder="1Tm 3.1-7"></div>'+
+      '<div class="grupo"><label for="prY">Link do YouTube</label><input class="campo" id="prY" placeholder="https://youtu.be/…"></div><button class="bt-p" id="prAdd" style="width:100%">Acrescentar</button></div>'+
+      (novas.length?'<h3 class="ld-h">Acrescentadas por aqui</h3>'+novas.map(function(m,i){return '<div class="adm-mud"><span>'+m[0]+' · '+e(m[1])+'</span><button data-i="'+i+'">Tirar</button></div>'}).join(''):'');
+      $('prAdd').onclick=function(){var y=$('prY').value.trim(),id=(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/.exec(y)||[])[1]||(/^[\w-]{11}$/.test(y)?y:null);
+        if(!$('prT').value.trim()||!id){toast('Preencha o título e o link do YouTube');return}
+        var m=[parseInt($('prN').value,10)||'',$('prT').value.trim(),$('prR').value.trim(),$('prD').value.trim(),id];novas.unshift(m);
+        gravar('pregacoes',{novas:novas}).then(function(ok){if(ok){if(!SERVO.some(function(x){return x[4]===id}))SERVO.unshift(m);listarServo();toast('Pregação acrescentada');des()}})};
+      c.querySelectorAll('.adm-mud button').forEach(function(b){b.onclick=function(){var m=novas.splice(+b.dataset.i,1)[0];gravar('pregacoes',{novas:novas}).then(function(){var k=SERVO.indexOf(SERVO.filter(function(x){return x[4]===m[4]})[0]);if(k>=0)SERVO.splice(k,1);listarServo();des()})}});
+    }
+    des();abrirSheet('sh-adm-pr');
+  }
+
+  // ---------- mudanças ----------
+  function mudancas(){
+    var s=sheet('sh-adm-mud','Mudanças feitas'),c=s.querySelector('.cs-corpo');
+    sb.from('conteudo').select('chave,valor,atualizado_em').order('atualizado_em',{ascending:false}).then(function(r){var l=r.data||[];
+      c.innerHTML=l.length?l.map(function(x){var v=x.valor||{},d=x.chave==='agenda'?'Agenda da semana':x.chave==='pregacoes'?'Pregações acrescentadas':v.txt!=null?'“'+v.txt+'” (antes: “'+(v.orig||'')+'”)':v.src?'Imagem trocada':v.href?'Link: '+v.href:x.chave;
+        return '<div class="adm-mud"><span title="'+e(d)+'">'+e(d)+'</span><button data-k="'+e(x.chave)+'">Desfazer</button></div>'}).join(''):'<p class="ld-vazio">Nenhuma mudança ainda.</p>';
+      c.querySelectorAll('.adm-mud button').forEach(function(b){b.onclick=function(){if(!confirm('Desfazer esta mudança para todos?'))return;apagar(b.dataset.k).then(function(){toast('Desfeito. Ao reabrir o app, volta o original.');mudancas()})}})});
+    abrirSheet('sh-adm-mud');
+  }
+})();

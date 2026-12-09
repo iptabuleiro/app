@@ -8,13 +8,15 @@
     acomp:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
     membros:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6"/>',
     conselho:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    metr:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     fin:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>'
   };
   var AREAS=[
     {k:'acomp',t:'Acompanhamento',s:'Oração, visitas, pessoas, Servir e avisos',ic:IC.acomp,abas:[['cuidado','Oração e visitas'],['acomp','Pessoas'],['servir','Servir'],['avisos','Avisos']],resumo:true},
     {k:'membros',t:'Membros e acessos',s:'Rol de membros, PDF e funções no app',ic:IC.membros,abas:[['rol','Rol de membros'],['acessos','Acessos e funções']]},
     {k:'conselho',t:'Conselho',s:'Reuniões, atas e documentos ao Presbitério',ic:IC.conselho,abas:[['conselho','Reuniões e documentos']]},
-    {k:'fin',t:'Financeiro',s:'Lançamentos, dízimos e relatórios',ic:IC.fin,abas:[['financeiro','Financeiro']]}
+    {k:'fin',t:'Financeiro',s:'Lançamentos, dízimos e relatórios',ic:IC.fin,abas:[['financeiro','Financeiro']]},
+    {k:'metricas',t:'Métricas de acesso',s:'Quem usa o app, o que vê, lê e toca',ic:IC.metr,abas:[['metricas','Visão geral'],['mpessoas','Pessoas']]}
   ];
   var css=document.createElement('style');
   css.textContent='#v-lider .ld-abas{display:none!important}.pa-grade[hidden],#paArea[hidden],.pa-sub[hidden],.pa-volta[hidden],#v-lider .ld-resumo[hidden],#v-lider .ld-painel[hidden]{display:none!important}'+
