@@ -12,7 +12,7 @@
     '<h2 id="enTit">Entrar</h2>'+
     '<div id="en-1">'+
       '<p class="sub">Entre com a sua conta Google ou receba um código de 6 números no seu e-mail. Não precisa de senha.</p>'+
-      '<button type="button" class="en-google" id="enGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com Google</span></button>'+
+      '<div id="enGis" class="en-gis"></div><button type="button" class="en-google" id="enGoogle" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com Google</span></button>'+
       '<div class="en-ou"><span>ou</span></div>'+
       '<div class="grupo"><label for="enMail">E-mail</label><input class="campo" id="enMail" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com"></div>'+
       '<div class="rodape-sheet"><button class="bt-s" type="button" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="enEnviar" type="button" disabled>Enviar código</button></div>'+
@@ -25,7 +25,7 @@
     '</div>';
   (document.getElementById('sh-perfil')||document.body.lastElementChild).insertAdjacentElement('afterend',sh);
   var st=document.createElement('style');
-  st.textContent='#sh-entrar .sub{color:var(--texto-2,#5B6B62);font-size:15px;line-height:1.5;margin-top:6px}.en-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border-radius:14px;background:#fff;border:1px solid #DADCE0;color:#1F1F1F;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}.en-google:active{background:#F2F2F2}.en-ou{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--texto-2,#5B6B62);font-size:13px}.en-ou:before,.en-ou:after{content:"";flex:1;height:1px;background:var(--linha,#E3EAE5)}.en-cod{font-size:26px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}';
+  st.textContent='#sh-entrar .sub{color:var(--texto-2,#5B6B62);font-size:15px;line-height:1.5;margin-top:6px}.en-gis{display:flex;justify-content:center;margin-top:18px;min-height:44px}.en-google[hidden]{display:none}.en-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border-radius:14px;background:#fff;border:1px solid #DADCE0;color:#1F1F1F;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}.en-google:active{background:#F2F2F2}.en-ou{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--texto-2,#5B6B62);font-size:13px}.en-ou:before,.en-ou:after{content:"";flex:1;height:1px;background:var(--linha,#E3EAE5)}.en-cod{font-size:26px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}';
   document.head.appendChild(st);
 
   var $=function(id){return document.getElementById(id)};
@@ -35,6 +35,28 @@
   $('enTrocar').onclick=function(){$('en-2').hidden=true;$('en-1').hidden=false;$('enMail').focus()};
   $('enEnviar').onclick=enviarCodigo;$('enReenviar').onclick=enviarCodigo;
   $('enEntrar').onclick=entrar;
+  // Botão oficial do Google: a tela do Google mostra o endereço do app (e não o do Supabase)
+  var GCLIENT='489749180729-cs3fed59muv824n8boo7ggj8at4pb8di.apps.googleusercontent.com', nonceBruto=null;
+  function hex(buf){return [].map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+  function iniciarGis(){
+    if(!sb||!window.crypto||!crypto.subtle){$('enGoogle').hidden=false;return}
+    var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+    sc.onerror=function(){$('enGoogle').hidden=false};
+    sc.onload=function(){
+      nonceBruto=hex(crypto.getRandomValues(new Uint8Array(16)));
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonceBruto)).then(function(h){
+        google.accounts.id.initialize({client_id:GCLIENT,nonce:hex(h),use_fedcm_for_prompt:true,callback:function(resp){
+          sb.auth.signInWithIdToken({provider:'google',token:resp.credential,nonce:nonceBruto}).then(function(r){
+            if(r.error){toast('Não conseguimos entrar com o Google agora.');console.error(r.error);return}
+            sessao=r.data.session;carregarPerfil().then(function(){fecharSheet();var f=depois;depois=null;if(f)setTimeout(f,380)});
+          })}});
+        var w=Math.min(400,Math.max(220,$('enGis').clientWidth||320));
+        google.accounts.id.renderButton($('enGis'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',locale:'pt-BR',width:w});
+      });
+    };
+    document.head.appendChild(sc);
+  }
+  if(sb)iniciarGis();
   $('enGoogle').onclick=function(){
     try{if(depoisNome)sessionStorage.setItem('ipt_depois',depoisNome)}catch(e){}
     sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error){toast('Não conseguimos abrir o Google agora.');console.error(r.error)}});
