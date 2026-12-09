@@ -33,7 +33,7 @@
     }else if(!suporta()){
       c.innerHTML=lista+'<p class="ld-obs">Este navegador não recebe notificações. Tente pelo Chrome, no Android, ou pelo app na Tela de Início, no iPhone.</p>';
     }else if(Notification.permission==='denied'){
-      c.innerHTML=lista+'<p class="ld-obs">As notificações estão bloqueadas para este app. Libere nos Ajustes do celular (Notificações › IPT) e volte aqui.</p>';
+      c.innerHTML=lista+'<p style="margin:0;font-weight:700;color:var(--v3)">O celular está bloqueando os avisos da IPT. Para liberar:</p>'+(ios?'<ol class="pu-passos"><li>Abra os <b>Ajustes</b> do iPhone › <b>Notificações</b>.</li><li>Procure <b>IPT</b> na lista e ligue <b>Permitir Notificações</b>.</li><li>Se a IPT não aparecer na lista: apague o ícone da IPT da Tela de Início, abra o site de novo no Safari, adicione à Tela de Início outra vez e, ao abrir pelo ícone, toque em <b>Ativar</b> e escolha <b>Permitir</b>.</li></ol>':'<ol class="pu-passos"><li>Toque no cadeado ao lado do endereço (ou em Configurações do site).</li><li>Em <b>Notificações</b>, escolha <b>Permitir</b>.</li><li>Volte aqui e toque em Ativar.</li></ol>');
     }else if(ativo()){
       c.innerHTML=lista+'<div class="pu-ok">Notificações ativadas neste aparelho</div><button class="bt-s" id="puSair" style="width:100%;margin-top:10px">Desativar</button>';
       $('puSair').onclick=sair;
@@ -48,8 +48,8 @@
   }
   function ativar(){
     if(!suporta())return Promise.resolve(false);
-    return Notification.requestPermission().then(function(p){
-      if(p!=='granted'){toast('Sem permissão, não dá para avisar.');return false}
+    return new Promise(function(ok){var r=Notification.requestPermission(ok);if(r&&r.then)r.then(ok)}).then(function(p){
+      if(p!=='granted'){fecharSheet();setTimeout(abrir,380);return false}
       return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave()})})})
         .then(function(sub){return post({acao:'inscrever',sub:sub.toJSON(),ua:navigator.userAgent})})
         .then(function(){ls('ipt_push','1');toast('Pronto! Você vai receber os avisos da IPT.');desenharCard();if(window.IPT_METRICA)IPT_METRICA('clique','ativar notificações',{});return true})
