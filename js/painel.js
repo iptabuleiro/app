@@ -159,8 +159,7 @@
   // ---------- abrir o Painel carrega os dados reais ----------
   function aoAbrir(){
     if(!A().sessao)return;var pp=papel();if(['diacono','presbitero','pastor','admin'].indexOf(pp)<0)return;
-    carregar();
-    if(!eConselho()){var o=document.getElementById('ldOracao');if(o)o.innerHTML='<p class="ld-obs">Só pastores e presbíteros veem os motivos de oração e os pedidos de visita.</p>'}
+    LD.restrito=!eConselho();carregar();
   }
   var vl=document.getElementById('v-lider');
   if(vl)new MutationObserver(function(){if(!vl.hidden)aoAbrir()}).observe(vl,{attributes:true,attributeFilter:['hidden']});

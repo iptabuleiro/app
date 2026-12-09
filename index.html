@@ -614,11 +614,18 @@
     </div>
 
     <section class="ld-painel" id="ld-cuidado">
-      <h3 class="ld-h">Motivos de oração</h3>
-      <p class="ld-obs">Só pastores e presbíteros veem esta lista.</p>
-      <div class="ld-lista" id="ldOracao"></div>
-      <h3 class="ld-h">Pedidos de visita</h3>
-      <div class="ld-lista" id="ldVisitas"></div>
+      <div class="ld-sub" role="tablist">
+        <button class="on" data-c="oracao" role="tab" aria-selected="true" onclick="ldCuid('oracao')">Oração <i id="ldCO">0</i></button>
+        <button data-c="visitas" role="tab" aria-selected="false" onclick="ldCuid('visitas')">Visitas <i id="ldCV">0</i></button>
+      </div>
+      <div id="ldBO">
+        <p class="ld-obs">Só pastores e presbíteros veem. Toque em "Já oramos" depois de orar; dá para voltar quando quiser.</p>
+        <div class="ld-lista" id="ldOracao"></div>
+      </div>
+      <div id="ldBV" hidden>
+        <p class="ld-obs">Combine pelo WhatsApp e marque o andamento. Tocou errado? É só tocar na opção certa.</p>
+        <div class="ld-lista" id="ldVisitas"></div>
+      </div>
     </section>
 
     <section class="ld-painel" id="ld-acomp" hidden>
