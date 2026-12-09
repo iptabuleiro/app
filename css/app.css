@@ -844,11 +844,12 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 #v-mural .mu-item.breve::after{opacity:.05}
 #v-mural .mu-dest::after{content:'';position:absolute;right:-26px;bottom:-34px;width:150px;height:150px;background:url(../assets/tulipa-branca.png) center/contain no-repeat;opacity:.1;transform:rotate(-10deg);pointer-events:none}
 
-/* grade do Início: escuro e claro alternados */
-.b-claro{background:var(--verde-claro)}.b-claro small{color:var(--v2)}.b-claro span{color:var(--t2)}.b-claro .ico{background:#fff;color:var(--v2)}
-.b-creme{background:var(--creme);border:1px solid var(--linha)}.b-creme .ico{background:var(--verde-claro);color:var(--v2)}.b-creme span{color:var(--t2)}
-.b-escuro{background:linear-gradient(160deg,#24503B,var(--v3,#1B3528));color:#fff}.b-escuro .ico{background:rgba(255,255,255,.12);color:#60C692}.b-escuro span{color:rgba(255,255,255,.78)}
-.b-verde{background:linear-gradient(160deg,#35946E,var(--v2,#2C8563));color:#fff}.b-verde .ico{background:rgba(255,255,255,.16);color:#fff}.b-verde span{color:rgba(255,255,255,.85)}
-.b-claro::before,.b-creme::before,.b-escuro::before,.b-verde::before{content:'';position:absolute;right:-22px;bottom:-26px;width:120px;height:120px;background:url(../assets/tulipa-cores.png) center/contain no-repeat;opacity:.08;transform:rotate(-12deg);pointer-events:none}
-.b-escuro::before,.b-verde::before{background-image:url(../assets/tulipa-branca.png);opacity:.1}
-.b-claro>*,.b-creme>*,.b-escuro>*,.b-verde>*{position:relative}.bloco .ico{position:absolute}
+/* grade do Início: coluna da esquerda em degradê verde, da direita em degradê claro (fotos ficam como estão) */
+.b-esq{color:#fff}.b-esq .ico{background:rgba(255,255,255,.14);color:#fff}.b-esq span{color:rgba(255,255,255,.82)}.b-esq small{color:#9FE0BE}
+.e1{background:linear-gradient(180deg,#1F4A36,#24573F)}
+.e2{background:linear-gradient(180deg,#26603F,#2E7454)}
+.e3{background:linear-gradient(180deg,#307A58,#3A9068)}
+.b-dir{border:1px solid var(--linha)}.b-dir .ico{background:#fff;color:var(--v2)}.b-dir span{color:var(--t2)}.b-dir small{color:var(--v2)}
+.d1{background:linear-gradient(180deg,#FBF8F2,#F6F4EC)}
+.d3{background:linear-gradient(180deg,#EFF2E9,#E9EFE4)}
+.d4{background:linear-gradient(180deg,#E6EDE2,#DDE8DA)}
