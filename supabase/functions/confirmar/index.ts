@@ -2,7 +2,7 @@
 // Recebe { tabela, id }. Só envia uma vez por registro, só para registros
 // criados nos últimos 30 minutos e só para o e-mail gravado no próprio registro.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.16";
 
 const TABELAS = ["motivos_oracao", "pedidos_visita", "inscricoes", "servir", "membros"];
 const APP = "https://iptabuleiro.github.io/app/";
@@ -90,13 +90,18 @@ Deno.serve(async (req) => {
 
     const user = (Deno.env.get("SMTP_USER") || "").trim(), pass = (Deno.env.get("SMTP_PASS") || "").replace(/\s+/g, "");
     const c = conteudo(tabela, r);
+    if (!user || !pass) {
+      console.error(`SMTP sem credenciais: SMTP_USER ${user ? "ok" : "vazio"}, SMTP_PASS ${pass ? pass.length + " caracteres" : "vazio"}`);
+      await db.from(tabela).update({ confirmado_em: null }).eq("id", id);
+      return resp(500, { erro: "e-mail não configurado" });
+    }
     try {
-      const smtp = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: user, password: pass } } });
-      await smtp.send({ from: `IPT Igreja Presbiteriana do Tabuleiro <${user}>`, to: email, replyTo: user, subject: c.assunto, html: html(c), content: "auto" });
-      await smtp.close();
+      const t = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
+      await t.sendMail({ from: { name: "IPT · Igreja Presbiteriana do Tabuleiro", address: user }, to: email, replyTo: user, subject: c.assunto, html: html(c) });
     } catch (e) {
+      console.error(`Falha no envio (usuário ${user}, senha com ${pass.length} caracteres):`, String(e));
       await db.from(tabela).update({ confirmado_em: null }).eq("id", id); // deixa tentar de novo
-      throw e;
+      return resp(500, { erro: "falha ao enviar" });
     }
     return resp(200, { ok: true });
   } catch (e) {
