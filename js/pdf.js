@@ -2,7 +2,7 @@
    Carrega o gerador só quando alguém pede um PDF. */
 (function(){
   var sb=window.IPT_DB;
-  var IGREJA='Igreja Presbiteriana do Tabuleiro',CNPJ='46.374.276/0001-30',END='R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo · Maceió-AL';
+  var IGREJA='Primeira Igreja Presbiteriana do Tabuleiro',CNPJ='46.374.276/0001-30',END='R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro dos Martins · Maceió-AL · CEP 57081-572';
   var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   var pronto=null;
   function script(src){return new Promise(function(ok,erro){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s)})}
@@ -37,9 +37,17 @@
 
 
   // Linhas do item IV das Informações Cadastrais e Estatísticas da IPB
+
+  // Categorias de lançamento: nome no app → linha do relatório da IPB (item IV) → linha do Demonstrativo da IPT
+  var CATS={entrada:[['Dízimos','Dízimos','Dízimos'],['Ofertas','Ofertas','Ofertas'],['Ofertas missionárias','Ofertas Missionárias','Ofertas missionárias'],['Ofertas para a obra','Ofertas Específicas','Ofertas para a obra'],
+      ['Aportes JPEF/IPB','Empréstimos IPB / JPEF','Aportes'],['Ofertas de igrejas irmãs e parceiros','Parcerias','Ofertas de parceiros'],['Rendimento de aplicação','Receitas Financeiras','Rend. aplicação bancária (RDC automático)'],['Outras receitas','Outras Receitas','Outras receitas']],
+    saida:[['Côngruas','Sustento Pastoral','Côngruas'],['Contabilidade','Causas Locais','Contabilidade'],['Contribuições · verba presbiterial','Verba Presbiterial','Contribuições conc. Superiores'],['Contribuições · dízimo ao Supremo Concílio','Dízimo ao Supremo Concílio','Contribuições conc. Superiores'],
+      ['Água/luz','Causas Locais','Água/luz'],['Construção/Reforma','Patrimônio','Const/Reforma'],['Manutenção','Patrimônio','Manutenção'],['Oferta ação social','Ação Social','Oferta ação social'],['Diarista','Causas Locais','Diarista'],
+      ['Encargos bancários','Causas Locais','Encargos bancários'],['Encargos fiscais','Causas Locais','Encargos fiscais'],['Missões','Missões','Missões'],['Evangelismo','Evangelismo Local','Evangelismo'],['Empréstimos JPEF (pagamento)','Empréstimos IPB / JPEF','Empréstimos JPEF'],['Outras despesas','Outras Despesas','Outras']]};
+  function achaCat(l){var L=CATS[l.tipo==='entrada'?'entrada':'saida'];for(var i=0;i<L.length;i++)if(L[i][0]===l.categoria)return L[i];return null}
   var IPB_REC=['Dízimos','Ofertas','Ofertas Missionárias','Ofertas Específicas','Receitas Financeiras','Empréstimos IPB / JPEF','Parcerias','Outras Receitas'];
   var IPB_DESP=['Patrimônio','Causas Locais','Evangelismo Local','Missões','Ação Social','Sustento Pastoral','Verba Presbiterial','Dízimo ao Supremo Concílio','Empréstimos IPB / JPEF','Outras Despesas'];
-  function linhaIPB(l){var c=String(l.categoria||'').split(' · ')[0].toLowerCase(),L=l.tipo==='entrada'?IPB_REC:IPB_DESP;
+  function linhaIPB(l){var m=achaCat(l);if(m)return m[1];var c=String(l.categoria||'').split(' · ')[0].toLowerCase(),L=l.tipo==='entrada'?IPB_REC:IPB_DESP;
     for(var i=0;i<L.length;i++)if(L[i].toLowerCase()===c)return L[i];
     if(/^ofertas espec/.test(c))return 'Ofertas Específicas';
     return l.tipo==='entrada'?'Outras Receitas':'Outras Despesas'}
@@ -87,7 +95,7 @@
     function nota(t){notas.push(t);return ' ('+notas.length+') '}
     var tipo=r.tipo==='assembleia'?'da Assembleia Geral':'do Conselho';
     partes.push('ATA Nº '+(r.numero||'__')+' DA REUNIÃO '+(r.tipo==='conselho'?'ORDINÁRIA ':'')+tipo.toUpperCase()+' DA IGREJA PRESBITERIANA DO TABULEIRO.'+nota('Ata nº '+(r.numero||'__')+', '+brData(r.data)+', início às '+(r.hora_inicio||'__')+'.'));
-    partes.push('Aos '+extenso(r.data)+', às '+(r.hora_inicio||'___')+', '+(r.link?'em reunião por meio eletrônico, pelo endereço '+r.link+', com sede em '+END:'na sede da Igreja, à '+(r.local||END))+', reuniu-se '+(r.tipo==='assembleia'?'a Assembleia Geral':'o Conselho')+' da Igreja Presbiteriana do Tabuleiro, sob a presidência do '+(r.presidente||'___')+'.');
+    partes.push('Aos '+extenso(r.data)+', às '+(r.hora_inicio||'___')+', '+(r.link?'em reunião por meio eletrônico, pelo endereço '+r.link+', com sede em '+END:'na sede da Igreja, à '+(r.local||END))+', reuniu-se '+(r.tipo==='assembleia'?'a Assembleia Geral':'o Conselho')+' da Primeira Igreja Presbiteriana do Tabuleiro, sob a presidência do '+(r.presidente||'___')+'.');
     partes.push('Presentes: '+((r.presentes||[]).join(', ')||'___')+'.'+((r.ausentes||[]).length?' Ausentes: '+r.ausentes.join(', ')+'.':' Não houve ausências.')+nota('Membros presentes e ausentes.'));
     partes.push('A oração inicial foi feita por '+(r.oracao_inicial||'___')+'.');
     partes.push((r.ata_anterior||'Foi lida e aprovada a ata da reunião anterior.')+nota('Leitura e aprovação da ata anterior.'));
@@ -140,7 +148,7 @@
       var doc=new J({unit:'mm',format:'a4'}),M=30,LW=150;doc.setFont('times','bold');doc.setFontSize(14);
       doc.text(tipo==='abertura'?'TERMO DE ABERTURA':'TERMO DE ENCERRAMENTO',105,M+10,{align:'center'});
       doc.setFont('times','normal');doc.setFontSize(12);
-      var t='Este livro, contendo '+(folhas||100)+' folhas eletronicamente numeradas e rubricadas, '+(tipo==='abertura'?'servirá':'serviu')+' para o registro das atas do Conselho da Igreja Presbiteriana do Tabuleiro, sendo este livro de número '+(livro||'__')+'. '+(presidente||'Pr. ___')+', Maceió, '+extenso(data)+'.';
+      var t='Este livro, contendo '+(folhas||100)+' folhas eletronicamente numeradas e rubricadas, '+(tipo==='abertura'?'servirá':'serviu')+' para o registro das atas do Conselho da Primeira Igreja Presbiteriana do Tabuleiro, sendo este livro de número '+(livro||'__')+'. '+(presidente||'Pr. ___')+', Maceió, '+extenso(data)+'.';
       doc.text(doc.splitTextToSize(t,LW),M,M+30,{align:'justify',maxWidth:LW});
       doc.text('_______________________________',M,M+75);doc.text((presidente||'Presidente')+' · Presidente do Conselho',M,M+82);
       salvar(doc,'Termo de '+tipo+' livro '+(livro||'')+'.pdf','Termo de '+tipo+' do livro '+(livro||''));
@@ -179,7 +187,7 @@
       var brl=function(v){return 'R$ '+moeda(v)};
       tabelaIPB(doc,y,'Movimento financeiro',ipb(lancs),saldoAnt,{rotSaldo:'fim do período'});
       if(saldoAnt==null||saldoAnt===''){doc.setFontSize(7.5);doc.setTextColor(91,107,98);doc.text('* Saldo do período (receitas menos despesas). Informe o saldo do ano anterior no Relatório ao Presbitério para fechar o saldo acumulado.',14,doc.lastAutoTable.finalY+4)}
-      var obra=lancs.filter(function(l){return /obra/i.test(l.categoria)});
+      var obra=lancs.filter(function(l){return /obra|reforma/i.test(l.categoria)});
       if(obra.length){var oe=obra.filter(function(l){return l.tipo==='entrada'}).reduce(function(s,l){return s+Number(l.valor)},0),os=obra.filter(function(l){return l.tipo==='saida'}).reduce(function(s,l){return s+Number(l.valor)},0);
         doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Obra (reforma)','Valor']],body:[['Ofertas para a obra',brl(oe)],['Gastos com a obra',brl(os)]],styles:{fontSize:8.5,textColor:[27,53,40]},headStyles:{fillColor:[181,101,63]},columnStyles:{1:{halign:'right'}},margin:{left:14,right:14}})}
       if(porContribuinte){
@@ -192,5 +200,58 @@
     });
   }
 
-  window.IPT_PDF={ipb:ipb,tabelaIPB:tabelaIPB,moeda:moeda,pct:pct,IPB_REC:IPB_REC,IPB_DESP:IPB_DESP,restrito:restrito,registrar:registrar,carregar:carregar,rol:rol,ata:ata,termo:termo,convocacao:convocacao,documento:documento,financeiro:financeiro,extenso:extenso,brData:brData};
+
+  // ---------- Demonstrativo de movimentação financeira (modelo da IPT) ----------
+  var OFICIAL={nome:'PRIMEIRA IGREJA PRESBITERIANA DO TABULEIRO (IPT)',end1:'R. Mensageiro José Raimundo dos Santos, 205A, Tabuleiro dos Martins,',end2:'Maceió-AL, CEP: 57081-572 | CNPJ: 46.374.276/0001-30',email:'conselho.1ipt@gmail.com',insta:'@iptabuleiro'};
+  var MES_UP=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+  var DEMO_REC=['Dízimos','Ofertas'],DEMO_DESP=['Côngruas','Contabilidade','Contribuições conc. Superiores','Água/luz','Const/Reforma','Oferta ação social','Diarista','Encargos bancários','Encargos fiscais','Outras'];
+  function imagem(src){return fetch(src).then(function(r){return r.blob()}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result)};f.readAsDataURL(b)})}).catch(function(){return null})}
+  function demonstrativo(meses,o){
+    return Promise.all([carregar(),imagem('assets/doc/logo-cores-horizontal.jpg'),imagem('assets/doc/logo-cores-reduzido.jpg')]).then(function(x){
+      var J=x[0],LH=x[1],LR=x[2],doc=new J({unit:'mm',format:'a4'}),W=210,M=25,y;
+      function papel(){
+        if(LH)doc.addImage(LH,'JPEG',W/2-34,12,68,16.9);
+        var yy=297-22;if(LR)doc.addImage(LR,'JPEG',M-4,yy-1,22,10.2);
+        doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(44,133,99);doc.text(OFICIAL.nome,W/2+6,yy,{align:'center'});
+        doc.setFont('helvetica','normal');doc.setTextColor(40);doc.text(OFICIAL.end1,W/2+6,yy+3.3,{align:'center'});doc.text(OFICIAL.end2,W/2+6,yy+6.6,{align:'center'});
+        doc.text('E-mail: '+OFICIAL.email+' | Instagram: '+OFICIAL.insta,W/2+6,yy+9.9,{align:'center'});
+      }
+      function novaPagina(){doc.addPage();papel();return 38}
+      papel();y=40;
+      doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(0);doc.text('DEMONSTRATIVO DE MOVIMENTAÇÃO FINANCEIRA',W/2,y,{align:'center'});y+=9;
+      doc.setFont('helvetica','normal');doc.setFontSize(10.5);
+      (o.intro||'').split(/\n+/).filter(function(p){return p.trim()}).forEach(function(par){
+        var txt='          '+par.trim(),ls=doc.splitTextToSize(txt,W-2*M);if(y+ls.length*5.4>255)y=novaPagina();
+        doc.text(txt,M,y,{align:'justify',maxWidth:W-2*M,lineHeightFactor:1.45});y+=ls.length*10.5*1.45*0.3528+3});
+      y+=6;
+      var R=function(v){return v?moeda(v):'-'};
+      meses.forEach(function(m,mi){
+        var rec={},desp={},extraR=[],extraD=[];
+        m.lancs.forEach(function(l){var c=achaCat(l),k=c?c[2]:(l.tipo==='entrada'?'Outras receitas':'Outras');var alvo=l.tipo==='entrada'?rec:desp;alvo[k]=(alvo[k]||0)+Number(l.valor)});
+        Object.keys(rec).forEach(function(k){if(DEMO_REC.indexOf(k)<0)extraR.push(k)});Object.keys(desp).forEach(function(k){if(DEMO_DESP.indexOf(k)<0)extraD.push(k)});
+        var lr=DEMO_REC.concat(extraR),ld=DEMO_DESP.slice(0,-1).concat(extraD).concat(['Outras']);
+        var tr=Number(m.saldoAnt||0),td=0;lr.forEach(function(k){tr+=rec[k]||0});ld.forEach(function(k){td+=desp[k]||0});
+        var ant=m.mes===1?[12,m.ano-1]:[m.mes-1,m.ano],rotAnt='Saldo anterior - '+MESES[ant[0]-1]+'/'+String(ant[1]).slice(2)+(m.nota?' (*)':'');
+        var B=[[{content:MES_UP[m.mes-1]+' DE '+m.ano,colSpan:4,styles:{fontStyle:'bold'}}],[{content:'RECEITAS',styles:{fontStyle:'bold'}},'','','']];
+        B.push([rotAnt,'','R$',R(m.saldoAnt)]);lr.forEach(function(k){B.push([k,'','R$',R(rec[k])])});
+        B.push(['','Total',{content:'R$',styles:{fontStyle:'bold'}},{content:R(tr),styles:{fontStyle:'bold'}}]);B.push(['','','','']);
+        B.push([{content:'DESPESAS',styles:{fontStyle:'bold'}},'','','']);ld.forEach(function(k){B.push([k,'','R$',R(desp[k])])});
+        B.push(['','Total',{content:'R$',styles:{fontStyle:'bold'}},{content:R(td),styles:{fontStyle:'bold'}}]);
+        B.push(['Saldo do mês','',{content:'R$',styles:{fontStyle:'bold'}},{content:moeda(tr-td),styles:{fontStyle:'bold'}}]);
+        if(m.nota)B.push([{content:'(*) '+m.nota,colSpan:4}]);
+        var alt=(B.length+1)*5.6;if(y+alt>262)y=novaPagina();
+        doc.autoTable({startY:y,body:B,theme:'grid',styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:.9,bottom:.9,left:1.5,right:1.5},textColor:0,lineColor:0,lineWidth:.2},
+          columnStyles:{0:{cellWidth:93},1:{cellWidth:16},2:{cellWidth:10,lineWidth:{top:.2,bottom:.2,left:.2,right:0}},3:{halign:'right',lineWidth:{top:.2,bottom:.2,left:0,right:.2}}},margin:{left:M,right:M,bottom:28},pageBreak:'avoid'});
+        y=doc.lastAutoTable.finalY+10;
+      });
+      if(y>215)y=novaPagina();
+      doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(0);doc.text((o.local||'Maceió-AL')+', '+extenso(o.data)+'.',M,y+4);y+=34;
+      doc.setLineWidth(.2);doc.line(M,y,M+70,y);doc.line(W-M-70,y,W-M,y);
+      doc.text(o.presidente||'',M+1,y+5);doc.text('Presidente do Conselho',M+1,y+10);doc.text(o.secretario||'',W-M-69,y+5);doc.text('Secretário do Conselho',W-M-69,y+10);
+      var p0=meses[0],p1=meses[meses.length-1],nomeP=MESES[p0.mes-1]+' '+p0.ano+(meses.length>1?' a '+MESES[p1.mes-1]+' '+p1.ano:'');
+      salvar(doc,'Demonstrativo financeiro IPT '+nomeP+'.pdf','Demonstrativo financeiro · '+nomeP);
+    });
+  }
+
+  window.IPT_PDF={demonstrativo:demonstrativo,CATS:CATS,ipb:ipb,tabelaIPB:tabelaIPB,moeda:moeda,pct:pct,IPB_REC:IPB_REC,IPB_DESP:IPB_DESP,restrito:restrito,registrar:registrar,carregar:carregar,rol:rol,ata:ata,termo:termo,convocacao:convocacao,documento:documento,financeiro:financeiro,extenso:extenso,brData:brData};
 })();

@@ -9,8 +9,8 @@
   function papel(){var p=(window.IPT_AUTH||{}).perfil;return p&&p.papel}
   function eConselho(){return ['presbitero','pastor','admin'].indexOf(papel())>=0}
 
-  var PADRAO={nome:'Igreja Presbiteriana do Tabuleiro',endereco:'R. Mensageiro José Raimundo dos Santos',numero:'205A',bairro:'Tabuleiro Novo',cidade:'Maceió',uf:'AL',
-    cnpj:'46.374.276/0001-30',telefone:'(82) 99621-0019',email:'1iptabuleiro@gmail.com',site:'linktr.ee/iptabuleiro',local:'Maceió',est_ed:'1',reforma_andamento:'Reforma do espaço da igreja'};
+  var PADRAO={nome:'Primeira Igreja Presbiteriana do Tabuleiro',endereco:'R. Mensageiro José Raimundo dos Santos',numero:'205A',bairro:'Tabuleiro dos Martins',cidade:'Maceió',uf:'AL',cep:'57081-572',
+    cnpj:'46.374.276/0001-30',telefone:'(82) 99621-0019',email:'conselho.1ipt@gmail.com',site:'linktr.ee/iptabuleiro',local:'Maceió',est_ed:'1',reforma_andamento:'Reforma do espaço da igreja'};
 
   // ---------- campos (numeração do modelo da IPB) ----------
   // t: sn = Sim/Não · n = número · x = texto · a = texto longo

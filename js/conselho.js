@@ -13,7 +13,7 @@
   function br(v){return window.deIso?deIso(v):''}
   function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   var brl=function(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
-  var END='R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo · Maceió-AL';
+  var END='R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro dos Martins · Maceió-AL · CEP 57081-572';
 
   var css=document.createElement('style');
   css.textContent='.cs-sub{display:flex;gap:6px;background:#E9E3D6;border-radius:14px;padding:4px;margin:4px 0 12px}.cs-sub button{flex:1;min-height:42px;border-radius:10px;font-weight:600;color:var(--t2);font-size:14px}.cs-sub button.on{background:#fff;color:var(--v3)}'+
@@ -24,7 +24,7 @@
    '.cs-it{background:var(--papel);border-radius:14px;padding:10px;margin-top:8px}.cs-it .campo{background:#fff}.cs-it .x{float:right;color:var(--tijolo);font-size:13px;font-weight:600}'+
    '.fin-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.fin-res div{background:#fff;border-radius:14px;padding:10px;box-shadow:var(--sombra)}.fin-res small{display:block;font-size:11px;color:var(--t2)}.fin-res b{font-size:15px;color:var(--v3)}'+
    '.fin-l{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px}.fin-l b.ent{color:var(--v2)}.fin-l b.sai{color:var(--tijolo)}.fin-l small{display:block;color:var(--t2);font-size:12px}'+
-   '.sheet .ld-form .campo{background:var(--papel)}';
+   '.sheet .ld-form .campo,.sheet .ld-form .msg{background:var(--papel)}';
   document.head.appendChild(css);
 
   // ---------- abas novas no Painel ----------
@@ -114,7 +114,7 @@
       r.oracao_inicial=$('rOrI').value.trim();r.ata_anterior=$('rAnt').value.trim();r.hora_fim=$('rFim').value.trim();r.oracao_final=$('rOrF').value.trim();r.status=$('rSt').value;r.pagina=$('rPg').value.trim();
     }
     function textoConv(){
-      var quem=r.tipo==='assembleia'?'os membros comungantes da Igreja Presbiteriana do Tabuleiro para a Assembleia Geral':'os membros do Conselho da Igreja Presbiteriana do Tabuleiro para reunião'+(r.numero?' (ata nº '+r.numero+')':'');
+      var quem=r.tipo==='assembleia'?'os membros comungantes da Primeira Igreja Presbiteriana do Tabuleiro para a Assembleia Geral':'os membros do Conselho da Primeira Igreja Presbiteriana do Tabuleiro para reunião'+(r.numero?' (ata nº '+r.numero+')':'');
       return (r.presidente||'O presidente do Conselho')+', presidente do Conselho, convoca '+quem+', a realizar-se no dia '+IPT_PDF.extenso(r.data)+', às '+(r.hora_inicio||'___')+', '+(r.link?'por meio eletrônico ('+r.link+')':'em '+(r.local||END))+'.'+((r.pauta||[]).length?'\n\nPauta:\n'+r.pauta.map(function(p,i){return (i+1)+'. '+p}).join('\n'):'')+'\n\nMaceió, '+IPT_PDF.extenso(hoje())+'.';
     }
     function salvar(){
@@ -166,19 +166,56 @@
   // ======================= FINANCEIRO =======================
   var F={mes:(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)})(),lanc:[],membros:[]};
   // categorias do relatório estatístico da IPB (Informações Cadastrais e Estatísticas, item IV)
-  var CAT={entrada:['Dízimos','Ofertas','Ofertas missionárias','Ofertas específicas · Obra','Ofertas específicas · outras','Receitas financeiras','Empréstimos IPB / JPEF','Parcerias','Outras receitas'],saida:['Patrimônio · Obra (reforma)','Patrimônio · manutenção','Causas locais · energia, água, internet','Causas locais · outras','Evangelismo local','Missões','Ação social','Sustento pastoral','Verba presbiterial','Dízimo ao Supremo Concílio','Empréstimos IPB / JPEF','Outras despesas']};
+  var CAT={entrada:IPT_PDF.CATS.entrada.map(function(c){return c[0]}),saida:IPT_PDF.CATS.saida.map(function(c){return c[0]})};
   function montarFin(){
     var a=aba('financeiro','Financeiro');if(!a)return;a.bt.hidden=!eFin();if(!eFin())return;
-    a.sec.innerHTML='<div class="cs-bar"><input class="campo" type="month" id="fMes" value="'+F.mes+'" style="max-width:170px"><button class="bt-p" id="fNovo">Lançar</button><button class="bt-s" id="fPdfMes">Relatório do mês</button><button class="bt-s" id="fPdfAno">Relatório do ano</button></div><div id="fCorpo"></div>';
+    a.sec.innerHTML='<div class="cs-bar"><input class="campo" type="month" id="fMes" value="'+F.mes+'" style="max-width:170px"><button class="bt-p" id="fNovo">Lançar</button><button class="bt-s" id="fPdfMes">Relatório do mês</button><button class="bt-s" id="fPdfAno">Relatório do ano</button><button class="bt-s" id="fDemo">Demonstrativo</button></div><div id="fCorpo"></div>';
     $('fMes').onchange=function(){F.mes=this.value;carregarFin()};$('fNovo').onclick=function(){lancar(null)};
     function saldoInicial(ano){return sb.from('relatorios_presbiterio').select('dados').eq('ano',+ano).maybeSingle().then(function(r){var v=r.data&&r.data.dados?r.data.dados.saldo_anterior:null;return v===''||v==null?null:Number(String(v).replace(/\./g,'').replace(',','.'))})}
     $('fPdfMes').onclick=function(){var p=F.mes.split('-'),nm=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+p[1]-1]+' de '+p[0];
       saldoInicial(p[0]).then(function(si){if(si==null)return IPT_PDF.financeiro('Relatório financeiro',nm,F.lanc,true,null);
         return sb.from('lancamentos').select('tipo,valor').gte('data',p[0]+'-01-01').lt('data',F.mes+'-01').then(function(r){var s0=si;(r.data||[]).forEach(function(l){s0+=(l.tipo==='entrada'?1:-1)*Number(l.valor)});IPT_PDF.financeiro('Relatório financeiro',nm,F.lanc,true,s0)})})};
+    $('fDemo').onclick=demonstrativo;
     $('fPdfAno').onclick=function(){var ano=F.mes.slice(0,4);Promise.all([sb.from('lancamentos').select('*').gte('data',ano+'-01-01').lte('data',ano+'-12-31'),saldoInicial(ano)]).then(function(r){if(ok(r[0]))IPT_PDF.financeiro('Relatório financeiro anual',ano,r[0].data||[],true,r[1])})};
     (eConselho()?sb.from('membros').select('id,nome').order('nome'):sb.from('membros_nomes').select('id,nome').order('nome')).then(function(r){F.membros=r.data||[]});
     carregarFin();
   }
+
+  // Demonstrativo de movimentação financeira, no modelo que o Conselho já envia
+  var INTRO='O Conselho da Primeira Igreja Presbiteriana do Tabuleiro vem, respeitosamente, encaminhar o presente demonstrativo para os devidos fins. Informamos que toda a movimentação descrita abaixo foi executada exclusivamente em nossa conta junto à Cooperativa SICOOB LESTE.\n\nDiante do exposto, colocamo-nos à disposição para eventuais esclarecimentos e agradecemos pela atenção dispensada.';
+  function lembrar(k,v){try{if(v===undefined)return localStorage.getItem('ipt_demo_'+k);localStorage.setItem('ipt_demo_'+k,v)}catch(x){return null}}
+  function demonstrativo(){
+    var s=sheet('sh-demo','Demonstrativo financeiro'),c=s.querySelector('.cs-corpo'),ano=F.mes.slice(0,4);
+    c.innerHTML='<div class="ld-form"><p class="ld-obs">Mesmo modelo do demonstrativo que o Conselho já envia: um quadro por mês, com o saldo passando de um mês para o outro.</p>'+
+      '<div class="cad-2"><div class="grupo"><label for="dmDe">De</label><input class="campo" type="month" id="dmDe" value="'+ano+'-01"></div><div class="grupo"><label for="dmAte">Até</label><input class="campo" type="month" id="dmAte" value="'+F.mes+'"></div></div>'+
+      '<div class="grupo"><label for="dmSaldo">Saldo anterior ao primeiro mês (R$)</label><input class="campo" id="dmSaldo" inputmode="decimal" placeholder="Saldo em conta no fim do mês anterior"></div>'+
+      '<div class="grupo"><label for="dmIntro">Texto de apresentação</label><textarea class="msg" id="dmIntro" style="min-height:180px">'+e(lembrar('intro')||INTRO)+'</textarea></div>'+
+      '<div id="dmNotas"></div>'+
+      '<div class="cad-2"><div class="grupo"><label for="dmPres">Presidente do Conselho</label><input class="campo" id="dmPres" value="'+e(lembrar('pres')||presidentePadrao()||'Pr. Marcos Vinnícius de Souza Amâncio')+'"></div><div class="grupo"><label for="dmSec">Secretário do Conselho</label><input class="campo" id="dmSec" value="'+e(lembrar('sec')||'Presb. Alberto Amâncio da Silva')+'"></div></div>'+
+      '<div class="grupo"><label for="dmData">Data do documento</label><input class="campo cdata" id="dmData" inputmode="numeric" maxlength="10" value="'+br(hoje())+'"></div>'+
+      '<div class="cs-bar"><button class="bt-p" id="dmPdf">Gerar PDF</button></div></div>';
+    function meses(){var a=$('dmDe').value,b=$('dmAte').value,l=[];if(!a||!b||a>b)return l;var y=+a.slice(0,4),m=+a.slice(5);while(y*100+m<=+b.slice(0,4)*100+ +b.slice(5)){l.push({ano:y,mes:m});m++;if(m>12){m=1;y++}if(l.length>36)break}return l}
+    var NM=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    function notas(){var ms=meses();$('dmNotas').innerHTML=ms.length?'<div class="grupo"><label>Observação de algum mês (opcional, sai com asterisco)</label>'+ms.map(function(m){return '<input class="campo" data-n="'+m.ano+'-'+m.mes+'" placeholder="'+NM[m.mes-1]+' de '+m.ano+'" style="margin-top:6px">'}).join('')+'</div>':''}
+    function saldoSugerido(){var a=$('dmDe').value;if(!a)return;var y=a.slice(0,4);
+      sb.from('relatorios_presbiterio').select('dados').eq('ano',+y).maybeSingle().then(function(r){var v=r.data&&r.data.dados?r.data.dados.saldo_anterior:null;
+        var guard=lembrar('saldo_'+a);if(guard){$('dmSaldo').value=guard;return}
+        if(v==null||v==='')return;var si=Number(String(v).replace(/\./g,'').replace(',','.'));
+        sb.from('lancamentos').select('tipo,valor').gte('data',y+'-01-01').lt('data',a+'-01').then(function(x){(x.data||[]).forEach(function(l){si+=(l.tipo==='entrada'?1:-1)*Number(l.valor)});$('dmSaldo').value=si.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})})})}
+    $('dmDe').onchange=function(){notas();saldoSugerido()};$('dmAte').onchange=notas;notas();saldoSugerido();
+    $('dmPdf').onclick=function(){
+      var ms=meses();if(!ms.length){toast('Confira o período');return}
+      var sv=$('dmSaldo').value.trim(),si=sv?Number(sv.replace(/\./g,'').replace(',','.')):NaN;if(isNaN(si)){toast('Informe o saldo anterior ao primeiro mês');return}
+      var dt=iso($('dmData').value);if(!dt){toast('Confira a data do documento');return}
+      lembrar('intro',$('dmIntro').value);lembrar('pres',$('dmPres').value.trim());lembrar('sec',$('dmSec').value.trim());lembrar('saldo_'+$('dmDe').value,sv);
+      var ini=ms[0].ano+'-'+('0'+ms[0].mes).slice(-2)+'-01',u=ms[ms.length-1],fim=u.ano+'-'+('0'+u.mes).slice(-2)+'-'+new Date(u.ano,u.mes,0).getDate();
+      sb.from('lancamentos').select('data,tipo,categoria,valor').gte('data',ini).lte('data',fim).then(function(r){if(!ok(r,'Não conseguimos carregar os lançamentos.'))return;
+        var saldo=si;ms.forEach(function(m){var k=m.ano+'-'+('0'+m.mes).slice(-2);m.lancs=(r.data||[]).filter(function(l){return String(l.data).slice(0,7)===k});m.saldoAnt=saldo;
+          m.lancs.forEach(function(l){saldo+=(l.tipo==='entrada'?1:-1)*Number(l.valor)});var n=c.querySelector('[data-n="'+m.ano+'-'+m.mes+'"]');m.nota=n&&n.value.trim()||''});
+        IPT_PDF.demonstrativo(ms,{intro:$('dmIntro').value,presidente:$('dmPres').value.trim(),secretario:$('dmSec').value.trim(),data:dt,local:'Maceió-AL'})})};
+    abrirSheet('sh-demo');
+  }
+
   function carregarFin(){
     var p=F.mes.split('-'),fim=new Date(+p[0],+p[1],0).getDate();
     sb.from('lancamentos').select('*').gte('data',F.mes+'-01').lte('data',F.mes+'-'+fim).order('data',{ascending:false}).then(function(r){if(!ok(r,'Não conseguimos carregar o financeiro.'))return;F.lanc=r.data||[];desenharFin()});
@@ -186,14 +223,14 @@
   function desenharFin(){
     var c=$('fCorpo');if(!c)return;
     var ent=F.lanc.filter(function(l){return l.tipo==='entrada'}).reduce(function(s,l){return s+Number(l.valor)},0),sai=F.lanc.filter(function(l){return l.tipo==='saida'}).reduce(function(s,l){return s+Number(l.valor)},0);
-    var obra=F.lanc.filter(function(l){return /obra/i.test(l.categoria)}).reduce(function(s,l){return s+(l.tipo==='entrada'?1:-1)*Number(l.valor)},0);
+    var obra=F.lanc.filter(function(l){return /obra|reforma/i.test(l.categoria)}).reduce(function(s,l){return s+(l.tipo==='entrada'?1:-1)*Number(l.valor)},0);
     c.innerHTML='<div class="fin-res"><div><small>Entradas</small><b>'+brl(ent)+'</b></div><div><small>Saídas</small><b>'+brl(sai)+'</b></div><div><small>Saldo do mês</small><b>'+brl(ent-sai)+'</b></div></div>'+
       '<p class="ld-obs">Obra no mês (entradas menos saídas): <b>'+brl(obra)+'</b></p>'+
       (F.lanc.length?F.lanc.map(function(l,i){return '<button class="fin-l" data-i="'+i+'" style="width:100%;text-align:left"><span><b class="'+(l.tipo==='entrada'?'ent':'sai')+'">'+e(l.categoria)+'</b><small>'+br(l.data)+(l.contribuinte?' · '+e(l.contribuinte):'')+(l.descricao?' · '+e(l.descricao):'')+'</small></span><b class="'+(l.tipo==='entrada'?'ent':'sai')+'">'+(l.tipo==='saida'?'− ':'')+brl(l.valor)+'</b></button>'}).join(''):'<p class="ld-vazio">Nenhum lançamento neste mês.</p>');
     c.querySelectorAll('.fin-l').forEach(function(b){b.onclick=function(){lancar(F.lanc[+b.dataset.i])}});
   }
   function lancar(l){
-    var novo=!l;l=l||{tipo:'entrada',data:hoje(),categoria:'Dízimos',valor:'',forma:'Pix'};
+    var novo=!l;l=l||{tipo:'entrada',data:hoje(),categoria:'Dízimos',valor:'',forma:'Pix'};if(CAT[l.tipo].indexOf(l.categoria)<0&&l.categoria)CAT[l.tipo]=CAT[l.tipo].concat([l.categoria]);
     var s=sheet('sh-lanc',novo?'Novo lançamento':'Lançamento'),c=s.querySelector('.cs-corpo');
     function opcoes(){return CAT[l.tipo].map(function(k){return '<option'+(k===l.categoria?' selected':'')+'>'+k+'</option>'}).join('')}
     c.innerHTML='<div class="ld-form"><div class="ld-seg" id="lTipo"><button type="button" data-v="entrada">Entrada</button><button type="button" data-v="saida">Saída</button></div>'+
