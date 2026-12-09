@@ -1,6 +1,6 @@
 -- =====================================================================
 -- App IPT · Banco de dados (Supabase / PostgreSQL)
--- Rode este arquivo inteiro no Supabase: SQL Editor › New query › Run.
+-- Já aplicado no projeto ipt-app (São Paulo). Se precisar rodar de novo: SQL Editor › New query › Run.
 -- Pode rodar de novo sem problema (usa "if not exists").
 -- =====================================================================
 
@@ -41,9 +41,9 @@ language sql stable security definer set search_path = public as $$
   select papel from public.perfis where id = auth.uid()
 $$;
 create or replace function public.e_lideranca() returns boolean
-language sql stable as $$ select coalesce(public.meu_papel() in ('diacono','presbitero','pastor','admin'), false) $$;
+language sql stable set search_path = public as $$ select coalesce(public.meu_papel() in ('diacono','presbitero','pastor','admin'), false) $$;
 create or replace function public.e_conselho() returns boolean
-language sql stable as $$ select coalesce(public.meu_papel() in ('presbitero','pastor','admin'), false) $$;
+language sql stable set search_path = public as $$ select coalesce(public.meu_papel() in ('presbitero','pastor','admin'), false) $$;
 
 -- ---------- Rol de membros ----------
 create table if not exists public.membros (
@@ -175,7 +175,7 @@ create policy membros_editar on public.membros for update using (user_id = auth.
 drop policy if exists membros_apagar on public.membros;
 create policy membros_apagar on public.membros for delete using (public.e_conselho());
 -- o membro não pode se marcar como "conferido" nem mudar o próprio papel de líder
-create or replace function public.protege_membro() returns trigger language plpgsql as $$
+create or replace function public.protege_membro() returns trigger language plpgsql set search_path = public as $$
 begin
   if not public.e_conselho() then
     new.conferido := false;
@@ -274,3 +274,8 @@ end $$;
 drop trigger if exists ao_registrar_contato on public.contatos;
 create trigger ao_registrar_contato after insert on public.contatos
   for each row execute function public.ao_registrar_contato();
+
+-- funções de gatilho não podem ser chamadas direto pela API
+revoke execute on function public.novo_usuario() from public, anon, authenticated;
+revoke execute on function public.ao_registrar_contato() from public, anon, authenticated;
+-- meu_papel() fica liberada: as regras de acesso precisam dela, e ela só devolve o papel de quem pergunta.
