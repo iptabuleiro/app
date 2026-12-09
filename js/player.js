@@ -101,7 +101,7 @@
     api().then(function(){
       var box=$('ptYT');box.innerHTML='<div id="ptYTi"></div>';box.hidden=false;
       var pv={autoplay:1,playsinline:1,rel:0,modestbranding:1};if(o.playlist){pv.listType='playlist';pv.list=o.playlist}
-      yt=new YT.Player('ptYTi',{width:'100%',height:'100%',videoId:o.video||undefined,playerVars:pv,events:{onReady:function(){ytPronto=true;try{yt.setPlaybackRate(vel)}catch(x){}yt.playVideo();estado()},onStateChange:function(ev){estado();if(o.playlist&&ev.data===1){try{var d=yt.getVideoData();var f=$('faixa');if(f&&d&&d.title)f.textContent=d.title;var t=$('ptT');if(t&&d)t.textContent=d.title}catch(x){}}}}});
+      yt=new YT.Player('ptYTi',{width:'100%',height:'100%',videoId:o.video||undefined,playerVars:pv,events:{onReady:function(){ytPronto=true;try{yt.setPlaybackRate(vel)}catch(x){}yt.playVideo();estado();setTimeout(function(){if(yt&&yt.getPlayerState&&yt.getPlayerState()!==1){$('ptNota').innerHTML='<b>Toque no vídeo acima para começar.</b> No iPhone, o YouTube só começa a tocar com um toque direto no vídeo.'}},1800)},onStateChange:function(ev){estado();if(o.playlist&&ev.data===1){try{var d=yt.getVideoData();var f=$('faixa');if(f&&d&&d.title)f.textContent=d.title;var t=$('ptT');if(t&&d)t.textContent=d.title}catch(x){}}}}});
     }).catch(function(){toast('Não conseguimos abrir o YouTube agora.')});
   }
   function pararYT(){if(yt){try{yt.stopVideo();yt.destroy()}catch(x){}yt=null;ytPronto=false}var b=$('ptYT');if(b){b.innerHTML='';b.hidden=true}}
@@ -150,6 +150,9 @@
   if(ovp){var d=document.createElement('div');d.className='ov-audio';d.id='ovAudio';d.innerHTML='<h3>Ouça agora <button type="button" id="ovTodas">Ver todas</button></h3><div class="lst"></div>';ovp.insertBefore(d,ovp.firstChild);$('ovTodas').onclick=abrirTela}
   // botões de música da aba Músicas
   document.querySelectorAll('#ov-mus [onclick]').forEach(function(b){var oc=b.getAttribute('onclick')||'';if(/tocar\(\)/.test(oc)){b.removeAttribute('onclick');b.onclick=function(){window.tocarMusicas()}}});
+
+  // carrega o YouTube antes, para o toque já tocar
+  var vo=$('v-ouvir');if(vo)new MutationObserver(function(){if(!vo.hidden&&(window.IPT_CONTEUDO||{}).musicas)api()}).observe(vo,{attributes:true,attributeFilter:['hidden']});
 
   // rótulo inicial do mini player
   var f0=$('faixa');if(f0)f0.textContent='Pregações da IPT';var s0=$('faixaSub');if(s0)s0.textContent='Toque no play para ouvir a mais recente';

@@ -828,3 +828,11 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .cad-foto span{display:block;font-size:13px;color:var(--t2);margin:2px 0 6px}
 .cad-foto .cd-bt2{margin-top:4px;cursor:pointer}
 .cad-resfoto{display:flex;justify-content:center;padding-bottom:6px}.cad-resfoto img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+
+/* Botões de escolha: curtos numa linha só, longos em grade organizada */
+.chips.linha{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;flex-wrap:nowrap}
+.chips.linha button{padding:0 2px;font-size:13.5px;min-height:44px;border-radius:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chips.grade button{min-height:48px;padding:8px 10px;border-radius:14px;white-space:normal;line-height:1.25;text-align:center}
+.chips.grade.uma{grid-template-columns:1fr}
+.chips.grade.uma button{text-align:left;padding:10px 14px}
