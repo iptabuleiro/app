@@ -56,9 +56,15 @@
 
   // abre a pregação pelo link
   function abrirPorId(id){var i=(window.SERVO||[]).map(function(m){return m[4]}).indexOf(id);if(i<0){toast('Pregação não encontrada');return}abrirMsg(i)}
+  function social(chave,rota,titulo){atual=chave;dados={curt:[],com:[]};box.innerHTML='';carregar();if(window.IPT_LINK)IPT_LINK.marcar(rota,titulo,'sh-msg')}
   var am=window.abrirMsg;
-  window.abrirMsg=function(i){am.apply(this,arguments);var m=SERVO[i];atual=m[4];dados={curt:[],com:[]};box.innerHTML='';carregar();
-    if(window.IPT_LINK)IPT_LINK.marcar('pregacao/'+m[4],m[1]+' · '+m[2],'sh-msg')};
+  window.abrirMsg=function(i){window.IPT_MSG_AUDIO=null;var yt=$('msgYT');if(yt)yt.hidden=false;am.apply(this,arguments);var m=SERVO[i];social(m[4],'pregacao/'+m[4],m[1]+' · '+m[2])};
+  // pregação em áudio (lançada pelo app ou do podcast)
+  window.IPT_ABRIR_AUDIO=function(x){window.msgAt=null;window.IPT_MSG_AUDIO=x;
+    $('msgN').textContent=x.serie?x.serie:(x.fonte==='spotify'?'Podcast da IPT':'Pregação');$('msgT').textContent=x.titulo;
+    $('msgR').textContent=[x.ref,x.pregador,x.data?x.data.split('-').reverse().join('/'):''].filter(Boolean).join(' · ');
+    var yt=$('msgYT');if(yt){yt.hidden=!x.yt;if(x.yt)yt.href='https://www.youtube.com/watch?v='+x.yt}
+    abrirSheet('sh-msg');social(x.chave,'audio/'+encodeURIComponent(x.chave),x.titulo)};
   if(window.IPT_LINK)IPT_LINK.registrar('pregacao',function(p){abrirPorId(p[0])});
   else document.addEventListener('DOMContentLoaded',function(){if(window.IPT_LINK)IPT_LINK.registrar('pregacao',function(p){abrirPorId(p[0])})});
 

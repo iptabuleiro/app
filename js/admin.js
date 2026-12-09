@@ -34,9 +34,10 @@
     if(C.pregacoes&&C.pregacoes.novas&&window.SERVO&&!window.__pregNovas){window.__pregNovas=1;C.pregacoes.novas.slice().reverse().forEach(function(m){if(!SERVO.some(function(x){return x[4]===m[4]}))SERVO.unshift(m)});try{listarServo()}catch(x){}}
   }
   var t=null;new MutationObserver(function(){if(aplicando)return;clearTimeout(t);t=setTimeout(function(){aplicar()},250)}).observe(document.body,{childList:true,subtree:true,characterData:false});
+  window.IPT_CONTEUDO=C;
   aplicar();listas();
-  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
-  function gravar(k,v){C[k]=v;try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}
+  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});window.IPT_CONTEUDO=C;if(window.IPT_PLAYER&&C.podcast&&C.podcast.rss)IPT_PLAYER.carregar();try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
+  function gravar(k,v){C[k]=v;window.IPT_CONTEUDO=C;try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}
     return sb.from('conteudo').upsert({chave:k,valor:v,atualizado_em:new Date().toISOString()}).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos salvar. Confira se você é admin.');return false}return true})}
   function apagar(k){delete C[k];try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}return sb.from('conteudo').delete().eq('chave',k)}
 
@@ -64,12 +65,13 @@
       '<button id="admTxt"><span class="ic">✎</span><span><b>Editar textos, imagens e links</b><small>Toque em qualquer coisa da tela para trocar. Vale para todos, na hora.</small></span></button>'+
       '<button id="admAg"><span class="ic">◷</span><span><b>Agenda da semana</b><small>Cultos, oficinas e horários de cada dia</small></span></button>'+
       '<button id="admPr"><span class="ic">▶</span><span><b>Pregações</b><small>Acrescentar mensagens novas à lista</small></span></button>'+
+      '<button id="admPl"><span class="ic">♫</span><span><b>Player e músicas</b><small>Podcast do Spotify e playlist do YouTube</small></span></button>'+
       '<button id="admProg"><span class="ic">▦</span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
       '<button id="admMt"><span class="ic">▥</span><span><b>Métricas de acesso</b><small>Quem usa, o que vê, lê e toca</small></span></button>'+
       '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
-    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);
     $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
     $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
     abrirSheet('sh-adm');
@@ -137,11 +139,12 @@
   // ---------- pregações novas ----------
   function pregEd(){
     var s=sheet('sh-adm-pr','Pregações'),c=s.querySelector('.cs-corpo'),novas=(C.pregacoes&&C.pregacoes.novas)||[];
-    function des(){c.innerHTML='<p class="ld-obs">Acrescente a mensagem quando o vídeo sair no YouTube. Ela entra no topo da lista em Ouvir.</p>'+
+    function des(){c.innerHTML='<button class="bt-p" id="prGrav" style="width:100%;min-height:46px">● Gravar ou enviar áudio de pregação</button><p class="ld-obs" style="margin-top:12px">Ou acrescente só o vídeo, quando ele sair no YouTube. Ele entra no topo da lista da série em Ouvir.</p>'+
       '<div class="ld-form"><div class="cad-2"><div class="grupo"><label for="prN">Nº</label><input class="campo" id="prN" inputmode="numeric" value="'+((window.SERVO&&SERVO[0]&&SERVO[0][0]+1)||'')+'"></div><div class="grupo"><label for="prD">Duração</label><input class="campo" id="prD" placeholder="1h05"></div></div>'+
       '<div class="grupo"><label for="prT">Título</label><input class="campo" id="prT"></div><div class="grupo"><label for="prR">Texto bíblico</label><input class="campo" id="prR" placeholder="1Tm 3.1-7"></div>'+
       '<div class="grupo"><label for="prY">Link do YouTube</label><input class="campo" id="prY" placeholder="https://youtu.be/…"></div><button class="bt-p" id="prAdd" style="width:100%">Acrescentar</button></div>'+
       (novas.length?'<h3 class="ld-h">Acrescentadas por aqui</h3>'+novas.map(function(m,i){return '<div class="adm-mud"><span>'+m[0]+' · '+e(m[1])+'</span><button data-i="'+i+'">Tirar</button></div>'}).join(''):'');
+      $('prGrav').onclick=function(){fecharSheet();setTimeout(function(){if(window.IPT_LANCAR)IPT_LANCAR()},380)};
       $('prAdd').onclick=function(){var y=$('prY').value.trim(),id=(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/.exec(y)||[])[1]||(/^[\w-]{11}$/.test(y)?y:null);
         if(!$('prT').value.trim()||!id){toast('Preencha o título e o link do YouTube');return}
         var m=[parseInt($('prN').value,10)||'',$('prT').value.trim(),$('prR').value.trim(),$('prD').value.trim(),id];novas.unshift(m);
@@ -149,6 +152,20 @@
       c.querySelectorAll('.adm-mud button').forEach(function(b){b.onclick=function(){var m=novas.splice(+b.dataset.i,1)[0];gravar('pregacoes',{novas:novas}).then(function(){var k=SERVO.indexOf(SERVO.filter(function(x){return x[4]===m[4]})[0]);if(k>=0)SERVO.splice(k,1);listarServo();des()})}});
     }
     des();abrirSheet('sh-adm-pr');
+  }
+
+  // ---------- player ----------
+  function playerEd(){
+    var s=sheet('sh-adm-pl','Player e músicas'),c=s.querySelector('.cs-corpo'),pc=C.podcast||{},mu=C.musicas||{};
+    c.innerHTML='<div class="ld-form"><div class="grupo"><label for="plRss">Link RSS do podcast (Spotify for Creators)</label><input class="campo" id="plRss" value="'+e(pc.rss||'')+'" placeholder="https://anchor.fm/s/…/podcast/rss"></div>'+
+      '<p class="ld-obs">No Spotify for Creators: Configurações › Disponibilidade › Feed RSS. Cada episódio novo aparece sozinho no app.</p>'+
+      '<div class="grupo"><label for="plYT">Link da playlist de músicas no YouTube</label><input class="campo" id="plYT" value="'+e(mu.playlist||'')+'" placeholder="https://www.youtube.com/playlist?list=…"></div>'+
+      '<p class="ld-obs">A playlist precisa estar como Pública ou Não listada. O YouTube só toca com o app aberto.</p>'+
+      '<button class="bt-p" id="plS" style="width:100%">Salvar</button></div>';
+    $('plS').onclick=function(){var r=$('plRss').value.trim(),y=$('plYT').value.trim();
+      if(y&&!/[?&]list=[\w-]+/.test(y)&&!/^PL[\w-]+$/.test(y)){toast('O link da playlist precisa ter "list=" no endereço');return}
+      Promise.all([gravar('podcast',{rss:r}),gravar('musicas',{playlist:y})]).then(function(ok){if(ok.every(Boolean)){toast('Player salvo');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar()}})};
+    abrirSheet('sh-adm-pl');
   }
 
   // ---------- mudanças ----------
