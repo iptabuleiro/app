@@ -207,11 +207,11 @@
   var DEMO_REC=['Dízimos','Ofertas'],DEMO_DESP=['Côngruas','Contabilidade','Contribuições conc. Superiores','Água/luz','Const/Reforma','Oferta ação social','Diarista','Encargos bancários','Encargos fiscais','Outras'];
   function imagem(src){return fetch(src).then(function(r){return r.blob()}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result)};f.readAsDataURL(b)})}).catch(function(){return null})}
   function demonstrativo(meses,o){
-    return Promise.all([carregar(),imagem('assets/doc/logo-cores-horizontal.jpg'),imagem('assets/doc/logo-cores-reduzido.jpg')]).then(function(x){
-      var J=x[0],LH=x[1],LR=x[2],doc=new J({unit:'mm',format:'a4'}),W=210,M=25,y;
+    return Promise.all([carregar(),imagem('assets/doc/logo-cores-horizontal.jpg'),imagem('assets/doc/logo-cores-reduzido.jpg'),imagem('assets/doc/logo-ipb.jpg')]).then(function(x){
+      var J=x[0],LH=x[1],LR=x[2],LI=x[3],doc=new J({unit:'mm',format:'a4'}),W=210,M=25,y;
       function papel(){
         if(LH)doc.addImage(LH,'JPEG',W/2-34,12,68,16.9);
-        var yy=297-22;if(LR)doc.addImage(LR,'JPEG',M-4,yy-1,22,10.2);
+        var yy=297-22;if(LR)doc.addImage(LR,'JPEG',M-4,yy-1,22,10.2);if(LI)doc.addImage(LI,'JPEG',W-M-14,yy-2.5,18,12.4);
         doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(44,133,99);doc.text(OFICIAL.nome,W/2+6,yy,{align:'center'});
         doc.setFont('helvetica','normal');doc.setTextColor(40);doc.text(OFICIAL.end1,W/2+6,yy+3.3,{align:'center'});doc.text(OFICIAL.end2,W/2+6,yy+6.6,{align:'center'});
         doc.text('E-mail: '+OFICIAL.email+' | Instagram: '+OFICIAL.insta,W/2+6,yy+9.9,{align:'center'});
