@@ -155,16 +155,26 @@
   }
 
   // ---------- player ----------
+  function idVideo(u){u=String(u||'').trim();var m=/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(u);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null)}
   function playerEd(){
-    var s=sheet('sh-adm-pl','Player e músicas'),c=s.querySelector('.cs-corpo'),pc=C.podcast||{},mu=C.musicas||{};
-    c.innerHTML='<div class="ld-form"><div class="grupo"><label for="plRss">Link RSS do podcast (Spotify for Creators)</label><input class="campo" id="plRss" value="'+e(pc.rss||'')+'" placeholder="https://anchor.fm/s/…/podcast/rss"></div>'+
+    var s=sheet('sh-adm-pl','Player e músicas'),c=s.querySelector('.cs-corpo'),pc=C.podcast||{},mu=C.musicas||{},fx=(mu.faixas||[]).slice();
+    c.innerHTML='<div class="ld-form"><div class="grupo"><label>Músicas do player</label><p class="ld-obs">Cole o link de cada música do YouTube (do app ou do navegador) e escreva o nome. Elas tocam nesta ordem.</p><div id="plFx"></div>'+
+      '<button class="bt-s" id="plAdd" style="width:100%;margin-top:8px">+ Adicionar música</button></div>'+
+      '<div class="grupo"><label for="plRss">Link RSS do podcast (Spotify for Creators)</label><input class="campo" id="plRss" value="'+e(pc.rss||'')+'" placeholder="https://anchor.fm/s/…/podcast/rss"></div>'+
       '<p class="ld-obs">No Spotify for Creators: Configurações › Disponibilidade › Feed RSS. Cada episódio novo aparece sozinho no app.</p>'+
-      '<div class="grupo"><label for="plYT">Link da playlist de músicas no YouTube</label><input class="campo" id="plYT" value="'+e(mu.playlist||'')+'" placeholder="https://www.youtube.com/playlist?list=…"></div>'+
-      '<p class="ld-obs">A playlist precisa estar como Pública ou Não listada. O YouTube só toca com o app aberto.</p>'+
       '<button class="bt-p" id="plS" style="width:100%">Salvar</button></div>';
-    $('plS').onclick=function(){var r=$('plRss').value.trim(),y=$('plYT').value.trim();
-      if(y&&!/[?&]list=[\w-]+/.test(y)&&!/^PL[\w-]+$/.test(y)){toast('O link da playlist precisa ter "list=" no endereço');return}
-      Promise.all([gravar('podcast',{rss:r}),gravar('musicas',{playlist:y})]).then(function(ok){if(ok.every(Boolean)){toast('Player salvo');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar()}})};
+    function linha(f,i){return '<div class="pl-fx" data-i="'+i+'" style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px;padding:10px;border-radius:14px;background:var(--ipt-cartao,#fff)">'+
+      '<input class="campo pl-t" placeholder="Nome da música · artista" value="'+e(f.t||'')+'"><button class="bt-s pl-x" aria-label="Remover música" style="min-width:44px">✕</button>'+
+      '<input class="campo pl-v" style="grid-column:1/3" placeholder="https://youtu.be/…" value="'+e(f.v?'https://youtu.be/'+f.v:'')+'"></div>'}
+    function ler(){fx=[].map.call(c.querySelectorAll('.pl-fx'),function(r){return{t:r.querySelector('.pl-t').value.trim(),u:r.querySelector('.pl-v').value.trim()}})}
+    function desenhar(){$('plFx').innerHTML=fx.length?fx.map(linha).join(''):'<p class="ld-obs">Nenhuma música ainda.</p>';
+      [].forEach.call(c.querySelectorAll('.pl-x'),function(b){b.onclick=function(){ler();fx.splice(+b.parentNode.dataset.i,1);desenhar()}})}
+    desenhar();
+    $('plAdd').onclick=function(){ler();fx.push({t:'',v:''});desenhar();var r=c.querySelectorAll('.pl-t');r[r.length-1].focus()};
+    $('plS').onclick=function(){ler();var out=[],ruim=0;fx.forEach(function(f){if(!f.u&&!f.t)return;var v=idVideo(f.u)||f.v;if(!v){ruim++;return}out.push({v:v,t:f.t||'Música'})});
+      if(ruim){toast(ruim===1?'Um dos links não é de vídeo do YouTube':'Há '+ruim+' links que não são de vídeo do YouTube');return}
+      var r=$('plRss').value.trim(),m={faixas:out};if(mu.playlist)m.playlist=mu.playlist;
+      Promise.all([gravar('podcast',{rss:r}),gravar('musicas',m)]).then(function(ok){if(ok.every(Boolean)){toast('Player salvo');fecharSheet();C.musicas=m;if(window.IPT_PLAYER){IPT_PLAYER.carregar();IPT_PLAYER.recriar&&IPT_PLAYER.recriar()}}})};
     abrirSheet('sh-adm-pl');
   }
 
