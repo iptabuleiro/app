@@ -51,45 +51,36 @@
   au.addEventListener('timeupdate',function(){if(modo!=='audio')return;var p=au.duration?au.currentTime/au.duration*100:0;var b=$('prog');if(b)b.style.width=p+'%';tela();if(Math.floor(au.currentTime)%15===0)guardaPos()});
   au.addEventListener('error',function(){if(au.src&&modo==='audio')toast('Não conseguimos tocar este áudio agora.')});
 
-  // ---------- YouTube (músicas e pregações só em vídeo) ----------
-  var ytApi=null;
+  // ---------- YouTube (músicas e pregações que só existem em vídeo) ----------
+  // Como no app do Projeto Grão: o player do YouTube é criado assim que o app abre (escondido na tela "Tocando agora"),
+  // e o play do nosso botão chama o YouTube na hora do toque. Assim o iPhone aceita tocar sem tocar no vídeo.
+  var ytApi=null,pendente=false;
   function api(){if(!ytApi)ytApi=new Promise(function(ok,falha){if(window.YT&&YT.Player)return ok();var ant=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(ant)try{ant()}catch(x){}ok()};
-    // se o YouTube demorar, confere se já carregou por outro caminho ou desiste para o player simples
-    var n=0,t=setInterval(function(){n++;if(window.YT&&YT.Player&&YT.loaded){clearInterval(t);ok()}else if(n>=12){clearInterval(t);falha(new Error('api'))}},500);
+    var n=0,t=setInterval(function(){n++;if(window.YT&&YT.Player&&YT.loaded){clearInterval(t);ok()}else if(n>=60){clearInterval(t);falha(new Error('api'))}},500);
     var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=function(){clearInterval(t);falha(new Error('script'))};document.head.appendChild(s)});return ytApi}
-  // player simples (sem a API): o vídeo do YouTube embutido, tocado pelo toque da pessoa
-  var simples=false,simplesTocando=false;try{simples=localStorage.getItem('ipt_yt_simples')==='1'}catch(x){}
-  function cmd(f){var i=document.querySelector('#ptYT iframe');if(i&&i.contentWindow)i.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')}
-  function embutir(o){simples=true;ytPronto=false;yt=null;ytConteudo=o.video?'v:'+o.video:'p:'+o.playlist;
-    var q='playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin),src=o.video?'https://www.youtube.com/embed/'+o.video+'?'+q:'https://www.youtube.com/embed/videoseries?list='+o.playlist+'&'+q;simplesTocando=false;
-    $('ptYT').innerHTML='<iframe src="'+src+'" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';dica(true)}
-  // cria o player do YouTube já com o conteúdo, sem tocar (no iPhone o primeiro play é um toque no vídeo)
-  function prepararYT(o){
-    var chave=o.video?'v:'+o.video:'p:'+o.playlist;
-    if(yt&&ytPronto&&ytConteudo===chave)return Promise.resolve();
-    if(simples){if(ytConteudo!==chave)embutir(o);return Promise.reject(new Error('simples'))}
-    if(prepararYT.p&&prepararYT.k===chave)return prepararYT.p;
-    prepararYT.k=chave;
-    return prepararYT.p=api().then(function(){return new Promise(function(ok,falha){
-      if(yt&&ytPronto){ytConteudo=chave;if(o.video)yt.cueVideoById(o.video);else yt.cuePlaylist({list:o.playlist,listType:'playlist'});ok();return}
-      var box=$('ptYT');box.innerHTML='<div id="ptYTi"></div>';
-      var pv={playsinline:1,rel:0,modestbranding:1,origin:location.origin};if(o.playlist){pv.listType='playlist';pv.list=o.playlist}
-      var limite=setTimeout(function(){if(!ytPronto)falha(new Error('pronto'))},6000);
-      yt=new YT.Player('ptYTi',{width:'100%',height:'100%',videoId:o.video||undefined,playerVars:pv,events:{
-        onReady:function(){clearTimeout(limite);ytPronto=true;ytConteudo=chave;try{yt.setPlaybackRate(vel)}catch(x){}ok()},
-        onStateChange:function(ev){if(ev.data===1){ytTocou=true;dica(false);if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
-        onError:function(){toast('O YouTube não deixou tocar este vídeo aqui.')}}});
-    })}).catch(function(er){console.warn('YouTube API',er);prepararYT.p=null;try{localStorage.setItem('ipt_yt_simples','1')}catch(x){}embutir(o);throw er});
+  function criarYT(){
+    var pl=playlist();if(yt||!pl)return;
+    api().then(function(){if(yt)return;$('ptYT').innerHTML='<div id="ptYTi"></div>';
+      yt=new YT.Player('ptYTi',{width:'100%',height:'100%',playerVars:{listType:'playlist',list:pl,playsinline:1,rel:0,modestbranding:1,controls:1},events:{
+        onReady:function(){ytPronto=true;ytConteudo='p:'+pl;try{yt.setVolume(100);yt.setPlaybackRate(1)}catch(x){}if(pendente){pendente=false;try{yt.playVideo()}catch(x){}}estado()},
+        onStateChange:function(ev){if(ev.data===1){ytTocou=true;if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
+        onError:function(){toast('O YouTube não deixou tocar esta faixa. Pulando para a próxima.');try{yt.nextVideo()}catch(x){}}}});
+    }).catch(function(){console.warn('YouTube não carregou')});
   }
   function tituloYT(){if(modo==='audio'||!yt||!ytPronto)return;try{var d=yt.getVideoData();if(d&&d.title){var f=$('faixa');if(f)f.textContent=d.title;var t=$('ptT');if(t)t.textContent=d.title;sessaoYT(d.title)}}catch(x){}}
   function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}}
   function ytToca(){return !!(yt&&ytPronto&&yt.getPlayerState&&yt.getPlayerState()===1)}
-  function pausarYT(){if(yt&&ytPronto){try{yt.pauseVideo()}catch(x){}}if(simples){cmd('pauseVideo');simplesTocando=false}}
-  function dica(on){var d=$('ptDica');if(d)d.hidden=!on;var c=$('ptCap');if(c)c.classList.toggle('pulsa',!!on)}
+  function pausarYT(){if(yt&&ytPronto){try{yt.pauseVideo()}catch(x){}}}
+  function dica(){}
+  // toca no YouTube na hora do toque (sem esperar nada antes)
+  function ytPlay(){if(yt&&ytPronto){try{yt.playVideo()}catch(x){}return true}pendente=true;criarYT();toast('Carregando as músicas…');return false}
   function tocarYT(o){
     guardaPos();au.pause();modo=o.playlist?'musica':'video';atual=o.playlist?MUSICA:{chave:'yt:'+o.video,titulo:o.titulo,ref:o.sub||'',partes:[],capa:'https://i.ytimg.com/vi/'+o.video+'/hqdefault.jpg'};
-    rotulos();abrirTela();
-    prepararYT(o).then(function(){try{yt.playVideo()}catch(x){}setTimeout(function(){if(!ytToca())dica(true)},1300)}).catch(function(){});
+    rotulos();desenharTela();
+    if(!yt||!ytPronto){pendente=true;criarYT();if(o.video)toast('Carregando…');return}
+    var chave=o.video?'v:'+o.video:'p:'+o.playlist;
+    if(ytConteudo!==chave){ytConteudo=chave;try{if(o.video)yt.loadVideoById(o.video);else yt.loadPlaylist({list:o.playlist,listType:'playlist'})}catch(x){}}
+    else{try{yt.playVideo()}catch(x){}}
   }
   function tocarMusicas(){var pl=playlist();if(!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}tocarYT({playlist:pl})}
   window.tocarMusicas=tocarMusicas;
@@ -115,21 +106,18 @@
 
   // ---------- botões ----------
   function tocar(forcar){
-    if(modo!=='audio'&&simples&&document.querySelector('#ptYT iframe')){abrirTela();simplesTocando=forcar===true?true:forcar===false?false:!simplesTocando;cmd(simplesTocando?'playVideo':'pauseVideo');dica(false);
-      var i=$('ppIcon');if(i)i.innerHTML=simplesTocando?PAUSE:PLAY;var tp=$('ptPP');if(tp)tp.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="30" height="30">'+(simplesTocando?PAUSE:PLAY)+'</svg>';return}
     if(modo!=='audio'){
-      var pl=playlist();if(modo==='musica'&&!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}
-      if(!yt||!ytPronto||!ytTocou){abrirTela();var o=modo==='musica'?{playlist:pl}:{video:atual.chave.slice(3)};prepararYT(o).then(function(){try{yt.playVideo()}catch(x){}setTimeout(function(){if(!ytToca())dica(true)},1300)}).catch(function(){});return}
-      var on=ytToca();if(forcar===true||(!on&&forcar!==false))yt.playVideo();else yt.pauseVideo();setTimeout(estado,300);return}
+      if(modo==='musica'&&!playlist()){toast('A playlist de músicas ainda não foi cadastrada.');return}
+      if(!yt||!ytPronto){ytPlay();return}
+      var on=ytToca();if(forcar===false||(on&&forcar!==true))yt.pauseVideo();else yt.playVideo();setTimeout(estado,300);return}
     if(!atual)return abrirTela();
     if(forcar===false||(forcar!==true&&!au.paused)){au.pause();guardaPos()}else{var p=au.play();if(p&&p.catch)p.catch(function(){})}
   }
   function proxima(){
-    if(modo!=='audio'&&simples){cmd('nextVideo');return}
-    if(modo!=='audio'){if(yt&&ytPronto&&ytTocou&&yt.nextVideo)yt.nextVideo();else tocar();return}
+    if(modo!=='audio'){if(yt&&ytPronto){try{yt.nextVideo()}catch(x){}}else ytPlay();return}
     if(!L.lista.length)return;var i=L.lista.indexOf(atual);tocarItem(L.lista[(i+1)%L.lista.length]);
   }
-  function anterior(){if(modo!=='audio'&&simples){cmd('previousVideo');return}if(modo!=='audio'){if(yt&&ytPronto&&ytTocou&&yt.previousVideo)yt.previousVideo();return}pular(-15)}
+  function anterior(){if(modo!=='audio'){if(yt&&ytPronto)try{yt.previousVideo()}catch(x){}return}pular(-15)}
   window.tocar=function(){tocar()};window.proxima=proxima;
   var vels=[1,1.25,1.5,2],vi=0;
   window.mudarVel=function(){vi=(vi+1)%vels.length;vel=vels[vi];au.playbackRate=vel;au.defaultPlaybackRate=vel;if(yt&&ytPronto&&yt.setPlaybackRate)try{yt.setPlaybackRate(vel)}catch(x){}
@@ -159,7 +147,7 @@
     '.ov-audio{margin:0 0 18px}.ov-audio[hidden]{display:none}.ov-audio h3{font-family:var(--t-marca);color:var(--v3);font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}.ov-audio h3 button{font-size:13px;color:var(--v2);font-weight:600}';
   document.head.appendChild(css);
   var T=document.createElement('div');T.className='sheet';T.id='sh-tocando';T.setAttribute('role','dialog');T.setAttribute('aria-modal','true');
-  T.innerHTML='<div class="alca"></div><div class="pt-cap" id="ptCap"><div id="ptYT"></div></div><div id="ptDica" hidden>Toque no vídeo acima para começar a tocar</div>'+
+  T.innerHTML='<div class="alca"></div><div class="pt-cap" id="ptCap"><div id="ptYT"></div></div>'+
     '<div class="pt-modo" id="ptModo"><button data-m="musica">Músicas</button><button data-m="preg">Pregações</button></div>'+
     '<h2 class="pt-t" id="ptT">Cante Conosco</h2><p class="pt-s" id="ptS"></p>'+
     '<div id="ptBarra"><input type="range" id="ptSeek" min="0" max="1000" value="0" aria-label="Posição"><div class="pt-tm"><span id="ptA">0:00</span><span id="ptD">0:00</span></div></div>'+
@@ -190,8 +178,7 @@
     $('ptListaBox').hidden=mus;if(!(mus||vid))dica(false);
     estado();tela();desenharLista();
   }
-  function abrirTela(){if(window.abrirSheet&&!T.classList.contains('on'))abrirSheet('sh-tocando');if(!L.pronta)carregarLista();desenharTela();
-    if(modo==='musica'&&playlist())prepararYT({playlist:playlist()}).then(function(){tituloYT();if(!ytTocou)setTimeout(function(){if(!ytToca())dica(true)},400)}).catch(function(){})}
+  function abrirTela(){if(window.abrirSheet&&!T.classList.contains('on'))abrirSheet('sh-tocando');if(!L.pronta)carregarLista();criarYT();desenharTela()}
   window.abrirTocando=abrirTela;
   function linha(x){return '<button class="pt-l'+(atual&&atual.chave===x.chave?' on':'')+'" data-k="'+e(x.chave)+'"><span class="cp'+(x.capa?' img" style="background-image:url(\''+e(x.capa)+'\')':'')+'"></span><span><b>'+e(x.titulo)+'</b><small>'+[x.ref,x.data?x.data.split('-').reverse().join('/'):'',x.dur?tempo(x.dur):''].filter(Boolean).join(' · ')+'</small></span><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">'+PLAY+'</svg></span></button>'}
   function liga(box,detalhe){box.querySelectorAll('.pt-l').forEach(function(b){var it=function(){return L.lista.filter(function(x){return x.chave===b.dataset.k})[0]};
@@ -207,7 +194,8 @@
   var ovp=$('ov-preg');
   if(ovp){var d=document.createElement('div');d.className='ov-audio';d.id='ovAudio';d.innerHTML='<h3>Ouça agora <button type="button" id="ovTodas">Ver todas</button></h3><div class="lst"></div>';ovp.insertBefore(d,ovp.firstChild);$('ovTodas').onclick=function(){if(modo!=='audio'&&L.lista.length)tocarItem(L.lista[0],true);abrirTela()}}
   document.querySelectorAll('#ov-mus [onclick]').forEach(function(b){var oc=b.getAttribute('onclick')||'';if(/tocar\(\)/.test(oc)){b.removeAttribute('onclick');b.onclick=function(){tocarMusicas()}}});
-  var vo=$('v-ouvir');if(vo)new MutationObserver(function(){if(!vo.hidden&&playlist())api()}).observe(vo,{attributes:true,attributeFilter:['hidden']});
+  // cria o player das músicas logo que o app abre (e de novo se a playlist chegar depois)
+  setTimeout(criarYT,600);var tc=0,tt=setInterval(function(){tc++;if(yt||tc>20){clearInterval(tt);return}criarYT()},1500);
 
   // começa nas músicas
   rotulos();estado();window.tocando=false;
