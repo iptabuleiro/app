@@ -25,7 +25,7 @@
     '</div>';
   (document.getElementById('sh-perfil')||document.body.lastElementChild).insertAdjacentElement('afterend',sh);
   var st=document.createElement('style');
-  st.textContent='#sh-entrar .sub{color:var(--texto-2,#5B6B62);font-size:15px;line-height:1.5;margin-top:6px}.en-gis{display:flex;justify-content:center;margin-top:18px;min-height:44px}.en-google[hidden]{display:none}.en-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border-radius:14px;background:#fff;border:1px solid #DADCE0;color:#1F1F1F;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}.en-google:active{background:#F2F2F2}.en-ou{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--texto-2,#5B6B62);font-size:13px}.en-ou:before,.en-ou:after{content:"";flex:1;height:1px;background:var(--linha,#E3EAE5)}.en-cod{font-size:26px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}';
+  st.textContent='#sh-entrar .sub{color:var(--texto-2,#5B6B62);font-size:15px;line-height:1.5;margin-top:6px}.en-gis{display:flex;justify-content:center;margin-top:18px;min-height:44px}.en-google[hidden]{display:none}.en-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border-radius:14px;background:#fff;border:1px solid #DADCE0;color:#1F1F1F;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}.en-google:active{background:#F2F2F2}.en-ou{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--texto-2,#5B6B62);font-size:13px}.en-ou:before,.en-ou:after{content:"";flex:1;height:1px;background:var(--linha,#E3EAE5)}#sh-perfil .mu-item[hidden]{display:none}.en-cod{font-size:26px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}';
   document.head.appendChild(st);
 
   var $=function(id){return document.getElementById(id)};
@@ -97,19 +97,29 @@
   window.sair=function(){sb.auth.signOut().then(function(){sessao=null;perfil=null;atualizarMenu();fecharSheet();mostrar('inicio');toast('Você saiu')})};
 
   // ---------- menu "Minha área" ----------
+  var abS=window.abrirSheet;window.abrirSheet=function(id){abS(id);if(id==='sh-perfil'){atualizarMenu();if(sessao)carregarPerfil()}};
+  var NIVEL={pendente:0,membro:1,lider:2,diacono:3,presbitero:4,pastor:4,admin:4};
+  function nivel(){return sessao&&perfil?(NIVEL[perfil.papel]||0):0}
+  window.IPT_NIVEL=nivel;
   function atualizarMenu(){
-    var nota=document.querySelector('#sh-perfil .ov-nota');if(!nota)return;
-    if(sessao){nota.innerHTML='Entrou como <b>'+(sessao.user.email||'')+'</b> · <button type="button" class="link-termo" onclick="sair()">Sair</button>'}
-    else nota.textContent='Para ver o seu cadastro, entre com o seu e-mail. A área da liderança é só para pastor, presbíteros e diáconos.';
+    var itens=document.querySelectorAll('#sh-perfil .mu-item'),nota=document.querySelector('#sh-perfil .ov-nota');
+    var n=nivel();
+    if(itens[1])itens[1].hidden=!(sb&&n>=1)&&!!sb;
+    if(itens[2])itens[2].hidden=!(sb&&n>=3)&&!!sb;
+    if(!nota)return;
+    if(!sessao){nota.innerHTML='Comece pelo seu cadastro. Depois, o Conselho libera as outras áreas conforme a sua função. <button type="button" class="link-termo" onclick="exigirLogin(function(){})">Já tenho cadastro: entrar</button>';return}
+    var sair=' · <button type="button" class="link-termo" onclick="sair()">Sair</button>';
+    if(n===0)nota.innerHTML='Entrou como <b>'+esc(sessao.user.email||'')+'</b>. Preencha o seu cadastro: depois o Conselho libera as outras áreas conforme a sua função.'+sair;
+    else nota.innerHTML='Entrou como <b>'+esc(sessao.user.email||'')+'</b>'+sair;
   }
   var LIDER=['diacono','presbitero','pastor','admin'];
   if(sb){
     var a=window.abrirCadastro;window.abrirCadastro=function(){exigirLogin(function(){a();preencherCadastro()},'cad')};
     var m=window.mostrar;window.mostrar=function(v){
       if(v==='lider'&&sb){exigirLogin(function(){
-        if(LIDER.indexOf(perfil&&perfil.papel)<0){toast('Área só para pastor, presbíteros e diáconos');return}
+        if(nivel()<3){toast('Esta área é liberada pelo Conselho conforme a sua função');return}
         m('lider')},'lider');return}
-      if(v==='membros'&&sb){exigirLogin(function(){m('membros')},'membros');return}
+      if(v==='membros'&&sb){exigirLogin(function(){if(nivel()<1){toast('O Conselho libera esta área depois de conferir o seu cadastro');return}m('membros')},'membros');return}
       m(v)};
     sb.auth.getSession().then(function(r){sessao=r.data.session;carregarPerfil().then(function(){
       // voltou do Google: segue para onde a pessoa queria ir

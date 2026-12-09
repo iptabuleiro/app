@@ -13,7 +13,7 @@
   function iso(v){return window.isoDe?isoDe(v):null}
   function br(v){return window.deIso?deIso(v):''}
 
-  var NOME={};
+  var NOME={},PERFIL={};
   function nomeDe(id){return NOME[id]||'alguém da liderança'}
   function meuNome(){var p=A().perfil||{},u=(A().sessao||{}).user||{};return p.nome||NOME[u.id]||(u.email||'').split('@')[0]}
   // ---------- carregar ----------
@@ -35,13 +35,13 @@
     var qS=sb.from('servir').select('*').order('criado_em',{ascending:false}).limit(200);
     var qF=c?sb.from('filhos').select('*').order('nome'):Promise.resolve({data:[]});
     var qM=c?sb.from('oracoes_feitas').select('motivo_id,user_id'):Promise.resolve({data:[]});
-    var qN=sb.from('perfis').select('id,nome,email');
+    var qN=sb.from('perfis').select('id,nome,email,papel,ministerio');
     Promise.all([qO,qV,qP,qC,qS,qF,qM,qN]).then(function(r){
       carregando=false;
       r.forEach(function(x){if(x&&x.error)console.error(x.error)});
       var hist={};(r[3].data||[]).forEach(function(h){(hist[h.membro_id]=hist[h.membro_id]||[]).push([h.canal,quando(h.criado_em),h.nota||''])});
       var ult={};(r[3].data||[]).forEach(function(h){if(!ult[h.membro_id])ult[h.membro_id]=h});
-      NOME={};(r[7].data||[]).forEach(function(p){NOME[p.id]=p.nome||(p.email||'').split('@')[0]});
+      NOME={};PERFIL={};(r[7].data||[]).forEach(function(p){NOME[p.id]=p.nome||(p.email||'').split('@')[0];PERFIL[p.id]=p});
       var eu=((A().sessao||{}).user||{}).id,marcas={};(r[6].data||[]).forEach(function(m){(marcas[m.motivo_id]=marcas[m.motivo_id]||[]).push(m.user_id)});
       LD.oracao=(r[0].data||[]).map(function(o){var q=marcas[o.id]||[];return {id:o.id,n:o.nome,d:quando(o.criado_em),t:o.texto,c:o.compartilhar,z:dig(o.whatsapp),ok:o.orado,eu:q.indexOf(eu)>=0,uids:q,quem:q.map(nomeDe)}});
       LD.visitas=(r[1].data||[]).map(function(v){return {id:v.id,por:v.status_por?nomeDe(v.status_por):'',quando:quando(v.status_em),n:v.nome,b:v.endereco||'',dias:[(v.dias||[]).join(', '),(v.turnos||[]).join(', ').toLowerCase()].filter(Boolean).join(' · '),m:v.motivo||'',st:v.status,z:dig(v.whatsapp)}});
@@ -49,7 +49,7 @@
       var pes=(r[2].data||[]).map(function(m){
         var u=ult[m.id],ref=m.ultimo_contato||m.criado_em;
         var t=m.situacao==='nao_comungante'?'nao-comungante':(m.situacao==='frequentador'||m.situacao==='visitante')?'visitante':'comungante';
-        return {id:m.id,n:m.nome,t:t,lid:m.lider_de||'',dias:diasDesde(ref)||0,u:u?u.canal:'Cadastro',z:dig(m.whatsapp),
+        return {id:m.id,uid:m.user_id||null,papel:m.user_id&&PERFIL[m.user_id]?PERFIL[m.user_id].papel:null,n:m.nome,t:t,lid:m.lider_de||'',dias:diasDesde(ref)||0,u:u?u.canal:'Cadastro',z:dig(m.whatsapp),
           nasc:br(m.nascimento),civil:m.estado_civil||'',end:[m.endereco,m.bairro].filter(Boolean).join(' · '),
           adm:m.admissao_tipo||'',dt:m.admissao_ano||(m.admissao_data?String(m.admissao_data).slice(0,4):''),
           fam:m.familia||(m.conjuge?m.conjuge+' (cônjuge)':''),vis:m.visita_ano||'',pg:!!m.pg,serve:false,ok:!!m.conferido,
@@ -60,7 +60,7 @@
       LD.pessoas=pes;
       LD.servir=(r[4].data||[]).map(function(s){return {id:s.id,por:s.status_por?nomeDe(s.status_por):'',n:s.nome,f:s.frente||s.sobre||'',st:s.status,z:dig(s.whatsapp)}});
       var tg=document.querySelector('#v-lider .ld-tag');if(tg)tg.textContent='Acesso restrito';
-      guardar();base();acessos();
+      guardar();base();marcarPendentes();acessos();
     });
   }
 
@@ -73,8 +73,12 @@
       if(snap[k]!==v){snap[k]=v;
         if(!eConselho()){toast('Só o pastor e os presbíteros alteram o plano');return}
         sb.from('membros').update({pg:p.pg,visita_ano:p.vis||null,conferido:p.ok,trilha:p.trilha||null}).eq('id',p.id).then(aviso)}});
-    base();
+    base();marcarPendentes();
   };
+  function marcarPendentes(){
+    document.querySelectorAll('#rlLista .ld-pess').forEach(function(b){var m=/abrirFicha\((\d+)\)/.exec(b.getAttribute('onclick')||'');var p=m&&LD.pessoas[+m[1]];
+      if(p&&p.papel==='pendente'&&!b.querySelector('.lib')){var t=document.createElement('span');t.className='ld-sel novo lib';t.textContent='Liberar acesso';b.appendChild(t)}});
+  }
 
   var setO=window.setOracao;
   window.setOracao=function(i,v){
@@ -85,6 +89,29 @@
     o.quem=o.uids.map(function(x){return x===eu?meuNome():nomeDe(x)});ldMontar();
     var q=quero?sb.from('oracoes_feitas').insert({motivo_id:o.id}):sb.from('oracoes_feitas').delete().eq('motivo_id',o.id).eq('user_id',eu);
     q.then(function(r){if(!aviso(r,'Não conseguimos marcar. Tente de novo.')){carregar()}});
+  };
+
+  var NIV=['membro','lider','diacono','presbitero','pastor','admin'];
+  var abF=window.abrirFicha;
+  window.abrirFicha=function(i){abF(i);var p=LD.pessoas[i],box=document.getElementById('fcAcesso');
+    if(!box){box=document.createElement('div');box.id='fcAcesso';box.className='ld-form';box.style.marginTop='14px';var ref=document.getElementById('fcPasso');ref.insertAdjacentElement('afterend',box)}
+    if(!p||!p.uid||!eConselho()){box.hidden=true;return}
+    box.hidden=false;var pf=PERFIL[p.uid]||{};
+    box.innerHTML='<h3 class="ld-h" style="margin-top:0">Acesso no app</h3><p class="ld-obs">'+(p.papel==='pendente'?'Esta pessoa entrou no app e está aguardando liberação. Confira o cadastro e escolha a função.':'Escolha o que esta pessoa pode ver no app.')+'</p>'+
+      '<div class="grupo"><label for="fcPapel">Função</label><select class="campo" id="fcPapel">'+['pendente'].concat(NIV).map(function(k){return '<option value="'+k+'"'+(k===(p.papel||'pendente')?' selected':'')+'>'+NOMES[k]+'</option>'}).join('')+'</select></div>'+
+      '<div class="grupo" id="fcMinG"'+(p.papel==='lider'?'':' hidden')+'><label for="fcMin">Ministério que lidera</label><input class="campo" id="fcMin" value="'+esc(pf.ministerio||p.lid||'')+'" placeholder="Ex.: Música, Comunicação, Visitação"></div>'+
+      '<button class="bt-p" type="button" id="fcLib" style="width:100%;margin-top:6px">Salvar acesso</button>';
+    var sel=document.getElementById('fcPapel');sel.onchange=function(){document.getElementById('fcMinG').hidden=sel.value!=='lider'};
+    document.getElementById('fcLib').onclick=function(){
+      var pa=sel.value,mi=pa==='lider'?document.getElementById('fcMin').value.trim():null;
+      if(pa==='lider'&&!mi){toast('Escreva o ministério que a pessoa lidera');return}
+      sb.from('perfis').update({papel:pa,ministerio:mi}).eq('id',p.uid).then(function(r){
+        if(!aviso(r,'Não conseguimos salvar o acesso.'))return;
+        p.papel=pa;PERFIL[p.uid]=Object.assign(pf,{papel:pa,ministerio:mi});
+        sb.from('membros').update({lider_de:mi,conferido:pa!=='pendente'?true:p.ok}).eq('id',p.id).then(aviso);
+        if(pa!=='pendente')p.ok=true;p.lid=mi||'';snap[chave('p',p)]=JSON.stringify([p.pg,!!p.vis,p.ok,p.trilha||null]);
+        toast(pa==='pendente'?'Acesso em espera':'Acesso liberado: '+NOMES[pa]);fecharSheet();ldMontar();
+      })};
   };
 
   var reg=window.registrarContato;
@@ -150,7 +177,7 @@
 
   var css=document.createElement('style');css.textContent='.ld-abas.ld-abas6{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ld-abas.ld-abas6::-webkit-scrollbar{display:none}.ld-abas.ld-abas6 button{flex:0 0 auto;padding-left:16px;padding-right:16px}#ld-acessos .ld-acoes select{margin-top:4px}';document.head.appendChild(css);
   // ---------- Acessos: o Conselho define quem é pastor, presbítero, diácono e líder ----------
-  var NOMES={membro:'Membro',lider:'Líder de ministério',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
+  var NOMES={pendente:'Aguardando liberação',membro:'Membro',lider:'Líder de ministério',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
   function acessos(){
     var abas=document.querySelector('.ld-abas');if(!abas)return;
     var bt=abas.querySelector('[data-ld="acessos"]'),sec=document.getElementById('ld-acessos');
@@ -160,6 +187,7 @@
     if(!sec){sec=document.createElement('section');sec.className='ld-painel';sec.id='ld-acessos';sec.hidden=true;
       document.getElementById('ld-avisos').insertAdjacentElement('afterend',sec)}
     sb.from('perfis').select('id,email,nome,papel').order('email').then(function(r){
+      if(r.data)r.data.sort(function(a,b){return (a.papel==='pendente'?0:1)-(b.papel==='pendente'?0:1)});
       if(!aviso(r,'Não conseguimos carregar os acessos.'))return;
       sec.innerHTML='<h3 class="ld-h">Quem acessa o quê</h3><p class="ld-obs">Aqui aparece quem já entrou no app pelo menos uma vez. Escolha o papel de cada pessoa. Pastor e presbíteros veem tudo; diáconos veem nomes e contatos para o cuidado.</p>'+
         '<div class="ld-lista">'+(r.data||[]).map(function(p){
@@ -180,6 +208,8 @@
   function aoAbrir(){
     if(!A().sessao)return;var pp=papel();if(['diacono','presbitero','pastor','admin'].indexOf(pp)<0)return;
     LD.restrito=!eConselho();carregar();
+    ['cuidado','rol','acessos'].forEach(function(k){var b=document.querySelector('.ld-abas [data-ld="'+k+'"]');if(b)b.hidden=!eConselho()});
+    if(!eConselho()){var at=document.querySelector('.ld-abas button.on');if(!at||at.hidden)ldAba('acomp')}
   }
   var vl=document.getElementById('v-lider'),relogio=null;
   function aberto(){return vl&&!vl.hidden&&!document.hidden&&!window.sheetAberta&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ld-acessos'))}
