@@ -20,11 +20,6 @@
     medir(s);abrirSheet('sh-chegar');
   }
   window.comoChegar=abrir;
-  // cartão no Início
-  var home=document.querySelector('#v-inicio .cd-home');
-  if(home&&!$('chHome')){var c=document.createElement('div');c.className='ch-c surge';c.id='chHome';
-    c.innerHTML='<div class="ch-t"><span class="ic">'+PIN+'</span><div><small>Venha nos visitar</small><b>Como chegar à IPT</b><span class="s">'+END+'</span></div></div>'+botoes();
-    home.insertAdjacentElement('afterend',c);medir(c)}
   // links de mapa que já existiam passam a oferecer Maps e Waze
   document.querySelectorAll('a[href*="google.com/maps/search"]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();abrir()})});
   function reg(){if(window.IPT_LINK)IPT_LINK.registrar('como-chegar',function(){abrir()})}

@@ -843,3 +843,12 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 #v-mural .mu-item:nth-child(even)::after{right:auto;left:auto;right:-10px;bottom:-30px;transform:rotate(12deg)}
 #v-mural .mu-item.breve::after{opacity:.05}
 #v-mural .mu-dest::after{content:'';position:absolute;right:-26px;bottom:-34px;width:150px;height:150px;background:url(../assets/tulipa-branca.png) center/contain no-repeat;opacity:.1;transform:rotate(-10deg);pointer-events:none}
+
+/* grade do Início: escuro e claro alternados */
+.b-claro{background:var(--verde-claro)}.b-claro small{color:var(--v2)}.b-claro span{color:var(--t2)}.b-claro .ico{background:#fff;color:var(--v2)}
+.b-creme{background:var(--creme);border:1px solid var(--linha)}.b-creme .ico{background:var(--verde-claro);color:var(--v2)}.b-creme span{color:var(--t2)}
+.b-escuro{background:linear-gradient(160deg,#24503B,var(--v3,#1B3528));color:#fff}.b-escuro .ico{background:rgba(255,255,255,.12);color:#60C692}.b-escuro span{color:rgba(255,255,255,.78)}
+.b-verde{background:linear-gradient(160deg,#35946E,var(--v2,#2C8563));color:#fff}.b-verde .ico{background:rgba(255,255,255,.16);color:#fff}.b-verde span{color:rgba(255,255,255,.85)}
+.b-claro::before,.b-creme::before,.b-escuro::before,.b-verde::before{content:'';position:absolute;right:-22px;bottom:-26px;width:120px;height:120px;background:url(../assets/tulipa-cores.png) center/contain no-repeat;opacity:.08;transform:rotate(-12deg);pointer-events:none}
+.b-escuro::before,.b-verde::before{background-image:url(../assets/tulipa-branca.png);opacity:.1}
+.b-claro>*,.b-creme>*,.b-escuro>*,.b-verde>*{position:relative}.bloco .ico{position:absolute}

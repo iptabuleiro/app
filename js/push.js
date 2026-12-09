@@ -41,6 +41,9 @@
       c.innerHTML=lista+'<button class="bt-p" id="puAtivar" style="width:100%">Ativar notificações</button>';
       $('puAtivar').onclick=function(){ativar().then(function(ok){if(ok)abrir()})};
     }
+    var dg=document.createElement('p');dg.className='ld-obs';dg.style.cssText='margin-top:14px;font-size:12px;text-align:center';
+    dg.textContent='Este aparelho: '+(ios?'iPhone':'outro')+' · '+(instalado?'aberto pelo ícone':'aberto no navegador')+' · avisos '+(suporta()?'suportados':'não suportados')+(('Notification' in window)?' · permissão: '+({default:'ainda não pedida',granted:'concedida',denied:'negada'}[Notification.permission]||Notification.permission):'');
+    c.appendChild(dg);
     abrirSheet('sh-notif');
   }
   function ativar(){
@@ -50,7 +53,7 @@
       return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave()})})})
         .then(function(sub){return post({acao:'inscrever',sub:sub.toJSON(),ua:navigator.userAgent})})
         .then(function(){ls('ipt_push','1');toast('Pronto! Você vai receber os avisos da IPT.');desenharCard();if(window.IPT_METRICA)IPT_METRICA('clique','ativar notificações',{});return true})
-        .catch(function(e){console.error(e);toast('Não conseguimos ativar agora. Tente de novo.');return false});
+        .catch(function(e){console.error(e);toast('Não conseguimos ativar: '+String(e&&e.message||e).slice(0,90));return false});
     });
   }
   function sair(){
