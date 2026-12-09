@@ -851,5 +851,6 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .e3{background:linear-gradient(180deg,#307A58,#3A9068)}
 .b-dir{border:1px solid var(--linha)}.b-dir .ico{background:#fff;color:var(--v2)}.b-dir span{color:var(--t2)}.b-dir small{color:var(--v2)}
 .d1{background:linear-gradient(180deg,#FBF8F2,#F6F4EC)}
+.d2{background:linear-gradient(180deg,#F6F4EC,#EFF2E9)}
 .d3{background:linear-gradient(180deg,#EFF2E9,#E9EFE4)}
 .d4{background:linear-gradient(180deg,#E6EDE2,#DDE8DA)}
