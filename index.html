@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A1F">
+<title>IPT · Igreja Presbiteriana do Tabuleiro</title>
+<meta name="claude:search" content="Protótipo do app da Igreja Presbiteriana do Tabuleiro (IPT). Tela de entrada com foto e botões de entrar e cadastrar, e tela inicial com versículo do dia para compartilhar, mural de avisos em carrossel, atalhos para música, pregação, quem somos e confissão de fé, e o cartão da reforma do templo com Pix. Visual em verdes e creme, estilo app de celular.">
+<link rel="icon" href="assets/tulipa-cores.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
+
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B3528">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+
+<!-- ================= TELA DE ENTRADA ================= -->
+<div class="tela" id="entrada">
+  <div class="foto"></div><div class="veu"></div>
+  <div class="marca">
+    <img src="assets/tulipa-cores.png" alt="">
+    <div class="nome"><small>IGREJA PRESBITERIANA DO</small><b>TABULEIRO</b></div>
+    <div class="traco"></div>
+    <div class="lema">Uma comunidade<br><span>que ama a Cristo</span></div>
+  </div>
+  <div class="acoes">
+    <button class="bt verde" onclick="abrirInicio()">Entrar</button>
+  </div>
+</div>
+
+<!-- ================= INÍCIO ================= -->
+<div class="tela escondida" id="inicio">
+  <header class="topo">
+    <img src="assets/logo.png" alt="IPT">
+    <div class="icones">
+      <button class="ib aa" aria-label="Tamanho da letra" onclick="abrirTam()">Aa</button>
+      <button class="ib" aria-label="Minha área" onclick="abrirSheet('sh-perfil')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.4-2.2 3.5-3.3 6-3.3s4.6 1.1 6 3.3"/></svg></button>
+    </div>
+  </header>
+  <div class="tam-pop" id="tamPop"><button onclick="tamLetra(-1)" aria-label="Diminuir letra" style="font-size:13px">A−</button><span id="tamRot">Normal</span><button onclick="tamLetra(1)" aria-label="Aumentar letra" style="font-size:18px">A+</button></div>
+
+  <main id="v-inicio" class="vista">
+    <!-- Versículo -->
+    <div class="verso surge">
+      <img class="marca" src="assets/tulipa-branca.png" alt="">
+      <span class="pilula"><i></i><span id="dia">Versículo do dia</span></span>
+      <div class="fio"></div>
+      <blockquote>Porque dele, e por meio dele, e para ele são todas as coisas. A ele seja a glória para sempre. Amém!</blockquote>
+      <div class="pe">
+        <cite>Romanos 11.36</cite>
+        <button class="bt-borda" onclick="compartilhar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>Compartilhar</button>
+      </div>
+    </div>
+
+    <button class="cd-home surge" style="animation-delay:.08s" onclick="abrirCulto()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/></svg></span><div><small>Hoje em casa</small><b>Culto em família</b><span id="cdHomeDia"></span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+
+    <!-- Grade -->
+    <section class="sec surge" style="animation-delay:.16s">
+      <h2>A fé que vivemos <a href="#" onclick="mostrar('mural');return false">Mural</a></h2>
+      <div class="grade">
+        <div class="bloco b-mural" aria-label="Mural">
+          <div class="trilho" id="trilho">
+            <article class="slide s-graca" onclick="mostrar('servir');aba('graca')" style="cursor:pointer">
+              <img class="tul" src="assets/tulipa-branca.png" alt="">
+              <span class="tipo">Todo mês</span>
+              <h3>De Graça</h3>
+              <p>Uma manhã de cuidado para você.</p>
+            </article>
+            <article class="slide s-pg">
+              <span class="tipo">PGs</span>
+              <h3>Um PG perto de você</h3>
+              <p>Quartas, às 19h30, nas casas.</p>
+            </article>
+            <article class="slide s-prog">
+              <span class="tipo">Domingo</span>
+              <ul><li><b>9h30</b>Culto</li><li><b>10h50</b>EBD</li><li><b>18h</b>Culto</li></ul>
+            </article>
+            <article class="slide s-ajunt">
+              <img src="assets/ajuntamento-branco.jpg" alt="Ajuntamento, acampamento IPT">
+              <span class="tipo">Em breve</span>
+            </article>
+          </div>
+          <div class="pontos" id="pontos"></div>
+        </div>
+        <a class="bloco b-preg" href="#" onclick="mostrar('ouvir');return false">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg></span>
+          <small>Pregação</small><b>Cuidando da Igreja</b><span>Série em 1 Timóteo</span>
+        </a>
+        <a class="bloco b-quem" href="#" onclick="mostrar('quem');return false">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></span>
+          <b>Quem somos</b><span>Conheça a IPT</span>
+        </a>
+        <a class="bloco b-crer" href="#" onclick="irCremos();return false">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+          <b>No que cremos</b><span>Confissão de Fé e Catecismos</span>
+        </a>
+        <a class="bloco b-preg" href="#" onclick="abrirOracao();return false">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>
+          <b>Oração</b><span>Envie seu motivo</span>
+        </a>
+        <a class="bloco b-crer" href="#" onclick="abrirVisita();return false">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
+          <b>Visita</b><span>Peça uma visita pastoral</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- A obra -->
+    <section class="sec surge" style="animation-delay:.24s">
+      <h2>Nossa igreja em obra</h2>
+      <div class="obra">
+        <div class="topo-obra obra-card" role="button" tabindex="0" onclick="mostrar('obra')">
+          <img src="assets/render-grande.jpg" alt="Como a fachada vai ficar">
+          <div><h3>Estamos em reforma</h3><p>Ore conosco. E, se Deus colocar no seu coração, participe.</p></div>
+        </div>
+        <div class="faixa">
+          <div class="obra-card" onclick="mostrar('obra')">
+            <div class="ob-barra" id="obBarraHome" style="margin-top:0"></div>
+            <div class="etapas-leg" style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--t2)"><span id="obraPct"></span><span>Atualizado em 8 de dezembro</span></div>
+          </div>
+          <div class="pix">
+            <div><small>Pix · CNPJ da igreja</small><b id="pix">46.374.276/0001-30</b></div>
+            <button class="copiar" onclick="copiarPix()">Copiar</button>
+          </div>
+          <div class="dica">Para a obra, escreva <b>Obra</b> na mensagem do Pix ou acrescente <b>1 centavo</b> ao valor.</div>
+          <a class="ver-mais" href="#" onclick="mostrar('obra');return false">Ver o andamento e as fotos<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="rodape">
+      <img src="assets/tulipa-cores.png" alt="">
+      <p>Uma comunidade que ama a Cristo</p>
+    </footer>
+  </main>
+
+  <main id="v-servir" class="vista" hidden>
+    <div class="hero-s surge">
+      <h1>Servir</h1>
+      <p>“Sirvam uns aos outros, cada um conforme o dom que recebeu.” <small>1Pe 4.10</small></p>
+    </div>
+    <div class="seg" role="tablist">
+      <button class="on" data-aba="semana" onclick="aba('semana')">Oficinas · semanais</button>
+      <button data-aba="graca" onclick="aba('graca')">De Graça · mensal</button>
+    </div>
+
+    <!-- ===== OFICINAS (semanais) ===== -->
+    <div class="aba" id="aba-semana">
+      <section class="sec">
+        <div class="card">
+          <div class="sem-top">
+            <img class="tul" src="assets/tulipa-branca.png" alt="">
+            <small>Toda semana</small>
+            <h2>Oficinas da IPT</h2>
+            <p>Aulas e encontros para aprender, conviver e se sentir em casa. Escolha a sua e venha.</p>
+          </div>
+          <div id="listaOficinas"></div>
+          <div class="nota">As oficinas dependem da disponibilidade dos irmãos. Estas são de exemplo.</div>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="card qr">
+          <div class="cod"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#1b3528" d="M0 0.5h7m1 0h3m4 0h1m2 0h2m2 0h7m-29 1h1m5 0h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h3m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h1m5 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h5m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h1m1 0h1m1 0h1m1 0h2m-18 1h1m1 0h1m1 0h6m1 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m-29 1h3m2 0h1m2 0h1m2 0h7m2 0h1m1 0h1m2 0h1m2 0h1m-29 1h1m2 0h1m2 0h2m1 0h3m1 0h1m1 0h1m2 0h3m1 0h1m1 0h2m1 0h1m-28 1h1m1 0h2m4 0h1m2 0h6m1 0h1m2 0h2m3 0h2m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m4 0h2m-24 1h2m2 0h1m4 0h1m1 0h1m1 0h3m3 0h3m1 0h1m1 0h1m-26 1h1m3 0h3m1 0h1m1 0h2m2 0h5m1 0h1m1 0h1m4 0h2m-29 1h1m1 0h1m4 0h1m1 0h1m1 0h1m1 0h7m1 0h1m1 0h1m-24 1h5m1 0h2m2 0h2m2 0h2m1 0h1m2 0h1m2 0h1m4 0h1m-28 1h2m2 0h1m1 0h3m1 0h1m1 0h3m5 0h3m3 0h2m-29 1h1m1 0h1m2 0h3m2 0h1m2 0h1m3 0h2m2 0h1m1 0h3m1 0h2m-26 1h3m1 0h1m1 0h6m1 0h2m1 0h2m2 0h1m3 0h2m-29 1h1m1 0h2m2 0h1m2 0h1m3 0h2m1 0h1m2 0h6m1 0h1m1 0h1m-21 1h1m4 0h2m1 0h1m1 0h3m3 0h1m2 0h2m-29 1h7m1 0h1m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h4m-28 1h1m5 0h1m1 0h4m2 0h3m3 0h1m3 0h1m1 0h1m-27 1h1m1 0h3m1 0h1m2 0h2m3 0h2m1 0h1m2 0h6m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h2m4 0h1m1 0h4m1 0h4m-28 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h2m3 0h1m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m1 0h3m1 0h4m1 0h2m3 0h1m-28 1h7m2 0h4m1 0h1m2 0h1m2 0h3m1 0h2m1 0h1"/></svg></div>
+          <div><h3>Convide para as oficinas</h3><p>Mostre o código ou mande o link. A pessoa escolhe a oficina e se inscreve.</p>
+          <button class="bt-s" onclick="copiar('https://iptabuleiro.app/oficinas','Link das oficinas copiado')">Copiar link</button></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== DE GRAÇA (mensal) ===== -->
+    <div class="aba" id="aba-graca" hidden>
+      <section class="sec surge">
+        <div class="card">
+          <div class="graca-top">
+            <img class="tul" src="assets/tulipa-branca.png" alt="">
+            <small>Um sábado por mês</small>
+            <h2>De Graça</h2>
+            <p>Uma manhã de cuidado para você e sua família. Venha, fique à vontade: é tudo de graça. Bom, quase tudo: o bazar tem preços camaradas.</p>
+            <span class="data"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sábado, 6 de março · 8h às 12h</span>
+          </div>
+          <div id="listaEstacoes"></div>
+          <div class="nota">Atendimentos feitos por profissionais habilitados. Data, estações e vagas são de exemplo: o cronograma dos sábados entra aqui quando estiver definido.</div>
+        </div>
+      </section>
+      <section class="sec surge" style="animation-delay:.08s">
+        <div class="card qr">
+          <div class="cod"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#1b3528" d="M0 0.5h7m2 0h1m5 0h1m1 0h1m4 0h7m-29 1h1m5 0h1m1 0h1m2 0h1m2 0h3m2 0h1m2 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h4m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h4m1 0h1m4 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h6m1 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h3m2 0h2m1 0h1m3 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m1 0h1m3 0h3m-20 1h1m1 0h4m1 0h2m7 0h1m1 0h1m1 0h2m1 0h2m1 0h1m-24 1h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h1m1 0h2m1 0h2m-28 1h1m1 0h1m1 0h1m1 0h1m4 0h2m3 0h3m2 0h4m-25 1h1m1 0h1m1 0h1m4 0h1m2 0h1m2 0h3m2 0h1m2 0h3m2 0h1m-27 1h1m3 0h1m1 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h1m-28 1h1m1 0h2m3 0h2m2 0h1m1 0h1m4 0h1m3 0h1m1 0h1m1 0h3m-28 1h1m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m3 0h6m1 0h1m2 0h1m-29 1h1m6 0h2m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m1 0h5m-29 1h1m2 0h4m1 0h3m2 0h3m3 0h3m3 0h1m1 0h2m-29 1h3m1 0h2m1 0h1m1 0h1m2 0h2m2 0h5m3 0h3m-27 1h5m1 0h3m1 0h4m1 0h2m1 0h3m3 0h1m3 0h1m-29 1h2m2 0h1m3 0h4m1 0h2m3 0h2m1 0h2m1 0h5m-29 1h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h4m1 0h8m-19 1h2m1 0h2m2 0h1m4 0h1m3 0h3m-27 1h7m2 0h3m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m-27 1h1m5 0h1m1 0h1m1 0h5m2 0h1m1 0h2m3 0h2m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m2 0h6m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h3m4 0h1m4 0h1m3 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h1m4 0h2m1 0h6m-29 1h1m5 0h1m1 0h2m6 0h1m4 0h1m2 0h3m1 0h1m-29 1h7m7 0h2m3 0h2m1 0h3"/></svg></div>
+          <div><h3>Convide para o De Graça</h3><p>Para a visita de casa em casa: a pessoa aponta a câmera e já cai aqui.</p>
+          <button class="bt-s" onclick="copiar('https://iptabuleiro.app/degraca','Link do De Graça copiado')">Copiar link</button></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="sec">
+      <a class="card membro-link" href="#" onclick="mostrar('membros');return false">
+        <span class="ic" style="width:42px;height:42px;border-radius:14px;background:var(--verde-claro);color:var(--v2);display:grid;place-items:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></span>
+        <div><b>Quer servir com a gente?</b><span>Membros e irmãos de outras igrejas se cadastram para servir na área de membros.</span></div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--v2)" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+  </main>
+
+  <!-- ================= ÁREA DE MEMBROS ================= -->
+  <main id="v-membros" class="vista" hidden>
+    <div class="membro-hero surge">
+      <img class="tul" src="assets/tulipa-branca.png" alt="">
+      <small>Área de membros</small>
+      <h1>Olá, que bom ter você aqui</h1>
+      <p>Esta área só aparece para quem entrou com a conta. Na versão real, ela pede login.</p>
+    </div>
+
+    <div class="seg" role="tablist" style="margin-top:22px">
+      <button class="on" data-mab="bairro" onclick="abaM('bairro')">No bairro</button>
+      <button data-mab="igreja" onclick="abaM('igreja')">Na igreja</button>
+    </div>
+
+    <div id="mab-bairro">
+      <section class="sec">
+        <div class="capa-m capa-bairro">
+          <div class="casas"></div>
+          <img class="tul" src="assets/tulipa-branca.png" alt="">
+          <span class="pil">Servir no bairro</span>
+          <h3>Servindo como ele nos serviu</h3>
+          <p>Cristo não nos deu o que sobrava: deu a si mesmo. Sirva no De Graça ou numa oficina. Aberto a membros da IPT e de outras igrejas.</p>
+          <div id="cardVoluntario"><button class="bt-capa" onclick="abrirSheet('sh-servir')">Quero servir</button></div>
+        </div>
+      </section>
+      <section class="sec">
+        <h2>Em qual frente você quer servir?</h2>
+        <div class="card lista-ic" id="listaCoordBairro"></div>
+      </section>
+    </div>
+
+    <div id="mab-igreja" hidden>
+      <section class="sec">
+        <div class="capa-m capa-igreja">
+          <svg class="fl f1" viewBox="0 0 100 100"><path d="M10 90C10 40 40 10 90 10C90 60 60 90 10 90Z"/></svg>
+          <svg class="fl f2" viewBox="0 0 100 100"><path d="M10 90C10 40 40 10 90 10C90 60 60 90 10 90Z"/></svg>
+          <svg class="fl f3" viewBox="0 0 100 100"><path d="M10 90C10 40 40 10 90 10C90 60 60 90 10 90Z"/></svg>
+          <span class="pil">Servir na igreja</span>
+          <h3>Em qual equipe você quer servir?</h3>
+          <p>Faça seu cadastro e a equipe vai falar com você. Antes da escala vem uma conversa: queremos te conhecer.</p>
+        </div>
+        <div class="card lista-sob lista-ic" id="listaMinisterios"></div>
+      </section>
+    </div>
+
+    <section class="sec">
+      <h2>Minhas escalas e turmas</h2>
+      <div class="card intro-card" style="padding-bottom:16px">Depois da conversa com a equipe, suas escalas e turmas aparecem aqui, com lembrete e confirmação de presença. Você também recebe tudo por e-mail.</div>
+    </section>
+  </main>
+  <!-- ================= A OBRA (detalhe) ================= -->
+  <main id="v-obra" class="vista" hidden>
+    <button class="voltar" onclick="mostrar('inicio')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Início</button>
+
+    <div class="ob-hero">
+      <img src="assets/render-grande.jpg" alt="Como a fachada vai ficar">
+      <div class="ob-hero-txt">
+        <span class="pil">Como vai ficar</span>
+        <h1>Nossa igreja em obra</h1>
+      </div>
+    </div>
+
+    <section class="sec ob-intro">
+      <p>A IPT nasceu em 1989, numa garagem desta mesma rua, com um trabalho de evangelização com crianças, e foi organizada como igreja em 2005. O nosso prédio foi levantado com ofertas de muitos irmãos que serviram desde o início. Com os anos, vieram infiltrações, mofo e outros problemas estruturais, e reformar o espaço virou um sonho de toda a igreja.</p>
+      <p>Nos últimos anos temos visto o cuidado do Senhor: novos irmãos, crescimento na Palavra e na comunhão, uma liderança preparada para servir. A reforma é um passo nesse mesmo caminho: cuidar do espaço para que ele sirva melhor à proclamação do evangelho, à comunhão e ao acolhimento de quem chega.</p>
+      <p>Como resposta de oração, recebemos da Junta Patrimonial da Igreja Presbiteriana do Brasil (JPEF/IPB) uma parte importante dos recursos. Com o projeto e o orçamento prontos, a obra começou na última semana de julho de 2026.</p>
+    </section>
+    <section class="sec">
+      <div class="ob-fatos">
+        <div><b>Jul/2026</b><span>início da obra</span></div>
+        <div><b>3 áreas</b><span>piso superior, piso inferior e salão de culto</span></div>
+        <div><b>Mais</b><span>segurança, conforto e acessibilidade</span></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Como vai ficar</h2>
+      <div class="proj-trilho">
+        <button onclick="abrirFoto('r1',false)"><img src="assets/render1.jpg" alt="Fachada, vista frontal"></button>
+        <button onclick="abrirFoto('r2',false)"><img src="assets/render2.jpg" alt="Fachada, entrada"></button>
+        <button onclick="abrirFoto('r3',false)"><img src="assets/render3.jpg" alt="Fachada, vista lateral"></button>
+        <button onclick="abrirFoto('r4',false)"><img src="assets/render4.jpg" alt="Lateral com janelas em arco"></button>
+        <button class="pl" onclick="abrirFoto('pl1',false)"><img src="assets/planta-000.jpg" alt="Planta do térreo"><span>Planta do térreo</span></button>
+        <button class="pl" onclick="abrirFoto('pl2',false)"><img src="assets/planta-001.jpg" alt="Planta do piso superior"><span>Piso superior</span></button>
+      </div>
+      <p class="proj-cred">Imagens do estudo do projeto (Estúdio Pipa e Bárbara Melânia Arquitetura). Na obra, alguns detalhes foram ajustados: a porta da frente, por exemplo, veio mais para a frente.</p>
+      <p class="proj-cred">Execução da obra: <b>Oliveira e Caldas Engenharia</b>, com o engenheiro <b>Klinsman</b>. Nossa gratidão a toda a equipe pelo trabalho cuidadoso de cada dia.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Antes, agora e como vai ficar</h2>
+      <div class="tres">
+        <button onclick="abrirFoto('f27')"><img src="assets/obra/27.jpg" alt=""><span>Antes</span></button>
+        <button onclick="abrirFoto('f06')"><img src="assets/obra/06.jpg" alt=""><span>Agora</span></button>
+        <button onclick="abrirFoto('render')"><img src="assets/render-grande.jpg" alt=""><span>Como vai ficar</span></button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Andamento</h2>
+      <div class="card ob-total">
+        <div class="ob-num"><b id="obFeitas"></b><span id="obTotalTxt"></span></div>
+        <div class="ob-barra" id="obBarra"></div>
+        <div class="ob-leg"><span><i class="k-ok"></i>Concluído</span><span><i class="k-and"></i>Em andamento</span><span><i class="k-falta"></i>A fazer</span></div>
+      </div>
+      <div id="obAreas"></div>
+      <div class="card ob-fase2">
+        <span class="pil-f2">Para concluir tudo</span>
+        <p>O Conselho decidiu começar pelo essencial. Nosso alvo, se Deus prover, é concluir o projeto inteiro, incluindo também:</p>
+        <ul>
+          <li>Substituição das janelas laterais</li>
+          <li>Revestimento em tijolinho (casquilho) na fachada e na parede do púlpito</li>
+          <li>Piso intertravado na calçada, no corredor e na frente</li>
+          <li>Muro com tijolo aparente decorativo</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Fotos da obra</h2>
+      <div class="chips ob-filtro" id="obFiltro"></div>
+      <div class="ob-galeria" id="obGaleria"></div>
+    </section>
+
+    <section class="sec">
+      <h2>Ore conosco</h2>
+      <div class="card ob-orar">
+        <ul>
+          <li>Pela provisão para as próximas etapas: telhado, forro, elétrica e acabamentos.</li>
+          <li>Pela saúde e segurança de quem trabalha na obra todos os dias.</li>
+          <li>Por sabedoria nas decisões e paciência nesta fase de adaptação.</li>
+          <li>Para que este espaço sirva para acolher pessoas e anunciar Cristo no Tabuleiro.</li>
+        </ul>
+        <p class="ref-o">“Se o SENHOR não edificar a casa, em vão trabalham os que a edificam.” Sl 127.1</p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="card ob-gratidao">
+        <svg class="gr-folha" viewBox="0 0 100 100"><path d="M10 90C10 40 40 10 90 10C90 60 60 90 10 90Z"/></svg>
+        <h3>Obrigado!</h3>
+        <p>Somos gratos a Deus por cada irmão, irmã e igreja parceira que já chegou junto nesta obra, com orações, ofertas e trabalho. Cada etapa concluída até aqui é fruto da bondade do Senhor e da generosidade de vocês. Obrigado por caminhar conosco.</p>
+        <p class="gr-ref">“Dou graças ao meu Deus por tudo o que lembro de vocês… pela maneira como vocês têm participado na proclamação do evangelho.” Fp 1.3,5</p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Quer participar?</h2>
+      <div class="card ob-pix">
+        <p>Se Deus colocar no seu coração, você pode contribuir com qualquer valor.</p>
+        <div class="pix">
+          <div><small>Pix · CNPJ da igreja</small><b>46.374.276/0001-30</b></div>
+          <button class="copiar" onclick="copiarPix()">Copiar</button>
+        </div>
+        <div class="pix" style="margin-top:8px">
+          <div><small>Pix · e-mail da tesouraria</small><b style="font-size:15px">tesouraria1ipt@gmail.com</b></div>
+          <button class="copiar" onclick="agradecerPix('tesouraria1ipt@gmail.com')">Copiar</button>
+        </div>
+        <div class="dica">Para a obra, escreva <b>Obra</b> na mensagem do Pix ou acrescente <b>1 centavo</b> ao valor (ex.: R$ 50,01).</div>
+        <div class="verso-obra">“Deus ama quem dá com alegria.” 2Co 9.7</div>
+      </div>
+      <div class="ob-duvida"><a href="https://www.google.com/maps/search/?api=1&query=Primeira+Igreja+Presbiteriana+do+Tabuleiro&query_place_id=ChIJ5wRmkGdIAQcRGRHyi8ks-kY" target="_blank" rel="noopener">R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo</a><br>Dúvidas sobre a reforma? Fale com o Conselho: <a href="https://wa.me/5582936188647" target="_blank" rel="noopener">WhatsApp (82) 93618-8647</a> · conselho.1ipt@gmail.com</div>
+    </section>
+  </main>
+
+  <!-- visualizador de fotos -->
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto da obra" hidden>
+    <button class="lb-x" onclick="fecharFoto()" aria-label="Fechar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="lb-n lb-ant" onclick="passoFoto(-1)" aria-label="Anterior"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <img id="lbImg" alt="">
+    <button class="lb-n lb-prox" onclick="passoFoto(1)" aria-label="Próxima"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="lb-leg"><b id="lbLeg"></b><span id="lbArea"></span></div>
+  </div>
+
+  <!-- agradecimento ao copiar o Pix -->
+  <div class="fundo-sheet" id="fundoObrigado" style="z-index:80" onclick="fecharObrigado()"></div>
+  <div class="sheet" id="sh-obrigado" style="z-index:81" role="dialog" aria-modal="true" aria-labelledby="obgTit">
+    <div class="alca"></div>
+    <div class="ok-final">
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></div>
+      <h2 id="obgTit">Chave Pix copiada</h2>
+      <p>Obrigado por fazer parte desta obra! Que o Senhor use este espaço para a proclamação do evangelho e o avanço do seu Reino aqui no Tabuleiro.</p>
+      <div class="ticket" style="text-align:center"><span>Para a obra, escreva <b>Obra</b> na mensagem do Pix ou acrescente <b>1 centavo</b> ao valor.</span></div>
+      <div class="ref">“Deus ama quem dá com alegria.” 2Co 9.7</div>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharObrigado()">Fechar</button></div>
+    </div>
+  </div>
+  <!-- ================= QUEM SOMOS ================= -->
+  <main id="v-quem" class="vista" hidden>
+    <div class="qs-hero">
+      <img class="qs-hi on" data-qs="hist" src="assets/obra/27.jpg" alt="Nosso prédio antes da reforma">
+      <img class="qs-hi" data-qs="crer" src="assets/hero-crer.jpg" alt="Cartas e pergaminho sobre a mesa">
+      <img class="qs-hi" data-qs="lid" src="assets/hero-lid.jpg" alt="Bacia, jarro e toalha">
+      <img class="qs-hi" data-qs="vis" src="assets/render-grande.jpg" alt="Como a fachada vai ficar">
+      <div class="qs-hero-txt">
+        <span class="pil">Quem somos</span>
+        <h1>Uma comunidade que ama a Cristo</h1>
+        <p>Uma família alcançada pela graça, aqui no Tabuleiro.</p>
+      </div>
+    </div>
+
+    <div class="qs-abas" role="tablist">
+      <button class="on" data-qs="hist" onclick="qsAba('hist')">História</button>
+      <button data-qs="crer" onclick="qsAba('crer')">Nossa fé</button>
+      <button data-qs="lid" onclick="qsAba('lid')">Liderança</button>
+      <button data-qs="vis" onclick="qsAba('vis')">Visite</button>
+    </div>
+
+    <section class="qs-painel" id="qs-hist">
+      <ol class="qs-linha">
+        <li><b>1989 · Numa garagem</b><span>Evangelização de crianças na garagem do presb. Sebastião, nesta mesma rua.</span></li>
+        <li><b>Anos 1990 · Congregação</b><span>O prédio é levantado com ofertas dos irmãos. Somos congregação da IP do Jacintinho.</span></li>
+        <li><b>1993 a 1999 · Evangelismo</b><span>Com o Pr. Marcos Guerra e Lúcia, e depois o Pr. Marquinhos, muitas vidas são alcançadas.</span></li>
+        <li><b>2000 a 2003 · Tempo difícil</b><span>Sem pastor, presbíteros e diáconos sustentam o trabalho. Em 2003, passamos à IP do Farol.</span></li>
+        <li><b>2005 · Somos igreja</b><span>Em fevereiro, com o Pr. Pedro Corrêa Cabral, somos organizados como igreja.</span></li>
+        <li><b>2011 a 2019</b><span>Pastoreiam a igreja o Pr. João Paulo e o Pr. Júlio César.</span></li>
+        <li class="agora"><b>Hoje</b><span>Pr. Marcos Vinícius de Amâncio, desde 2020. Tempo de renovação e de reforma.</span><button class="qs-link" onclick="mostrar('obra')">Ver a obra <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></li>
+      </ol>
+      <p class="qs-ebenezer">“Até aqui nos ajudou o SENHOR.” <span>1Sm 7.12</span></p>
+    </section>
+
+    <section class="qs-painel" id="qs-crer" hidden>
+      <div class="card qs-crer">
+        <p>Somos uma igreja reformada, da <b>Igreja Presbiteriana do Brasil</b>. A Bíblia é nossa única regra de fé e prática, e a salvação é pela graça, por meio da fé, somente em Cristo.</p>
+        <button class="qs-abre" aria-expanded="false" onclick="abrirSimbolos(this)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><div><b>Símbolos de Fé</b><span>Confissão e Catecismos</span></div><svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="qs-simb" id="qsSimb" hidden>
+          <p class="qs-nota">Escritos em Westminster (1646–1647), organizam de forma sistemática o que cremos que a Bíblia ensina. Estão sempre debaixo dela.</p>
+          <div class="qs-docs">
+            <button class="qs-doc" onclick="baixarDoc('Confissão de Fé')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><div><b>Confissão de Fé de Westminster</b><span>33 capítulos · toda a doutrina cristã</span></div><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></button>
+            <button class="qs-doc" onclick="baixarDoc('Catecismo Maior')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div><b>Catecismo Maior</b><span>196 perguntas · para o ensino da igreja</span></div><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></button>
+            <button class="qs-doc" onclick="baixarDoc('Breve Catecismo')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><div><b>Breve Catecismo</b><span>107 perguntas · para crianças e novos na fé</span></div><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="qs-pergunta">
+        <small>Breve Catecismo · Pergunta 1</small>
+        <p class="q">Qual é o fim principal do homem?</p>
+        <p class="r">O fim principal do homem é glorificar a Deus e gozá-lo para sempre.</p>
+      </div>
+    </section>
+
+    <section class="qs-painel" id="qs-lid" hidden>
+      <div class="qs-servo">
+        <small>Uma liderança servidora</small>
+        <p>Cristo é o cabeça da igreja e lavou os pés dos discípulos. Quem lidera aqui é chamado a servir como ele serviu.</p>
+        <span>“Não como dominadores dos que lhes foram confiados, mas sendo exemplos para o rebanho.” 1Pe 5.3</span>
+      </div>
+      <div class="qs-lid">
+        <div class="qs-grupo"><small>Pastores</small>
+          <div class="qs-pess"><span class="av">MV</span><div><b>Pr. Marcos Vinícius de Amâncio</b><span>Pastor</span></div></div>
+        </div>
+        <div class="qs-grupo"><small>Presbíteros</small>
+          <div class="qs-pess"><span class="av">?</span><div><b>Nome a cadastrar</b><span>Presbítero</span></div></div>
+          <div class="qs-pess"><span class="av">?</span><div><b>Nome a cadastrar</b><span>Presbítero</span></div></div>
+        </div>
+        <div class="qs-grupo"><small>Diáconos</small>
+          <div class="qs-pess"><span class="av">?</span><div><b>Nome a cadastrar</b><span>Diácono</span></div></div>
+          <div class="qs-pess"><span class="av">?</span><div><b>Nome a cadastrar</b><span>Diácono</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qs-painel" id="qs-vis" hidden>
+      <div class="card qs-visita">
+        <div class="qs-hor">
+          <div><b>9h30</b><span>Culto</span></div>
+          <div><b>10h50</b><span>Escola Bíblica</span></div>
+          <div><b>18h</b><span>Culto</span></div>
+        </div>
+        <p class="qs-dom">Todo domingo · Quartas, 19h30, PGs nas casas</p>
+        <a class="qs-linha-ac" href="https://www.google.com/maps/search/?api=1&query=Primeira+Igreja+Presbiteriana+do+Tabuleiro&query_place_id=ChIJ5wRmkGdIAQcRGRHyi8ks-kY" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><b>R. Mensageiro José Raimundo dos Santos, 205A</b><span>Tabuleiro Novo · Maceió-AL · abrir no mapa</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></a>
+        <div class="qs-canais">
+          <a href="https://wa.me/5582936188647" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+          <a href="https://www.instagram.com/iptabuleiro" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Instagram</a>
+          <a href="https://www.youtube.com/@iptabuleiro" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>YouTube</a>
+          <a href="https://dzr.page.link/A98G9eFY4VEyiozZ9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-4M8 18V9M12 18V6M16 18v-6M20 18v-9"/></svg>Deezer</a>
+          <a href="https://open.spotify.com/show/6n1wiaO74DfVJO179QvVqh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7 9.5c3.5-1 7-.6 10 1M7.8 12.7c2.8-.8 5.6-.4 8 .9M8.6 15.6c2.1-.5 4.2-.2 6 .7"/></svg>Spotify</a>
+          <a href="https://linktr.ee/nossoprojetograo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg>Projeto Grão</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MURAL ================= -->
+  <main id="v-mural" class="vista" hidden>
+    <div class="mu-topo">
+      <h1>Mural</h1>
+      <p>O que está acontecendo na IPT.</p>
+    </div>
+
+    <div class="qs-abas mu-abas">
+      <button class="on" data-mu="avisos" onclick="muAba('avisos')">Avisos</button>
+      <button data-mu="agenda" onclick="muAba('agenda')">Agenda da semana</button>
+    </div>
+
+    <section class="mu-painel" id="mu-avisos">
+      <article class="mu-dest" onclick="mostrar('ouvir')" role="button" tabindex="0">
+        <small>Série atual</small>
+        <h3>Cuidando da Igreja</h3>
+        <p>Pregações em 1 Timóteo, nos cultos de domingo.</p>
+        <span class="mu-ac">Ouvir as mensagens <span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></span>
+      </article>
+
+      <div class="mu-lista">
+        <button class="mu-item" onclick="mostrar('servir');aba('graca')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span><div><small>Servir</small><b>De Graça</b><span>Uma manhã de cuidado, uma vez por mês. Próxima data em breve.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="mu-item" onclick="mostrar('servir');aba('semana')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg></span><div><small>Oficinas</small><b>Inscrições abertas</b><span>Reforço escolar, violão, informática e mais.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="mu-item" onclick="mostrar('obra')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><small>Reforma</small><b>Estamos em reforma</b><span>Veja o andamento e ore conosco.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <a class="mu-item" href="https://wa.me/5582936188647" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></span><div><small>Comunhão</small><b>Um PG perto de você</b><span>Quartas, 19h30, nas casas. Chame a gente para participar.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></a>
+        <div class="mu-item breve"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16z"/><path d="M12 4v16M9.5 20 12 14l2.5 6"/></svg></span><div><small>Ajuntamento</small><b>Acampamento</b><span>Em breve, mais informações.</span></div></div>
+      </div>
+    </section>
+
+    <section class="mu-painel" id="mu-agenda" hidden>
+      <div class="mu-semana" id="muSemana"></div>
+      <p class="mu-obs">Uma vez por mês, no sábado, tem o <b>De Graça</b>, das 8h às 12h.</p>
+    </section>
+  </main>
+
+  <!-- ================= CULTO EM FAMÍLIA ================= -->
+  <main id="v-culto" class="vista" hidden>
+    <button class="voltar" onclick="mostrar('inicio')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Início</button>
+    <div class="mu-topo">
+      <h1>Culto em família</h1>
+      <p>Uns 10 minutos, para adultos e crianças, seguindo a série <b>Cuidando da Igreja</b>.</p>
+    </div>
+    <div class="cd-dias" id="cdDias"></div>
+    <p class="cd-fase" id="cdFase"></p>
+    <div class="cd-passos" id="cdPassos"></div>
+    <article class="cd-card" id="cdCard"></article>
+    <div class="cd-fim" id="cdFim" hidden>
+      <img src="assets/tulipa-cores.png" alt="">
+      <h3>Culto concluído</h3>
+      <p>Que a Palavra de hoje fique no coração da sua casa.</p>
+      <span class="cd-ref">“Eu e a minha casa serviremos o SENHOR.” Js 24.15</span>
+      <button class="cd-bt2" onclick="cdPasso=0;montarCulto()">Ver de novo</button>
+    </div>
+    <div class="cd-nav" id="cdNav"><button class="bt-s" id="cdVoltar" onclick="cdIr(-1)">Voltar</button><button class="bt-p" id="cdProx" onclick="cdIr(1)">Próximo</button></div>
+    <div class="cd-cat"><small id="cdCatT"></small><p class="q" id="cdCatQ"></p><p class="r" id="cdCatR"></p></div>
+  </main>
+
+  <!-- ================= OUVIR ================= -->
+  <main id="v-ouvir" class="vista" hidden>
+    <div class="mu-topo">
+      <h1>Ouvir</h1>
+      <p>Pregações e músicas da IPT.</p>
+    </div>
+    <div class="qs-abas ov-abas">
+      <button class="on" data-ov="preg" onclick="ovAba('preg')">Pregações</button>
+      <button data-ov="mus" onclick="ovAba('mus')">Músicas</button>
+    </div>
+
+    <section class="ov-painel" id="ov-preg">
+      <article class="mu-dest">
+        <small>Série atual · 1 Timóteo</small>
+        <h3>Cuidando da Igreja</h3>
+        <p>As mensagens desta série entram aqui em breve. No próximo domingo: 1 Timóteo 5.17-19.</p>
+        <button class="mu-ac" onclick="abrirCulto()">Preparar-se no culto em família <span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      </article>
+
+      <div class="ov-serie">
+        <div class="ov-capa"><small>Série em Marcos · 71 mensagens</small><h3>O Caminho do Senhor Servo</h3></div>
+        <div class="ov-lista" id="ovServo"></div>
+        <button class="cd-bt2 ov-mais" id="ovMais" onclick="maisServo()">Ver mais mensagens</button>
+        <div class="ov-links"><a href="https://www.youtube.com/@iptabuleiro/videos" target="_blank" rel="noopener">Todas no YouTube</a><a href="https://open.spotify.com/show/6n1wiaO74DfVJO179QvVqh" target="_blank" rel="noopener">Ouvir no Spotify</a></div>
+      </div>
+    </section>
+
+    <section class="ov-painel" id="ov-mus" hidden>
+      <div class="ov-semana">
+        <small>Músicas da semana · culto em família</small>
+        <div class="ov-mus"><span>Seg a qua</span><b id="ovMusFix"></b></div>
+        <div class="ov-mus"><span>Qui a sáb</span><b id="ovMusPrep"></b></div>
+        <button class="cd-bt2" onclick="abrirPlayer();if(!tocando)tocar()">Tocar no player</button>
+      </div>
+      <div class="mu-lista">
+        <button class="mu-item" onclick="f=0;abrirPlayer();if(!tocando)tocar()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div><small>Coletânea</small><b>Soli Deo Gloria</b><span>Músicas cantadas na IPT</span></div></button>
+        <a class="mu-item" href="https://open.spotify.com/show/6n1wiaO74DfVJO179QvVqh" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M7 9.5c3.5-1 7-.6 10 1M7.8 12.7c2.8-.8 5.6-.4 8 .9M8.6 15.6c2.1-.5 4.2-.2 6 .7"/></svg></span><div><small>Spotify</small><b>Mensagens da IPT</b><span>Ouça as pregações no Spotify</span></div></a>
+        <a class="mu-item" href="https://dzr.page.link/A98G9eFY4VEyiozZ9" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 18v-4M8 18V9M12 18V6M16 18v-6M20 18v-9"/></svg></span><div><small>Deezer</small><b>Mensagens da IPT</b><span>Ouça também no Deezer</span></div></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= PAINEL DA LIDERANÇA ================= -->
+  <main id="v-lider" class="vista" hidden>
+    <div class="mu-topo">
+      <span class="ld-tag">Acesso restrito · dados de exemplo</span>
+      <h1>Painel da liderança</h1>
+      <p>Para que ninguém seja esquecido.</p>
+    </div>
+    <div class="ld-resumo">
+      <button onclick="ldAba('cuidado')"><b id="ldN1"></b><span>motivos de oração novos</span></button>
+      <button onclick="ldAba('cuidado')"><b id="ldN2"></b><span>visitas para combinar</span></button>
+      <button onclick="ldAba('acomp')"><b id="ldN3"></b><span>sem contato há mais de 30 dias</span></button>
+      <button onclick="ldAba('servir')"><b id="ldN4"></b><span>novos no Servir</span></button>
+    </div>
+    <div class="qs-abas ld-abas">
+      <button class="on" data-ld="cuidado" onclick="ldAba('cuidado')">Cuidado</button>
+      <button data-ld="acomp" onclick="ldAba('acomp')">Pessoas</button>
+      <button data-ld="rol" onclick="ldAba('rol')">Rol</button>
+      <button data-ld="servir" onclick="ldAba('servir')">Servir</button>
+      <button data-ld="avisos" onclick="ldAba('avisos')">Avisos</button>
+    </div>
+
+    <section class="ld-painel" id="ld-cuidado">
+      <h3 class="ld-h">Motivos de oração</h3>
+      <p class="ld-obs">Só pastores e presbíteros veem esta lista.</p>
+      <div class="ld-lista" id="ldOracao"></div>
+      <h3 class="ld-h">Pedidos de visita</h3>
+      <div class="ld-lista" id="ldVisitas"></div>
+    </section>
+
+    <section class="ld-painel" id="ld-acomp" hidden>
+      <details class="ld-guia">
+        <summary>Como conduzir o cuidado de cada pessoa</summary>
+        <ol>
+          <li><b>Toda semana, escolha de 3 a 5 pessoas.</b> Comece por "Precisam de contato". A lista já vem na ordem de quem está há mais tempo sem contato.</li>
+          <li><b>Faça um contato simples.</b> A ficha traz mensagens prontas para cada momento; é só tocar e enviar pelo WhatsApp, ou ligar. Ouça mais do que fale.</li>
+          <li><b>Registre no app.</b> O canal, uma anotação curta e quando será o próximo contato. Assim ninguém cuida duas vezes da mesma pessoa e ninguém fica esquecido.</li>
+          <li><b>Siga o próximo passo da ficha.</b> Ela sugere o que fazer: visitar, convidar para um PG, atualizar o cadastro.</li>
+          <li><b>Encaminhe quando precisar.</b> Necessidade material vai aos diáconos; questões de disciplina e de rol, ao Conselho.</li>
+          <li><b>Ore pela pessoa pelo nome.</b> O cuidado é de Cristo, o supremo Pastor; nós servimos a ele.</li>
+        </ol>
+        <div class="ld-freq"><span><b>Membros</b> contato a cada 30 dias · uma visita por ano</span><span><b>Líderes de ministério</b> conversa sobre a equipe a cada 15 dias</span><span><b>Visitantes</b> contato em até 2 dias, depois a cada 7 dias</span><span><b>Enfermos e enlutados</b> contato toda semana</span></div>
+      </details>
+      <div class="chips ld-filtro" id="ldFiltro"><button type="button" class="on" data-f="todos">Todos</button><button type="button" data-f="atraso">Precisam de contato</button><button type="button" data-f="lider">Líderes</button><button type="button" data-f="visitante">Visitantes</button></div>
+      <div class="ld-lista" id="ldPessoas"></div>
+    </section>
+
+    <section class="ld-painel" id="ld-rol" hidden>
+      <div class="ld-resumo ld-rolnum"><div><b id="rlC"></b><span>comungantes</span></div><div><b id="rlN"></b><span>não comungantes</span></div><div><b id="rlA"></b><span>cadastros a atualizar</span></div></div>
+      <div class="chips ld-filtro" id="rlFiltro"><button type="button" class="on" data-f="todos">Todos</button><button type="button" data-f="comungante">Comungantes</button><button type="button" data-f="nao-comungante">Não comungantes</button><button type="button" data-f="atualizar">A atualizar</button></div>
+      <div class="ld-lista" id="rlLista"></div>
+      <button class="bt-p" style="width:100%;margin-top:12px" onclick="abrirSheet('sh-membro')">Adicionar ao rol</button>
+      <p class="ld-obs" style="margin-top:10px">Dados pessoais e de fé são sensíveis (LGPD): só o pastor e o Conselho veem o rol, e cada membro pode conferir os próprios dados em Minha área.</p>
+    </section>
+
+    <section class="ld-painel" id="ld-servir" hidden>
+      <p class="ld-obs">Quem se cadastrou para servir. A equipe de cada frente conversa com a pessoa.</p>
+      <div class="ld-lista" id="ldServir"></div>
+    </section>
+
+    <section class="ld-painel" id="ld-avisos" hidden>
+      <div class="ld-form">
+        <h3 class="ld-h" style="margin-top:0">Novo aviso no Mural</h3>
+        <div class="grupo"><label for="avTit">Título</label><input class="campo" id="avTit" placeholder="Ex.: Ceia do Senhor no domingo"></div>
+        <div class="grupo"><label for="avTxt">Texto curto</label><textarea class="msg curto" id="avTxt" placeholder="Uma ou duas frases"></textarea></div>
+        <button class="bt-p" onclick="publicarAviso()">Publicar no Mural</button>
+      </div>
+      <div class="ld-form">
+        <h3 class="ld-h" style="margin-top:0">Músicas da semana</h3>
+        <p class="ld-obs">Aparecem no culto em família e na aba Músicas.</p>
+        <div class="grupo"><label for="msFix">Seg a qua (último domingo)</label><input class="campo" id="msFix"></div>
+        <div class="grupo"><label for="msPrep">Qui a sáb (próximo domingo)</label><input class="campo" id="msPrep"></div>
+        <button class="bt-p" onclick="salvarMusicas()">Salvar músicas</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MEU CADASTRO ================= -->
+  <main id="v-cad" class="vista" hidden>
+    <button class="voltar" onclick="mostrar('inicio')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Início</button>
+    <div class="mu-topo">
+      <h1>Meu cadastro</h1>
+      <p>O rol de membros é o registro da nossa família na fé. Confira e complete seus dados: leva uns 5 minutos.</p>
+      <p class="cad-verso">“Mas, seguindo a verdade em amor, cresçamos em tudo naquele que é a cabeça, Cristo.” <span>Ef 4.15 · NAA</span></p>
+    </div>
+    <div class="cad-seg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Seus dados ficam guardados com segurança. Só o pastor e o Conselho veem.</span></div>
+    <div class="cd-passos" id="cadBarra"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <form id="cadForm" onsubmit="return false">
+      <section class="cad-et" data-et="0">
+        <small class="cad-n">1 de 5</small><h2>Você</h2>
+        <p class="cad-dica" style="margin:-6px 0 12px">Campos com * são obrigatórios.</p>
+        <div class="cad-foto">
+          <label for="cFoto" class="cad-av" id="cAv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
+          <div><b>Foto atual do rosto *</b><span>De frente, com o rosto bem visível. Pode tirar agora pelo celular.</span><label for="cFoto" class="cd-bt2" id="cFotoBt">Tirar ou escolher foto</label></div>
+          <input type="file" id="cFoto" accept="image/*" capture="user" hidden>
+        </div>
+        <div class="grupo"><label for="cNome">Nome completo *</label><input class="campo" id="cNome" autocomplete="name"></div>
+        <div class="cad-2"><div class="grupo"><label for="cNasc">Nascimento</label><input class="campo" id="cNasc" type="date"></div>
+        <div class="grupo"><label for="cCivil">Estado civil</label><select class="campo" id="cCivil"><option></option><option>Solteiro(a)</option><option>Casado(a)</option><option>Separado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div></div>
+        <div class="grupo"><label for="cNat">Naturalidade (cidade e estado)</label><input class="campo" id="cNat" placeholder="Ex.: Maceió-AL"></div>
+        <div class="grupo"><label for="cCpf">CPF *</label><input class="campo" id="cCpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+        <div class="cad-2"><div class="grupo"><label for="cEsc">Escolaridade</label><select class="campo" id="cEsc"><option></option><option>Fundamental incompleto</option><option>Fundamental completo</option><option>Médio incompleto</option><option>Médio completo</option><option>Superior incompleto</option><option>Superior completo</option><option>Pós-graduação</option></select></div>
+        <div class="grupo"><label for="cProf">Profissão</label><input class="campo" id="cProf"></div></div>
+      </section>
+      <section class="cad-et" data-et="1" hidden>
+        <small class="cad-n">2 de 5</small><h2>Contato</h2>
+        <div class="grupo"><label for="cZap">WhatsApp *</label><input class="campo zap" id="cZap" inputmode="tel" autocomplete="tel" placeholder="(82) 9 0000-0000"></div>
+        <div class="grupo"><label for="cMail">E-mail</label><input class="campo" id="cMail" type="email" autocomplete="email"></div>
+        <div class="cad-2"><div class="grupo"><label for="cCep">CEP</label><input class="campo" id="cCep" inputmode="numeric" autocomplete="postal-code"></div>
+        <div class="grupo"><label for="cBairro">Bairro</label><input class="campo" id="cBairro"></div></div>
+        <div class="grupo"><label for="cEnd">Rua e número</label><input class="campo" id="cEnd" autocomplete="street-address"></div>
+      </section>
+      <section class="cad-et" data-et="2" hidden>
+        <small class="cad-n">3 de 5</small><h2>Sua caminhada na igreja</h2>
+        <div class="grupo"><span class="tit">Hoje você é</span><div class="chips" id="cSit"><button type="button" data-v="membro">Membro da IPT</button><button type="button" data-v="frequenta">Frequento, mas ainda não sou membro</button></div></div>
+        <div id="cMembro" hidden>
+          <div class="grupo"><span class="tit">Como você se tornou membro?</span><div class="chips" id="cAdm"><button type="button">Batismo e profissão de fé</button><button type="button">Profissão de fé</button><button type="button">Transferência</button><button type="button">Jurisdição a pedido</button><button type="button">Jurisdição ex officio</button><button type="button">Não sei</button></div></div>
+          <div class="grupo"><label for="cOrigem">De qual igreja ou origem religiosa você veio?</label><input class="campo" id="cOrigem" placeholder="Se for o caso"></div>
+          <div class="cad-2"><div class="grupo"><label for="cBat">Data do batismo</label><input class="campo" id="cBat" type="date"></div>
+          <div class="grupo"><label for="cPf">Data da profissão de fé</label><input class="campo" id="cPf" type="date"></div></div>
+          <div class="grupo"><label for="cBatIg">Igreja do batismo</label><input class="campo" id="cBatIg" placeholder="Se não lembrar, pode deixar em branco"></div>
+        </div>
+        <p class="cad-dica">Se não lembrar alguma data, deixe em branco. O Conselho confere nos livros da igreja.</p>
+      </section>
+      <section class="cad-et" data-et="3" hidden>
+        <small class="cad-n">4 de 5</small><h2>Sua família</h2>
+        <div class="cad-2"><div class="grupo"><label for="cConj">Cônjuge (se for casado)</label><input class="campo" id="cConj"></div>
+        <div class="grupo"><label for="cCas">Data do casamento</label><input class="campo" id="cCas" type="date"></div></div>
+        <span class="tit">Filhos (para o rol de não comungantes)</span>
+        <div id="cFilhos"></div>
+        <button type="button" class="cd-bt2" onclick="addFilho()">Adicionar filho ou filha</button>
+      </section>
+      <section class="cad-et" data-et="4" hidden>
+        <small class="cad-n">5 de 5</small><h2>Conferir e enviar</h2>
+        <div class="ld-cad" id="cResumo"></div>
+        <label class="consent"><input type="checkbox" id="cOk"><span>Li e aceito o <button type="button" class="link-termo" onclick="abrirSheet('sh-termo-membro')">Termo de consentimento e uso de imagem</button>, que inclui o uso dos meus dados no rol de membros e no cuidado pastoral.</span></label>
+        <label class="consent" id="cOkFilhosL" hidden><input type="checkbox" id="cOkFilhos"><span><b>Como responsável,</b> autorizo também os dados dos meus filhos.</span></label>
+      </section>
+    </form>
+    <div class="cad-fim" id="cadFim" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Cadastro enviado!</h3>
+      <p>Obrigado. O Conselho vai conferir seus dados com os livros da igreja. Você pode voltar aqui e atualizar quando quiser.</p>
+    </div>
+    <div class="cd-nav" id="cadNav"><button class="bt-s" id="cadVoltar" onclick="cadIr(-1)">Voltar</button><button class="bt-p" id="cadProx" onclick="cadIr(1)">Continuar</button></div>
+  </main>
+
+
+  <div class="player" id="player">
+    <div class="art"><img src="assets/tulipa-branca.png" alt=""></div>
+    <div class="txt"><b id="faixa">Soli Deo Gloria</b><small><span class="eq"><i></i><i></i><i></i></span><span id="faixaSub">Coletânea IPT</span></small><div class="prog"><i id="prog"></i></div></div>
+    <button class="vel" id="plVel" aria-label="Velocidade de reprodução: 1x" onclick="mudarVel()">1x</button>
+    <button aria-label="Próxima" onclick="proxima()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.5v11a1 1 0 0 0 1.6.8L15 13v4.5a1 1 0 0 0 2 0v-11a1 1 0 0 0-2 0V11L7.6 5.7A1 1 0 0 0 6 6.5z"/></svg></button>
+    <button class="pp" aria-label="Tocar" onclick="tocar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="ppIcon"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg></button>
+    <button class="rec" aria-label="Recolher player" onclick="recolherPlayer()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <button class="pl-aba" id="plAba" aria-label="Abrir player de música" onclick="abrirPlayer()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><svg class="plnota" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="eqm"><i></i><i></i><i></i></span></button>
+
+  <nav class="nav">
+    <button class="on" data-v="inicio" onclick="mostrar('inicio')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Início</button>
+    <button data-v="quem" onclick="mostrar('quem')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.4-2.2 3.5-3.3 6-3.3s4.6 1.1 6 3.3"/></svg></span>Quem somos</button>
+    <button data-v="servir" onclick="mostrar('servir')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg></span>Servir</button>
+    <button data-v="mural" onclick="mostrar('mural')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/></svg></span>Mural</button>
+    <button data-v="ouvir" onclick="mostrar('ouvir')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Ouvir</button>
+  </nav>
+  <div class="fundo-sheet" id="fundoSheet" onclick="fecharSheet()"></div>
+
+  <!-- Agendar no De Graça -->
+  <div class="sheet" id="sh-agendar" role="dialog" aria-modal="true" aria-labelledby="agTit">
+    <div class="alca"></div>
+    <div id="ag-form">
+      <h2 id="agTit">Agendar</h2>
+      <div class="sub">De Graça · sábado, 6 de março</div>
+      <div class="grupo"><span class="tit">Horário</span><div class="horarios" id="agHorarios"></div></div>
+      <form onsubmit="confirmarAgenda(event)">
+        <div class="grupo"><label for="agNome">Nome e sobrenome</label><input class="campo" id="agNome" autocomplete="name" required></div>
+        <div class="grupo"><label for="agZap">WhatsApp</label><input class="campo zap" id="agZap" inputmode="tel" autocomplete="tel" placeholder="(82) 9 0000-0000" required></div>
+        <label class="consent"><input type="checkbox" id="agOk" required><span>Li e aceito o <button type="button" class="link-termo" onclick="abrirTermo()">Termo de participação e consentimento</button>.</span></label>
+        <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="agBtn" disabled>Confirmar horário</button></div>
+      </form>
+    </div>
+    <div id="ag-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Horário reservado!</h2>
+      <p>Vamos te lembrar pelo WhatsApp na véspera.</p>
+      <div class="ticket"><b id="tkEst"></b><span id="tkHora"></span><span>R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo</span></div>
+      <div class="ref">“Vocês receberam de graça; portanto, deem de graça.” Mt 10.8</div>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Pronto</button></div>
+    </div>
+  </div>
+
+  <!-- Aviso de crianças (De Graça) -->
+  <div class="sheet" id="sh-criancas" role="dialog" aria-modal="true" aria-labelledby="crTit">
+    <div class="alca"></div>
+    <div id="cr-form">
+      <h2 id="crTit">Atividades para crianças</h2>
+      <div class="sub">De Graça · sábado, 6 de março. Assim a gente se prepara para receber cada uma. E se aparecer sem avisar, também será muito bem-vinda.</div>
+      <form onsubmit="confirmarCriancas(event)" id="crForm">
+        <div class="grupo"><span class="tit">Quantas crianças?</span>
+          <div class="contador"><button type="button" aria-label="Menos" onclick="qtdCri(-1)">−</button><b id="crQtd">1</b><button type="button" aria-label="Mais" onclick="qtdCri(1)">+</button></div></div>
+        <div class="grupo"><span class="tit">Nome e idade de cada criança</span><div class="idades" id="crIdades"></div></div>
+        <div class="grupo"><label for="crNome">Nome e sobrenome do responsável</label><input class="campo" id="crNome" autocomplete="name" required></div>
+        <div class="grupo"><label for="crZap">WhatsApp</label><input class="campo zap" id="crZap" inputmode="tel" placeholder="(82) 9 0000-0000" required></div>
+        <label class="consent"><input type="checkbox" id="crOk" required><span><b>Como responsável pelas crianças,</b> li e aceito o <button type="button" class="link-termo" onclick="abrirTermo()">Termo de participação e consentimento</button>.</span></label>
+        <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="crBtn" disabled>Avisar que vamos</button></div>
+      </form>
+    </div>
+    <div id="cr-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Esperamos vocês!</h2>
+      <p id="crResumo"></p>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Pronto</button></div>
+    </div>
+  </div>
+
+  <!-- Inscrição em oficina semanal -->
+  <div class="sheet" id="sh-oficina" role="dialog" aria-modal="true" aria-labelledby="ofTit">
+    <div class="alca"></div>
+    <div id="of-form">
+      <h2 id="ofTit">Inscrição</h2>
+      <div class="sub" id="ofSub"></div>
+      <form onsubmit="confirmarOficina(event)" id="ofForm">
+        <div id="ofCampos"></div>
+        <label class="consent"><input type="checkbox" id="ofDados" required><span><b id="ofResp"></b><span id="ofLi">Li</span> e aceito o <button type="button" class="link-termo" onclick="abrirTermo()">Termo de participação e consentimento</button>, incluindo o compromisso de participar das aulas.</span></label>
+        <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="ofBtn" disabled>Fazer inscrição</button></div>
+      </form>
+    </div>
+    <div id="of-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Inscrição recebida!</h2>
+      <p>A equipe da oficina vai falar com você pelo WhatsApp para confirmar.</p>
+      <div class="ticket"><b id="tkOf"></b><span id="tkOfQuando"></span><span>R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo</span></div>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Pronto</button></div>
+    </div>
+  </div>
+
+  <!-- Cadastro de interesse numa equipe -->
+  <div class="sheet" id="sh-conversa" role="dialog" aria-modal="true" aria-labelledby="cvTit">
+    <div class="alca"></div>
+    <div id="cv-form">
+      <h2 id="cvTit">Quero servir</h2>
+      <div class="sub">Faça seu cadastro. A equipe vai falar com você.</div>
+      <form onsubmit="enviarInteresse(event)" id="cvForm">
+        <div class="grupo"><label for="cvNome">Nome e sobrenome</label><input class="campo" id="cvNome" autocomplete="name" required></div>
+        <div class="grupo"><label for="cvZap">WhatsApp</label><input class="campo zap" id="cvZap" inputmode="tel" placeholder="(82) 9 0000-0000" required></div>
+        <div class="grupo"><label for="cvEmail">E-mail</label><input class="campo" id="cvEmail" type="email" inputmode="email" autocomplete="email" placeholder="para receber a confirmação e suas escalas" required></div>
+        <div class="grupo" id="cvDispGrupo"><span class="tit">Em que dias você pode?</span><div class="chips" id="cvDisp"><button type="button">Seg</button><button type="button">Ter</button><button type="button">Qua</button><button type="button">Qui</button><button type="button">Sex</button><button type="button">Sáb</button></div><div class="chips" id="cvTurno" style="margin-top:8px"><button type="button">Manhã</button><button type="button">Tarde</button><button type="button">Noite</button></div></div>
+        <div class="grupo"><label for="cvMsg">Conte um pouco sobre você (opcional)</label><textarea class="msg curto" id="cvMsg" placeholder="Experiência, dons, o que te move a servir aqui…"></textarea></div>
+        <label class="consent"><input type="checkbox" id="cvOk" required><span>Li e aceito o <button type="button" class="link-termo" onclick="abrirTermo()">Termo de participação e consentimento</button>.</span></label>
+        <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="cvBtn" disabled>Enviar cadastro</button></div>
+      </form>
+    </div>
+    <div id="cv-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Cadastro enviado!</h2>
+      <p id="cvOkTxt"></p>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Pronto</button></div>
+    </div>
+    <div class="duvida"><span>Está com dúvidas?</span><button type="button" onclick="duvidaZap()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg>Converse no WhatsApp</button><small id="cvCoord">WhatsApp da equipe: a cadastrar</small></div>
+  </div>
+
+  <!-- Cadastro para servir (bairro) -->
+  <div class="sheet" id="sh-servir" role="dialog" aria-modal="true" aria-labelledby="svTit">
+    <div class="alca"></div>
+    <div id="sv-passos">
+      <h2 id="svTit">Quero servir</h2>
+      <div class="prog-passos"><i class="on"></i><i></i><i></i></div>
+
+      <div data-p="1">
+        <div class="sub">Passo 1 de 3 · Como você quer servir?</div>
+        <div class="grupo"><label for="svGraca">No De Graça (um sábado por mês)</label>
+          <textarea class="msg curto" id="svGraca" placeholder="O que você pode oferecer? Sua profissão, um dom, uma habilidade…"></textarea>
+          <div class="sugest" data-alvo="svGraca">Sugestões: <button type="button">corte de cabelo</button>, <button type="button">odontologia</button>, <button type="button">orientação jurídica</button>, <button type="button">aferir pressão</button>, <button type="button">bazar</button>, <button type="button">atividades com crianças</button>, <button type="button">recepção</button>, <button type="button">cozinha</button></div>
+        </div>
+        <div class="grupo"><label for="svOficina">Numa oficina semanal (o que você pode ensinar)</label>
+          <textarea class="msg curto" id="svOficina" placeholder="Ex.: o que você sabe fazer e gostaria de ensinar"></textarea>
+          <div class="sugest" data-alvo="svOficina">Sugestões: <button type="button">reforço escolar</button>, <button type="button">música</button>, <button type="button">informática</button>, <button type="button">culinária</button>, <button type="button">trabalhos manuais</button>, <button type="button">costura</button>, <button type="button">inglês</button></div>
+        </div>
+      </div>
+
+      <div data-p="2" hidden>
+        <div class="sub">Passo 2 de 3 · Em que dias você pode servir?</div>
+        <div class="grupo"><span class="tit">Para as oficinas (segunda a sábado)</span><div class="grade-disp" id="gradeDisp"></div></div>
+        <div class="troca on" id="trocaGraca" onclick="this.classList.toggle('on')"><div>Posso servir no De Graça<small>Um sábado por mês, de manhã</small></div><span class="sw"></span></div>
+      </div>
+
+      <div data-p="3" hidden>
+        <div class="sub">Passo 3 de 3 · Sua igreja e confirmação</div>
+        <div class="grupo"><span class="tit">Você é membro</span><div class="chips" data-g="igreja1" id="chipsIgreja"><button class="on">da IPT</button><button>de outra igreja</button></div></div>
+        <div class="grupo" id="grupoOutraIgreja" hidden><label for="svIgreja">Qual igreja?</label><input class="campo" id="svIgreja" placeholder="Nome da igreja e cidade"></div>
+        <div class="resumo" id="svResumo"></div>
+        <div class="grupo"><label for="svNome">Nome e sobrenome</label><input class="campo" id="svNome" autocomplete="name"></div>
+        <div class="grupo"><label for="svZap">WhatsApp</label><input class="campo zap" id="svZap" inputmode="tel" placeholder="(82) 9 0000-0000"></div>
+        <div class="grupo"><label for="svEmail">E-mail</label><input class="campo" id="svEmail" type="email" inputmode="email" autocomplete="email" placeholder="para receber a confirmação e suas escalas"></div>
+        <label class="consent"><input type="checkbox" id="svOk" checked><span>Li e aceito o <button type="button" class="link-termo" onclick="abrirTermo()">Termo de participação e consentimento</button>.</span></label>
+      </div>
+
+      <div class="rodape-sheet"><button class="bt-s" id="svVoltar" onclick="passo(-1)">Cancelar</button><button class="bt-p" id="svNext" onclick="passo(1)">Continuar</button></div>
+    </div>
+    <div id="sv-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg></div>
+      <h2>Cadastro enviado!</h2>
+      <p>Que alegria servir juntos. Enviamos a confirmação para o seu e-mail. Acompanhe aqui cada etapa:</p>
+      <ol class="etapas-v">
+        <li class="feito"><div><b>Cadastro enviado</b><span>Agora</span></div></li>
+        <li class="agora"><div><b>Conversa com a equipe</b><span>A equipe vai falar com você</span></div></li>
+        <li><div><b>Preparação</b><span>Um encontro para se preparar, quando for preciso</span></div></li>
+        <li><div><b>Servir</b><span>No De Graça ou na sua oficina</span></div></li>
+      </ol>
+      <div class="ref">“Pois o próprio Filho do Homem não veio para ser servido, mas para servir e dar a sua vida em resgate por muitos.” Mc 10.45</div>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Pronto</button></div>
+    </div>
+  </div>
+
+  <!-- Termo de participação e consentimento -->
+  <div class="sheet termo" id="sh-termo" role="dialog" aria-modal="true" aria-labelledby="tmTit">
+    <div class="alca"></div>
+    <h2 id="tmTit">Termo de participação e consentimento</h2>
+    <div class="sub">Igreja Presbiteriana do Tabuleiro · CNPJ 46.374.276/0001-30</div>
+    <div class="termo-txt">
+      <h4>1. Que dados pedimos</h4><p>Nome e sobrenome, WhatsApp, e-mail (quando pedido) e o que você escrever no cadastro. Quando a inscrição é de uma criança, também o nome, a idade ou data de nascimento e o ano escolar dela.</p>
+      <h4>2. Para que usamos</h4><p>Para organizar a atividade, falar com você pelo WhatsApp ou por e-mail sobre ela, suas escalas e outras programações da igreja, e acompanhar a sua participação.</p>
+      <h4>3. Quem vê seus dados</h4><p>Só a equipe responsável pela atividade e a liderança da igreja (pastor, presbíteros e diáconos). Não vendemos nem repassamos seus dados a ninguém.</p>
+      <h4>4. Fotos e vídeos</h4><p>As atividades podem ser fotografadas e filmadas, e as imagens podem aparecer nas redes e nos materiais da IPT, sem fins comerciais. Se preferir não aparecer, é só avisar a equipe no dia ou pelo WhatsApp.</p>
+      <h4>5. Crianças</h4><p>Quando o cadastro é de uma criança, quem aceita este termo é o pai, a mãe ou o responsável, e as informações dela são usadas só para o que está escrito aqui.</p>
+      <h4>6. Compromisso nas oficinas</h4><p>Nas oficinas semanais, você se compromete a participar das aulas e a avisar quando precisar faltar, para que a vaga possa servir a outra pessoa.</p>
+      <h4>7. Seus direitos</h4><p>A qualquer momento você pode pedir para ver, corrigir ou apagar seus dados, ou retirar este consentimento, pelo WhatsApp da igreja.</p>
+      <p class="prov">Texto provisório, para revisão jurídica antes de publicar.</p>
+    </div>
+    <div class="rodape-sheet"><button class="bt-p" onclick="fecharTermo()">Entendi</button></div>
+  </div>
+  <!-- Pedido de oração -->
+  <div class="sheet" id="sh-oracao" role="dialog" aria-modal="true" aria-labelledby="orTit">
+    <div class="alca"></div>
+    <div id="or-form">
+      <h2 id="orTit">Motivo de oração</h2>
+      <div class="sub">Um pedido ou uma gratidão: conte o que está no seu coração. Chega só ao pastor e aos presbíteros, que vão orar com você.</div>
+      <form onsubmit="enviarOracao(event)" id="orForm">
+        <div class="grupo"><label for="orMsg">Seu motivo de oração</label><textarea class="msg" id="orMsg" placeholder="Pode escrever com calma. Se preferir, seja breve." required></textarea></div>
+        <div class="grupo"><label for="orNome">Seu nome</label><input class="campo" id="orNome" autocomplete="name" required></div>
+        <div class="grupo"><label for="orZap">WhatsApp (opcional)</label><input class="campo zap" id="orZap" inputmode="tel" placeholder="Se quiser que alguém fale com você"></div>
+        <div class="grupo"><span class="tit">Podemos compartilhar no momento de oração do culto?</span><div class="chips" id="orComp"><button type="button" class="on" data-v="nao">Não compartilhar</button><button type="button" data-v="anonimo">Sim, sem me identificar</button><button type="button" data-v="nome">Sim, pode dizer meu nome</button></div></div>
+        <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="orBtn" disabled>Enviar</button></div>
+      </form>
+    </div>
+    <div id="or-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></div>
+      <h2>Recebemos seu motivo</h2>
+      <p>Vamos orar com você. Se deixou seu WhatsApp, alguém da liderança pode te procurar.</p>
+      <div class="ref">“… em tudo, sejam conhecidos diante de Deus os pedidos de vocês, pela oração e pela súplica, com ações de graças.” Fp 4.6</div>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Fechar</button></div>
+    </div>
+  </div>
+
+  <!-- Pedir visita pastoral -->
+  <div class="sheet" id="sh-visita" role="dialog" aria-modal="true" aria-labelledby="viTit">
+    <div class="alca"></div>
+    <div id="vi-form">
+      <h2 id="viTit">Pedir uma visita</h2>
+      <div class="sub">O pastor ou um presbítero vai falar com você pelo WhatsApp para combinar o melhor dia.</div>
+      <form onsubmit="enviarVisita(event)" id="viForm">
+        <div class="grupo"><label for="viNome">Nome e sobrenome</label><input class="campo" id="viNome" autocomplete="name" required></div>
+        <div class="grupo"><label for="viZap">WhatsApp</label><input class="campo zap" id="viZap" inputmode="tel" autocomplete="tel" placeholder="(82) 9 0000-0000" required></div>
+        <div class="grupo"><label for="viEnd">Bairro e endereço</label><input class="campo" id="viEnd" autocomplete="street-address" placeholder="Rua, número e bairro" required></div>
+        <div class="grupo"><span class="tit">Melhores dias</span><div class="chips" id="viDias"><button type="button">Seg</button><button type="button">Ter</button><button type="button">Qua</button><button type="button">Qui</button><button type="button">Sex</button><button type="button">Sáb</button></div><div class="chips" id="viTurno" style="margin-top:8px"><button type="button">Manhã</button><button type="button">Tarde</button><button type="button">Noite</button></div></div>
+        <div class="grupo"><label for="viMsg">Quer contar o motivo? (opcional)</label><textarea class="msg curto" id="viMsg" placeholder="Conhecer a igreja, um momento difícil, orar em casa…"></textarea></div>
+        <label class="consent"><input type="checkbox" id="viOk" required><span>Li e aceito o <button type="button" class="link-termo" onclick="abrirTermo()">Termo de participação e consentimento</button>.</span></label>
+        <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="viBtn" disabled>Pedir visita</button></div>
+      </form>
+    </div>
+    <div id="vi-ok" class="ok-final" hidden>
+      <div class="sel"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Pedido de visita enviado</h2>
+      <p>Em breve vamos falar com você pelo WhatsApp para combinar.</p>
+      <div class="ref">“Eu sou o bom pastor. O bom pastor dá a vida pelas ovelhas.” Jo 10.11</div>
+      <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sh-msg" role="dialog" aria-modal="true" aria-labelledby="msgT">
+    <div class="alca"></div>
+    <small class="ov-sn" id="msgN"></small>
+    <h2 id="msgT"></h2>
+    <div class="sub" id="msgR"></div>
+    <div class="ov-acoes">
+      <button class="bt-p" onclick="ouvirNoPlayer()">Ouvir no player</button>
+      <a class="bt-s ov-link" id="msgYT" href="#" target="_blank" rel="noopener">Assistir no YouTube</a>
+      <a class="bt-s ov-link" href="https://open.spotify.com/show/6n1wiaO74DfVJO179QvVqh" target="_blank" rel="noopener">Ouvir no Spotify</a>
+    </div>
+    <p class="ov-nota">No player dá para acelerar para 1,5x ou 2x.</p>
+  </div>
+
+  <!-- Perfil: escolher área -->
+  <div class="sheet" id="sh-perfil" role="dialog" aria-modal="true" aria-labelledby="pfTit">
+    <div class="alca"></div>
+    <h2 id="pfTit">Minha área</h2>
+    <div class="mu-lista" style="margin-top:14px">
+      <button class="mu-item" onclick="fecharSheet();abrirCadastro()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><small>Rol de membros</small><b>Meu cadastro</b><span>Conferir e completar meus dados</span></div></button>
+      <button class="mu-item" onclick="fecharSheet();mostrar('membros')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><div><small>Membros</small><b>Área do membro</b><span>Servir, escalas e turmas</span></div></button>
+      <button class="mu-item" onclick="fecharSheet();mostrar('lider')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><small>Acesso restrito</small><b>Painel da liderança</b><span>Pastores, presbíteros e diáconos</span></div></button>
+    </div>
+    <p class="ov-nota">No app de verdade, cada área pede login e mostra só o que a pessoa pode ver.</p>
+  </div>
+
+  <!-- Ficha de acompanhamento -->
+  <div class="sheet" id="sh-ficha" role="dialog" aria-modal="true" aria-labelledby="fcNome">
+    <div class="alca"></div>
+    <small class="ov-sn" id="fcTipo"></small>
+    <h2 id="fcNome"></h2>
+    <div class="sub" id="fcInfo"></div>
+    <div class="ld-passo" id="fcPasso"></div>
+    <span class="tit" id="fcPlanoT" style="display:block;margin-top:16px"></span>
+    <ul class="ld-plano" id="fcPlano"></ul>
+    <span class="tit" style="display:block;margin-top:16px">Mensagens prontas</span>
+    <p class="ld-obs" style="margin:2px 0 8px">Toque para abrir no WhatsApp. Dá para ajustar antes de enviar.</p>
+    <div class="ld-msgs" id="fcMsgs"></div>
+    <div class="ld-reg">
+      <span class="tit">Registrar contato de hoje</span>
+      <div class="chips" id="fcCanal"><button type="button" class="on">WhatsApp</button><button type="button">Ligação</button><button type="button">Visita</button><button type="button">Conversa na igreja</button></div>
+      <textarea class="msg curto" id="fcNota" placeholder="Anotação pastoral (só a liderança vê)"></textarea>
+      <div class="ld-prox"><label for="fcProx">Próximo contato em</label><select class="campo" id="fcProx"><option>7 dias</option><option selected>15 dias</option><option>30 dias</option></select></div>
+      <div class="rodape-sheet"><a class="bt-s ov-link" id="fcZap" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="bt-p" onclick="registrarContato()">Registrar</button></div>
+    </div>
+    <span class="tit" style="display:block;margin-top:18px">Histórico</span>
+    <ol class="ld-hist" id="fcHist"></ol>
+    <div id="fcCad">
+      <span class="tit" style="display:block;margin-top:18px">Cadastro no rol</span>
+      <div class="ld-cad" id="fcCadL"></div>
+      <a class="bt-s ov-link" id="fcPedir" href="#" target="_blank" rel="noopener" style="margin-top:10px">Pedir atualização pelo WhatsApp</a>
+    </div>
+  </div>
+
+  <!-- Novo membro -->
+  <div class="sheet" id="sh-membro" role="dialog" aria-modal="true" aria-labelledby="nmTit">
+    <div class="alca"></div>
+    <h2 id="nmTit">Adicionar ao rol</h2>
+    <form id="nmForm" onsubmit="salvarMembro(event)">
+      <div class="grupo"><label for="nmNome">Nome completo</label><input class="campo" id="nmNome" autocomplete="off"></div>
+      <div class="grupo"><label for="nmTipo">Situação</label><select class="campo" id="nmTipo"><option value="comungante">Membro comungante</option><option value="nao-comungante">Membro não comungante (criança batizada)</option></select></div>
+      <div class="grupo"><label for="nmAdm">Forma de admissão</label><select class="campo" id="nmAdm"><option>Batismo e profissão de fé</option><option>Profissão de fé</option><option>Transferência</option><option>Jurisdição a pedido</option><option>Jurisdição ex officio</option><option>Batismo infantil</option></select></div>
+      <div class="grupo"><label for="nmAno">Data ou ano de admissão</label><input class="campo" id="nmAno"></div>
+      <div class="grupo"><label for="nmNasc">Data de nascimento</label><input class="campo" id="nmNasc" placeholder="dd/mm/aaaa"></div>
+      <div class="grupo"><label for="nmCivil">Estado civil</label><input class="campo" id="nmCivil"></div>
+      <div class="grupo"><label for="nmZap">WhatsApp</label><input class="campo" id="nmZap" inputmode="tel"></div>
+      <div class="grupo"><label for="nmEnd">Endereço</label><input class="campo" id="nmEnd"></div>
+      <div class="grupo"><label for="nmFam">Família na igreja</label><input class="campo" id="nmFam" placeholder="Ex.: esposa Ana, filho Davi"></div>
+      <div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button class="bt-p">Salvar</button></div>
+    </form>
+  </div>
+
+  <!-- Termo do membro -->
+  <div class="sheet" id="sh-termo-membro" role="dialog" aria-modal="true" aria-labelledby="tmmTit">
+    <div class="alca"></div>
+    <h2 id="tmmTit">Termo de consentimento e uso de imagem</h2>
+    <div class="sub">Igreja Presbiteriana do Tabuleiro · CNPJ 46.374.276/0001-30</div>
+    <div class="termo-txt">
+      <h4>1. Que dados guardamos</h4><p>Nome, foto do rosto, CPF, data de nascimento, naturalidade, estado civil, escolaridade, profissão, contatos, endereço, dados do cônjuge e dos filhos e as informações da sua vida na igreja: forma e data de admissão, batismo e profissão de fé.</p>
+      <h4>2. Para que usamos</h4><p>Para manter o rol de membros, como pede a Constituição da Igreja Presbiteriana do Brasil; para o cuidado pastoral, como visitas, oração e acompanhamento; para que a liderança reconheça cada membro pelo rosto; para falar com você sobre a vida da igreja; e para os relatórios estatísticos enviados ao Presbitério, que levam apenas números, sem nomes.</p>
+      <h4>3. Dado sensível</h4><p>Sua condição de membro de uma igreja revela sua convicção religiosa, que a Lei Geral de Proteção de Dados (LGPD) considera dado sensível. Por isso pedimos o seu consentimento específico e destacado para guardá-la.</p>
+      <h4>4. Quem vê</h4><p>O rol completo, com CPF e datas, só o pastor e o Conselho. Seu nome e contato também podem ser vistos pelos presbíteros e diáconos, para o cuidado pastoral. Não vendemos nem repassamos seus dados a ninguém.</p>
+      <h4>5. Fotos e vídeos</h4><p>Cultos e atividades da igreja podem ser fotografados e filmados, e as imagens podem aparecer nas redes, no site, no app e nos materiais da IPT, sempre sem fins comerciais. Se preferir não aparecer, é só avisar a equipe de comunicação ou a liderança, a qualquer momento.</p>
+      <h4>6. Crianças</h4><p>Os dados e a imagem dos filhos são autorizados pelo pai, pela mãe ou pelo responsável, e usados só para o que está escrito aqui.</p>
+      <h4>7. Guarda e segurança</h4><p>Os dados ficam guardados com acesso restrito por senha. O registro no livro de rol é permanente, como exige a ordem da igreja; os demais dados podem ser apagados quando você deixar de ser membro.</p>
+      <h4>8. Seus direitos</h4><p>Você pode pedir a qualquer momento para ver, corrigir ou apagar seus dados, ou retirar este consentimento, falando com o Conselho pelo e-mail conselho.1ipt@gmail.com ou pelo WhatsApp (82) 93618-8647.</p>
+      <p class="prov">Texto provisório, para revisão jurídica antes de publicar.</p>
+    </div>
+    <div class="rodape-sheet"><button class="bt-p" onclick="fecharSheet()">Entendi</button></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/api.js"></script>
+</body>
+</html>
