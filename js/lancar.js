@@ -7,7 +7,8 @@
   var $=function(id){return document.getElementById(id)};
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function perfil(){return (window.IPT_AUTH||{}).perfil||{}}
-  function pode(){var p=perfil();return p.papel==='admin'||(p.papel&&p.papel!=='pendente'&&/comunica/i.test(p.ministerio||''))}
+  function pode(){var p=perfil();return p.papel==='admin'||(p.papel&&p.papel!=='pendente'&&/comunica|m[uú]sica|louvor/i.test(p.ministerio||''))}
+  window.IPT_PODE_LANCAR=pode;
   function tempo(s){s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
   function hoje(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
   var LIM=48*1024*1024;
@@ -26,28 +27,31 @@
     '.lc-bts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.lc-bts button{min-height:48px;padding:0 18px;border-radius:14px;font-weight:700}.lc-rec{background:#C8453B;color:#fff}.lc-pa{background:rgba(255,255,255,.15);color:#fff}.lc-ok{background:var(--v1);color:var(--v3)}'+
     '.lc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5a4f;margin-right:6px;animation:lcp 1s infinite}@keyframes lcp{50%{opacity:.25}}'+
     '.lc-modo{display:flex;gap:6px;background:#E9E3D6;border-radius:14px;padding:4px;margin:6px 0 10px}.lc-modo button{flex:1;min-height:42px;border-radius:10px;font-weight:600;color:var(--t2)}.lc-modo button.on{background:#fff;color:var(--v3)}'+
+    '.lc-capa{display:flex;align-items:center;justify-content:center;min-height:120px;border-radius:16px;border:2px dashed #D8D0BF;background:var(--papel) center/cover no-repeat;color:var(--t2);font-weight:600;font-size:14px;cursor:pointer;text-align:center;padding:10px}.lc-capa.tem span{background:rgba(255,255,255,.85);border-radius:10px;padding:4px 10px}'+
     '.lc-aviso{background:rgba(217,130,43,.12);color:#8a4b12;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px}';
   document.head.appendChild(css);
   var S=document.createElement('div');S.className='sheet';S.id='sh-lancar';S.setAttribute('role','dialog');S.setAttribute('aria-modal','true');
   S.innerHTML='<div class="alca"></div><h2>Lançar pregação</h2><div id="lcCorpo"></div>';document.body.appendChild(S);
 
   var G={rec:null,stream:null,parte:0,chunks:[],partes:[],tam:0,ini:0,acum:0,pausado:false,timer:null,lock:null,ctx:null,an:null,tipo:''};
-  var arquivo=null,modo='gravar',dur=0;
+  var arquivo=null,modo='gravar',dur=0,capa=null;
 
   function abrir(){
-    if(!pode()){toast('Lançar pregações é para o admin e a equipe de comunicação.');return}
+    if(!pode()){toast('Lançar pregações é para o admin e os líderes de comunicação e música.');return}
     pedacos().then(function(ps){desenhar(ps.length?ps:null);abrirSheet('sh-lancar')});
   }
   window.IPT_LANCAR=abrir;
   function campos(){return '<div class="ld-form"><div class="grupo"><label for="lcT">Título da mensagem *</label><input class="campo" id="lcT" placeholder="Ex.: Os presbíteros que governam bem"></div>'+
       '<div class="cad-2"><div class="grupo"><label for="lcR">Texto bíblico</label><input class="campo" id="lcR" placeholder="1Tm 5.17-19"></div><div class="grupo"><label for="lcD">Data</label><input class="campo cdata" id="lcD" inputmode="numeric" maxlength="10" value="'+hoje()+'"></div></div>'+
       '<div class="cad-2"><div class="grupo"><label for="lcS">Série</label><input class="campo" id="lcS" value="Cuidando da Igreja"></div><div class="grupo"><label for="lcP">Pregador</label><input class="campo" id="lcP" placeholder="Pr. …"></div></div>'+
-      '<div class="grupo"><label for="lcY">Link do YouTube (se tiver)</label><input class="campo" id="lcY" placeholder="opcional"></div></div>'}
+      '<div class="grupo"><label for="lcY">Link do YouTube (se tiver)</label><input class="campo" id="lcY" placeholder="opcional"></div>'+
+      '<div class="grupo"><span class="tit">Capa (série e título)</span><label class="lc-capa" id="lcCapaL"><span id="lcCapaTx">Escolher imagem da capa (opcional)</span><input type="file" id="lcCapa" accept="image/*" hidden></label></div></div>'}
   function desenhar(recuperar){
     var c=$('lcCorpo');
     c.innerHTML=(recuperar?'<div class="lc-aviso"><b>Tem uma gravação que não foi enviada</b> ('+Math.round(recuperar.reduce(function(s,x){return s+x.blob.size},0)/1048576)+' MB). <button class="link-termo" id="lcRecup">Recuperar e enviar</button> · <button class="link-termo" id="lcDesc" style="color:var(--tijolo)">Descartar</button></div>':'')+
       campos()+'<div class="lc-modo"><button data-m="gravar"'+(modo==='gravar'?' class="on"':'')+'>Gravar agora</button><button data-m="arquivo"'+(modo==='arquivo'?' class="on"':'')+'>Enviar arquivo</button></div><div id="lcArea"></div>';
     c.querySelectorAll('.lc-modo button').forEach(function(b){b.onclick=function(){if(G.rec){toast('Termine a gravação primeiro');return}modo=b.dataset.m;c.querySelectorAll('.lc-modo button').forEach(function(x){x.classList.toggle('on',x===b)});area()}});
+    $('lcCapa').onchange=function(){var f=this.files[0];if(!f)return;reduzir(f).then(function(b){capa=b;var u=URL.createObjectURL(b),l=$('lcCapaL');l.style.backgroundImage='url("'+u+'")';l.classList.add('tem');$('lcCapaTx').textContent='Trocar capa'})};
     if($('lcRecup'))$('lcRecup').onclick=function(){recuperar_(recuperar)};
     if($('lcDesc'))$('lcDesc').onclick=function(){if(confirm('Descartar a gravação guardada no aparelho?'))limpar().then(function(){desenhar(null)})};
     area();
@@ -126,6 +130,13 @@
     enviar(partes,true);
   }
 
+  function reduzir(f){return new Promise(function(ok){var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var M=1280,r=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){ok(b||f)},'image/jpeg',0.85)};img.onerror=function(){ok(f)};img.src=u})}
+  // trocar a capa de uma pregação já lançada
+  window.IPT_TROCAR_CAPA=function(item,depois){if(!pode()||!item||!item.id)return;var i=document.createElement('input');i.type='file';i.accept='image/*';
+    i.onchange=function(){var f=i.files[0];if(!f)return;toast('Enviando a capa…');reduzir(f).then(function(b){var c='capas/'+item.id+'-'+Date.now().toString(36)+'.jpg';
+      return sb.storage.from('pregacoes').upload(c,b,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;return sb.from('pregacoes').update({capa:c}).eq('id',item.id)}).then(function(r){if(r.error)throw r.error;
+        item.capa=sb.storage.from('pregacoes').getPublicUrl(c).data.publicUrl;toast('Capa trocada');if(depois)depois(item);if(window.IPT_PLAYER)IPT_PLAYER.carregar()})}).catch(function(x){console.error(x);toast('Não conseguimos enviar a capa.')})};i.click()};
+
   // ---------- enviar ----------
   function idYT(y){return (/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/.exec(y||'')||[])[1]||(/^[\w-]{11}$/.test(y||'')?y:null)}
   function enviar(partes,recup){
@@ -140,9 +151,11 @@
         .catch(function(x){console.error(x);$('lcProg').innerHTML='Não conseguimos enviar. A gravação continua guardada no aparelho. <button class="link-termo" id="lcTenta">Tentar de novo</button>';$('lcTenta').onclick=function(){$('lcProg').remove();enviar(partes,recup)}});
     }
     function salvar(){
-      sb.from('pregacoes').insert({titulo:t,referencia:$('lcR').value.trim()||null,serie:$('lcS').value.trim()||null,pregador:$('lcP').value.trim()||null,data:d,duracao:dur||null,partes:cam,youtube:idYT($('lcY').value.trim())}).then(function(r){
+      if(capa&&!salvar.capa){salvar.capa=1;var cc='capas/'+base.replace(/\//g,'-')+'.jpg';$('lcProg').textContent='Enviando a capa…';
+        return sb.storage.from('pregacoes').upload(cc,capa,{contentType:'image/jpeg'}).then(function(r){salvar.cam=r.error?null:cc;salvar()})}
+      sb.from('pregacoes').insert({capa:salvar.cam||null,titulo:t,referencia:$('lcR').value.trim()||null,serie:$('lcS').value.trim()||null,pregador:$('lcP').value.trim()||null,data:d,duracao:dur||null,partes:cam,youtube:idYT($('lcY').value.trim())}).then(function(r){
         if(r.error){console.error(r.error);toast('O áudio subiu, mas não conseguimos registrar a mensagem.');return}
-        limpar();arquivo=null;dur=0;toast('Pregação lançada! Já está no player.');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar()})
+        limpar();arquivo=null;dur=0;capa=null;toast('Pregação lançada! Já está no player.');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar()})
     }
     prox();
   }

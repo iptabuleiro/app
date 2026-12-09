@@ -58,13 +58,17 @@
   function abrirPorId(id){var i=(window.SERVO||[]).map(function(m){return m[4]}).indexOf(id);if(i<0){toast('Pregação não encontrada');return}abrirMsg(i)}
   function social(chave,rota,titulo){atual=chave;dados={curt:[],com:[]};box.innerHTML='';carregar();if(window.IPT_LINK)IPT_LINK.marcar(rota,titulo,'sh-msg')}
   var am=window.abrirMsg;
-  window.abrirMsg=function(i){window.IPT_MSG_AUDIO=null;var yt=$('msgYT');if(yt)yt.hidden=false;am.apply(this,arguments);var m=SERVO[i];social(m[4],'pregacao/'+m[4],m[1]+' · '+m[2])};
+  window.abrirMsg=function(i){window.IPT_MSG_AUDIO=null;var yt=$('msgYT');if(yt)yt.hidden=false;am.apply(this,arguments);var m=SERVO[i];capaMsg('https://i.ytimg.com/vi/'+m[4]+'/hqdefault.jpg',null);social(m[4],'pregacao/'+m[4],m[1]+' · '+m[2])};
   // pregação em áudio (lançada pelo app ou do podcast)
   window.IPT_ABRIR_AUDIO=function(x){window.msgAt=null;window.IPT_MSG_AUDIO=x;
     $('msgN').textContent=x.serie?x.serie:(x.fonte==='spotify'?'Podcast da IPT':'Pregação');$('msgT').textContent=x.titulo;
     $('msgR').textContent=[x.ref,x.pregador,x.data?x.data.split('-').reverse().join('/'):''].filter(Boolean).join(' · ');
     var yt=$('msgYT');if(yt){yt.hidden=!x.yt;if(x.yt)yt.href='https://www.youtube.com/watch?v='+x.yt}
-    abrirSheet('sh-msg');social(x.chave,'audio/'+encodeURIComponent(x.chave),x.titulo)};
+    capaMsg(x.capa,x);abrirSheet('sh-msg');social(x.chave,'audio/'+encodeURIComponent(x.chave),x.titulo)};
+  function capaMsg(u,x){var c=$('msgCapa');if(!c){c=document.createElement('div');c.id='msgCapa';c.style.cssText='aspect-ratio:16/9;border-radius:16px;background:var(--v3) center/cover no-repeat;margin:46px 0 12px;position:relative';var h=$('msgN');h.parentNode.insertBefore(c,h)}
+    c.hidden=!u&&!(x&&x.id&&window.IPT_PODE_LANCAR&&IPT_PODE_LANCAR());c.style.backgroundImage=u?'url("'+u+'")':'';
+    c.innerHTML=(x&&x.id&&window.IPT_PODE_LANCAR&&IPT_PODE_LANCAR())?'<button type="button" style="position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.9);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13px;color:var(--v3)">'+(u?'Trocar capa':'Pôr capa')+'</button>':'';
+    var b=c.querySelector('button');if(b)b.onclick=function(){IPT_TROCAR_CAPA(x,function(i){capaMsg(i.capa,i)})}}
   if(window.IPT_LINK)IPT_LINK.registrar('pregacao',function(p){abrirPorId(p[0])});
   else document.addEventListener('DOMContentLoaded',function(){if(window.IPT_LINK)IPT_LINK.registrar('pregacao',function(p){abrirPorId(p[0])})});
 

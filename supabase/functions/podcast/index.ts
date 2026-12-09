@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
     const xml = await r.text();
     const itens = (xml.match(/<item>[\s\S]*?<\/item>/gi) || []).slice(0, 300).map((it) => {
       const enc = it.match(/<enclosure[^>]*url="([^"]+)"/i);
+      const img = it.match(/<itunes:image[^>]*href="([^"]+)"/i);
       const data = tag(it, "pubDate");
       return {
         guid: limpa(tag(it, "guid")) || (enc ? enc[1] : ""),
@@ -38,9 +39,11 @@ Deno.serve(async (req) => {
         audio: enc ? enc[1].replace(/&amp;/g, "&") : null,
         duracao: segundos(limpa(tag(it, "itunes:duration"))),
         descricao: limpa(tag(it, "description")).slice(0, 400),
+        capa: img ? img[1].replace(/&amp;/g, "&") : null,
       };
     }).filter((x) => x.audio);
-    return new Response(JSON.stringify({ itens }), {
+    const canal = xml.split(/<item>/i)[0].match(/<itunes:image[^>]*href="([^"]+)"/i);
+    return new Response(JSON.stringify({ capa: canal ? canal[1] : null, itens }), {
       headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" },
     });
   } catch (e) {
