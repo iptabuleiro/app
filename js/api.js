@@ -33,16 +33,25 @@
   function emailsOk(raiz){var ok=true;(raiz?raiz.querySelectorAll('.ipt-email'):[]).forEach(function(i){var x=i.value.trim();if((i.required&&!x)||(x&&!mailOk(x)))ok=false});return ok}
   function travar(raizId,btnId){var r=document.getElementById(raizId),b=document.getElementById(btnId);if(r&&b&&!emailsOk(r))b.disabled=true}
   campoEmail('orZap','orEmail',false);
-  campoEmail('viZap','viEmail',true);
-  campoEmail('crZap','crEmail',true);
-  campoEmail('agZap','agEmail',true);
+  campoEmail('viZap','viEmail',false);
+  campoEmail('crZap','crEmail',false);
+  campoEmail('agZap','agEmail',false);
   ['orEmail','viEmail','crEmail','agEmail'].forEach(function(id){var e=document.getElementById(id);if(!e)return;
     e.addEventListener('input',function(){var f=e.closest('form');if(id==='crEmail'&&window.validarCri)validarCri();else if(id==='agEmail'&&window.validarAgenda)validarAgenda();else if(f&&window.validarForm)validarForm(f.id,f.querySelector('.bt-p[id]').id)})});
   if(window.validarForm){var vf=window.validarForm;window.validarForm=function(f,b){vf(f,b);travar(f,b)}}
   if(window.validarCri){var vc=window.validarCri;window.validarCri=function(){vc();travar('sh-criancas','crBtn')}}
   if(window.validarAgenda){var va=window.validarAgenda;window.validarAgenda=function(){va();travar('sh-agendar','agBtn')}}
   if(window.validarOficina){var vo=window.validarOficina;window.validarOficina=function(){vo();travar('ofForm','ofBtn')}}
-  if(window.abrirOficina){var ao=window.abrirOficina;window.abrirOficina=function(id){ao(id);campoEmail('fZap','fEmail',true);var e=document.getElementById('fEmail');if(e)e.addEventListener('input',validarOficina);validarOficina()}}
+  if(window.abrirOficina){var ao=window.abrirOficina;window.abrirOficina=function(id){ao(id);campoEmail('fZap','fEmail',false);var e=document.getElementById('fEmail');if(e)e.addEventListener('input',validarOficina);validarOficina()}}
+
+  // e-mail nunca impede o cadastro: se estiver vazio, tudo bem; se preenchido, precisa estar certo
+  window.emailOk=function(x){x=(x||'').trim();return !x||mailOk(x)};
+  ['cvEmail','svEmail'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var l=document.querySelector('label[for="'+id+'"]');if(l)l.textContent='E-mail (opcional)';e.placeholder='para receber a confirmação'});
+  // quem já entrou no app: o e-mail da conta vem preenchido
+  function preencher(){var u=window.IPT_AUTH&&IPT_AUTH.sessao&&IPT_AUTH.sessao.user;if(!u||!u.email)return;
+    ['orEmail','viEmail','crEmail','agEmail','fEmail','cvEmail','svEmail','cMail'].forEach(function(id){var e=document.getElementById(id);if(e&&!e.value.trim()){e.value=u.email;e.dispatchEvent(new Event('input',{bubbles:true}))}})}
+  window.IPT_PREENCHER=preencher;
+  if(window.abrirSheet){var abS0=window.abrirSheet;window.abrirSheet=function(id){abS0(id);setTimeout(preencher,0)}}
 
   // ---------- salvar cada formulário ----------
   embrulhar('enviarOracao',function(){if(document.getElementById('orBtn').disabled)return Promise.resolve(false);
@@ -66,7 +75,7 @@
   // Quero servir (3 passos): salva ao concluir o último passo
   if(window.passo){var ps=window.passo;window.passo=function(d){
     if(window.pAtual===3&&d===1){
-      if(!mailOk(v('svEmail'))){toast('Confira o seu e-mail');return}
+      if(v('svEmail')&&!mailOk(v('svEmail'))){toast('Confira o seu e-mail');return}
       var ig=on('#chipsIgreja')[0]||'';
       salvar('servir',{nome:v('svNome'),whatsapp:v('svZap'),email:v('svEmail'),frente:[v('svGraca')&&('De Graça: '+v('svGraca')),v('svOficina')&&('Oficina: '+v('svOficina'))].filter(Boolean).join(' · ')||null,
         igreja:v('svIgreja')||ig||null,disponibilidade:{marcados:[].map.call(document.querySelectorAll('#gradeDisp .on'),function(b){return b.dataset.v||b.textContent.trim()})}}).then(function(ok){if(ok)ps(d)});
