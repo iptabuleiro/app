@@ -63,9 +63,9 @@
       c.querySelectorAll('.cs-item').forEach(function(b){b.onclick=function(){abrirReuniao(C.reunioes[+b.dataset.i])}});
     }else{
       var TP={pedido_presbiterio:'Pedido ao Presbitério',relatorio_presbiterio:'Relatório ao Presbitério',oficio:'Ofício',outro:'Documento'};
-      c.innerHTML='<div class="cs-bar"><button class="bt-p" id="csDoc">Novo documento</button></div><div class="ld-lista">'+(C.docs.length?C.docs.map(function(d,i){return '<button class="cs-item" data-i="'+i+'"><b>'+e(d.titulo)+'<span class="cs-tag '+(d.status==='rascunho'?'novo':'')+'">'+(d.status==='rascunho'?'Rascunho':'Enviado')+'</span></b><small>'+TP[d.tipo]+' · '+br(d.data)+(d.destinatario?' · '+e(d.destinatario):'')+'</small></button>'}).join(''):'<p class="ld-vazio">Nenhum documento ainda.</p>')+'</div>';
-      $('csDoc').onclick=function(){abrirDoc(null)};
-      c.querySelectorAll('.cs-item').forEach(function(b){b.onclick=function(){abrirDoc(C.docs[+b.dataset.i])}});
+      c.innerHTML='<button class="cs-item" id="csRelP" style="margin-bottom:10px;border:1.5px solid var(--v1)"><b>Relatório anual ao Presbitério</b><small>Relatório do Conselho e Informações Cadastrais e Estatísticas (modelo IPB), com rol e financeiro calculados pelo app</small></button><div class="cs-bar"><button class="bt-p" id="csDoc">Novo documento</button></div><div class="ld-lista">'+(C.docs.length?C.docs.map(function(d,i){return '<button class="cs-item" data-i="'+i+'"><b>'+e(d.titulo)+'<span class="cs-tag '+(d.status==='rascunho'?'novo':'')+'">'+(d.status==='rascunho'?'Rascunho':'Enviado')+'</span></b><small>'+TP[d.tipo]+' · '+br(d.data)+(d.destinatario?' · '+e(d.destinatario):'')+'</small></button>'}).join(''):'<p class="ld-vazio">Nenhum documento ainda.</p>')+'</div>';
+      $('csDoc').onclick=function(){abrirDoc(null)};$('csRelP').onclick=function(){if(window.IPT_RELPRESB)IPT_RELPRESB.abrir()};
+      c.querySelectorAll('.ld-lista .cs-item').forEach(function(b){b.onclick=function(){abrirDoc(C.docs[+b.dataset.i])}});
     }
   }
   function presidentePadrao(){return C.oficiais.filter(function(n){return n.indexOf('Pr. ')===0})[0]||''}
@@ -171,8 +171,11 @@
     var a=aba('financeiro','Financeiro');if(!a)return;a.bt.hidden=!eFin();if(!eFin())return;
     a.sec.innerHTML='<div class="cs-bar"><input class="campo" type="month" id="fMes" value="'+F.mes+'" style="max-width:170px"><button class="bt-p" id="fNovo">Lançar</button><button class="bt-s" id="fPdfMes">Relatório do mês</button><button class="bt-s" id="fPdfAno">Relatório do ano</button></div><div id="fCorpo"></div>';
     $('fMes').onchange=function(){F.mes=this.value;carregarFin()};$('fNovo').onclick=function(){lancar(null)};
-    $('fPdfMes').onclick=function(){var p=F.mes.split('-');IPT_PDF.financeiro('Relatório financeiro',['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+p[1]-1]+' de '+p[0],F.lanc,true)};
-    $('fPdfAno').onclick=function(){var ano=F.mes.slice(0,4);sb.from('lancamentos').select('*').gte('data',ano+'-01-01').lte('data',ano+'-12-31').then(function(r){if(ok(r))IPT_PDF.financeiro('Relatório financeiro anual',ano,r.data||[],true)})};
+    function saldoInicial(ano){return sb.from('relatorios_presbiterio').select('dados').eq('ano',+ano).maybeSingle().then(function(r){var v=r.data&&r.data.dados?r.data.dados.saldo_anterior:null;return v===''||v==null?null:Number(String(v).replace(/\./g,'').replace(',','.'))})}
+    $('fPdfMes').onclick=function(){var p=F.mes.split('-'),nm=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+p[1]-1]+' de '+p[0];
+      saldoInicial(p[0]).then(function(si){if(si==null)return IPT_PDF.financeiro('Relatório financeiro',nm,F.lanc,true,null);
+        return sb.from('lancamentos').select('tipo,valor').gte('data',p[0]+'-01-01').lt('data',F.mes+'-01').then(function(r){var s0=si;(r.data||[]).forEach(function(l){s0+=(l.tipo==='entrada'?1:-1)*Number(l.valor)});IPT_PDF.financeiro('Relatório financeiro',nm,F.lanc,true,s0)})})};
+    $('fPdfAno').onclick=function(){var ano=F.mes.slice(0,4);Promise.all([sb.from('lancamentos').select('*').gte('data',ano+'-01-01').lte('data',ano+'-12-31'),saldoInicial(ano)]).then(function(r){if(ok(r[0]))IPT_PDF.financeiro('Relatório financeiro anual',ano,r[0].data||[],true,r[1])})};
     (eConselho()?sb.from('membros').select('id,nome').order('nome'):sb.from('membros_nomes').select('id,nome').order('nome')).then(function(r){F.membros=r.data||[]});
     carregarFin();
   }

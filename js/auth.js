@@ -144,7 +144,8 @@
       setv('cEsc',d.escolaridade);setv('cProf',d.profissao);setv('cZap',d.whatsapp);setv('cMail',d.email||sessao.user.email);
       setv('cCep',d.cep);setv('cBairro',d.bairro);setv('cEnd',d.endereco);setv('cOrigem',d.origem);
       setv('cBat',deIso(d.batismo_data));setv('cPf',deIso(d.profissao_fe_data));setv('cBatIg',d.batismo_igreja);setv('cConj',d.conjuge);setv('cCas',deIso(d.casamento_data));
-      setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);
+      setChip('cSexo',d.sexo);setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);
+      sb.from('filhos').select('*').eq('responsavel_id',d.id).order('nome').then(function(f){var box=$('cFilhos');if(!box||!(f.data||[]).length)return;box.innerHTML='';f.data.forEach(function(x){addFilho(x)})});
       if(d.foto_path)sb.storage.from('fotos').createSignedUrl(d.foto_path,3600).then(function(u){if(u.data){window.cadFoto=u.data.signedUrl;var a=$('cAv');a.innerHTML='<img alt="Sua foto" src="'+u.data.signedUrl+'">';$('cFotoBt').textContent='Trocar foto'}});
     });
   }
@@ -152,7 +153,7 @@
   function salvarCadastro(){
     var uid=sessao.user.id, arq=$('cFoto').files&&$('cFoto').files[0];
     var dados={user_id:uid,nome:$('cNome').value.trim(),cpf:$('cCpf').value.trim(),nascimento:isoDe($('cNasc').value),naturalidade:$('cNat').value.trim(),
-      estado_civil:$('cCivil').value,escolaridade:$('cEsc').value,profissao:$('cProf').value.trim(),whatsapp:$('cZap').value.trim(),email:$('cMail').value.trim(),
+      sexo:chip('cSexo')||null,estado_civil:$('cCivil').value,escolaridade:$('cEsc').value,profissao:$('cProf').value.trim(),whatsapp:$('cZap').value.trim(),email:$('cMail').value.trim(),
       cep:$('cCep').value.trim(),bairro:$('cBairro').value.trim(),endereco:$('cEnd').value.trim(),
       situacao:chip('cSit')==='frequenta'?'frequentador':'comungante',admissao_tipo:chip('cAdm')||null,origem:$('cOrigem').value.trim(),
       batismo_data:isoDe($('cBat').value),profissao_fe_data:isoDe($('cPf').value),batismo_igreja:$('cBatIg').value.trim(),
@@ -162,9 +163,13 @@
     return foto.then(function(){
       var q=meuId?sb.from('membros').update(dados).eq('id',meuId).select('id').single():sb.from('membros').insert(dados).select('id').single();
       return q}).then(function(r){if(r.error)throw r.error;meuId=r.data.id;
-      var fs=[].map.call(document.querySelectorAll('#cFilhos .cad-filho'),function(f){var i=f.querySelectorAll('input'),b=f.querySelector('.chips button.on');
-        var t=b?b.textContent.trim():'';return {responsavel_id:meuId,nome:i[0].value.trim(),nascimento:isoDe(i[1].value),batizado:t==='Sim'?'sim':t==='Não'?'nao':'nao_sei'}}).filter(function(f){return f.nome});
-      return sb.from('filhos').delete().eq('responsavel_id',meuId).then(function(){return fs.length?sb.from('filhos').insert(fs):{}})})
+      var linhas=[].map.call(document.querySelectorAll('#cFilhos .cad-filho'),function(f){var i=f.querySelectorAll('input');
+        var g=function(k){var b=f.querySelector('[data-g="'+k+'"] button.on');return b?b.dataset.v:null};
+        return {id:f.dataset.id||null,d:{responsavel_id:meuId,nome:i[0].value.trim(),nascimento:isoDe(i[1].value),sexo:g('sexo'),batizado:g('bat')||'nao_sei'}}}).filter(function(f){return f.d.nome});
+      var manter=linhas.filter(function(f){return f.id}).map(function(f){return f.id});
+      var del=sb.from('filhos').delete().eq('responsavel_id',meuId);if(manter.length)del=del.not('id','in','('+manter.join(',')+')');
+      return del.then(function(){return Promise.all(linhas.map(function(f){return f.id?sb.from('filhos').update(f.d).eq('id',f.id):sb.from('filhos').insert(f.d)}))})
+        .then(function(rs){var er=rs.filter(function(x){return x&&x.error})[0];return er||{}})})
       .then(function(r){if(r&&r.error)throw r.error});
   }
   if(sb){

@@ -53,10 +53,12 @@
           nasc:br(m.nascimento),civil:m.estado_civil||'',end:[m.endereco,m.bairro].filter(Boolean).join(' · '),
           adm:m.admissao_tipo||'',dt:m.admissao_ano||(m.admissao_data?String(m.admissao_data).slice(0,4):''),
           fam:m.familia||(m.conjuge?m.conjuge+' (cônjuge)':''),vis:m.visita_ano||'',pg:!!m.pg,serve:false,ok:!!m.conferido,
-          trilha:m.trilha||(t==='visitante'?[false,false,false,false]:null),h:hist[m.id]||[]};
+          trilha:m.trilha||(t==='visitante'?[false,false,false,false]:null),h:hist[m.id]||[],
+          sexo:m.sexo||'',admTipo:m.admissao_tipo||'',admData:m.admissao_data||'',demTipo:m.demissao_tipo||'',demData:m.demissao_data||'',saiu:!!m.demissao_tipo};
       });
       (r[5].data||[]).forEach(function(f){var pai=pais[f.responsavel_id];
-        pes.push({id:null,fid:f.id,n:f.nome,t:'nao-comungante',dias:0,u:'',z:'',nasc:br(f.nascimento),civil:'',end:'',adm:f.batizado==='sim'?'Batismo infantil':'Batismo infantil (a realizar)',dt:'',fam:pai?'Filho(a) de '+pai.nome:'',vis:'',pg:false,serve:false,ok:true,h:[]})});
+        pes.push({id:null,fid:f.id,n:f.nome,t:'nao-comungante',dias:0,u:'',z:'',nasc:br(f.nascimento),civil:'',end:'',adm:f.batizado==='sim'?'Batismo infantil':'Batismo infantil (a realizar)',dt:'',fam:pai?'Filho(a) de '+pai.nome:'',vis:'',pg:false,serve:false,ok:true,h:[],
+          sexo:f.sexo||'',bat:f.batizado,admTipo:f.admissao_tipo||'Batismo',admData:f.batismo_data||'',demTipo:f.demissao_tipo||'',demData:f.demissao_data||'',saiu:!!f.demissao_tipo})});
       LD.pessoas=pes;
       LD.servir=(r[4].data||[]).map(function(s){return {id:s.id,por:s.status_por?nomeDe(s.status_por):'',n:s.nome,f:s.frente||s.sobre||'',st:s.status,z:dig(s.whatsapp)}});
       var tg=document.querySelector('#v-lider .ld-tag');if(tg)tg.textContent='Acesso restrito';
@@ -91,10 +93,48 @@
     q.then(function(r){if(!aviso(r,'Não conseguimos marcar. Tente de novo.')){carregar()}});
   };
 
+
+  // ---------- registro no rol (para a estatística do Presbitério) ----------
+  var ADM_C=['Profissão de fé','Batismo e profissão de fé','Transferência','Jurisdição a pedido','Jurisdição ex officio','Restauração','Designação do Presbitério'];
+  var DEM_C=['Transferência','Falecimento','Exclusão','Ordenação','Rol separado'];
+  var ADM_N=['Batismo','Transferência','Jurisdição ex officio'];
+  var DEM_N=['Profissão de fé','Transferência','Falecimento','Exclusão'];
+  function fichaRol(p){
+    var box=document.getElementById('fcRol');
+    if(!box){box=document.createElement('div');box.id='fcRol';box.className='ld-form';box.style.marginTop='14px';var ref=document.getElementById('fcPasso');ref.insertAdjacentElement('afterend',box)}
+    if(!p||(!p.id&&!p.fid)||!eConselho()||p.t==='visitante'){box.hidden=true;return}
+    box.hidden=false;var nc=!!p.fid||p.t==='nao-comungante',A=nc?ADM_N:ADM_C,D=nc?DEM_N:DEM_C;
+    function op(l,v,vazio){return (vazio?'<option value="">'+vazio+'</option>':'')+l.map(function(k){return '<option'+(k===v?' selected':'')+'>'+k+'</option>'}).join('')+(v&&l.indexOf(v)<0?'<option selected>'+esc(v)+'</option>':'')}
+    box.innerHTML='<h3 class="ld-h" style="margin-top:0">Registro no rol</h3><p class="ld-obs">Usado no relatório estatístico ao Presbitério. '+(nc?'Membro não comungante.':'Membro comungante.')+'</p>'+
+      '<div class="grupo"><span class="tit">Sexo</span><div class="ld-seg" id="frSexo"><button type="button" data-v="M">Masculino</button><button type="button" data-v="F">Feminino</button></div></div>'+
+      '<div class="cad-2"><div class="grupo"><label for="frAdm">Admissão</label><select class="campo" id="frAdm">'+op(A,p.admTipo,'Não informada')+'</select></div>'+
+      '<div class="grupo"><label for="frAdmD">'+(nc?'Data do batismo':'Data da admissão')+'</label><input class="campo cdata" id="frAdmD" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" value="'+br(p.admData)+'"></div></div>'+
+      '<div class="cad-2"><div class="grupo"><label for="frDem">Saída do rol</label><select class="campo" id="frDem">'+op(D,p.demTipo,'Continua no rol')+'</select></div>'+
+      '<div class="grupo"><label for="frDemD">Data da saída</label><input class="campo cdata" id="frDemD" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" value="'+br(p.demData)+'"></div></div>'+
+      '<button class="bt-p" type="button" id="frSalvar" style="width:100%;margin-top:6px">Salvar registro</button>';
+    var sx=p.sexo;function seg(){box.querySelectorAll('#frSexo button').forEach(function(b){b.classList.toggle('on',b.dataset.v===sx)})}
+    box.querySelectorAll('#frSexo button').forEach(function(b){b.onclick=function(){sx=b.dataset.v;seg()}});seg();
+    document.getElementById('frSalvar').onclick=function(){
+      var g=function(id){return document.getElementById(id).value.trim()};
+      var ad=g('frAdmD'),dd=g('frDemD'),adI=ad?isoDe(ad):null,ddI=dd?isoDe(dd):null;
+      if(ad&&!adI||dd&&!ddI){toast('Confira a data: dia/mês/ano');return}
+      if(g('frDem')&&!ddI){toast('Informe a data da saída');return}
+      var d=nc&&p.fid?{sexo:sx||null,admissao_tipo:g('frAdm')||null,batismo_data:adI,demissao_tipo:g('frDem')||null,demissao_data:g('frDem')?ddI:null}
+                     :{sexo:sx||null,admissao_tipo:g('frAdm')||null,admissao_data:adI,demissao_tipo:g('frDem')||null,demissao_data:g('frDem')?ddI:null};
+      if(adI&&!(nc&&p.fid))d.admissao_ano=null;
+      if(nc&&p.fid&&adI)d.batizado='sim';
+      (p.fid?sb.from('filhos').update(d).eq('id',p.fid):sb.from('membros').update(d).eq('id',p.id)).then(function(r){
+        if(!aviso(r,'Não conseguimos salvar o registro.'))return;
+        p.sexo=sx||'';p.admTipo=d.admissao_tipo||'';p.admData=adI||'';p.demTipo=d.demissao_tipo||'';p.demData=d.demissao_data||'';p.saiu=!!d.demissao_tipo;
+        if(p.admTipo){p.adm=p.admTipo;if(adI)p.dt=adI.slice(0,4)}
+        toast('Registro salvo')})};
+  }
+
   var NIV=['membro','lider','tesoureiro','diacono','presbitero','pastor','admin'];
   var abF=window.abrirFicha;
   window.abrirFicha=function(i){abF(i);var p=LD.pessoas[i],box=document.getElementById('fcAcesso');
     if(!box){box=document.createElement('div');box.id='fcAcesso';box.className='ld-form';box.style.marginTop='14px';var ref=document.getElementById('fcPasso');ref.insertAdjacentElement('afterend',box)}
+    fichaRol(p);
     if(!p||!p.uid||!eConselho()){box.hidden=true;return}
     box.hidden=false;var pf=PERFIL[p.uid]||{};
     box.innerHTML='<h3 class="ld-h" style="margin-top:0">Acesso no app</h3><p class="ld-obs">'+(p.papel==='pendente'?'Esta pessoa entrou no app e está aguardando liberação. Confira o cadastro e escolha a função.':'Escolha o que esta pessoa pode ver no app.')+'</p>'+
@@ -135,7 +175,7 @@
     var tp=document.getElementById('nmTipo').value,ano=g('nmAno'),dt=iso(ano);
     var d={nome:g('nmNome'),situacao:tp==='nao-comungante'?'nao_comungante':'comungante',whatsapp:g('nmZap')||null,nascimento:iso(g('nmNasc')),
       estado_civil:g('nmCivil')||null,endereco:g('nmEnd')||null,admissao_tipo:document.getElementById('nmAdm').value,
-      admissao_data:dt,admissao_ano:dt?null:(ano||null),familia:g('nmFam')||null};
+      admissao_data:dt,admissao_ano:dt?null:(ano||null),familia:g('nmFam')||null,sexo:document.getElementById('nmSexo').value||null};
     sb.from('membros').insert(d).select('id').single().then(function(r){
       if(!aviso(r,'Não conseguimos salvar no rol.'))return;
       document.getElementById('nmForm').reset();fecharSheet();toast('Adicionado ao rol');carregar();

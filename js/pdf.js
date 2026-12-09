@@ -35,11 +35,39 @@
     return sub?45:39;
   }
 
+
+  // Linhas do item IV das Informações Cadastrais e Estatísticas da IPB
+  var IPB_REC=['Dízimos','Ofertas','Ofertas Missionárias','Ofertas Específicas','Receitas Financeiras','Empréstimos IPB / JPEF','Parcerias','Outras Receitas'];
+  var IPB_DESP=['Patrimônio','Causas Locais','Evangelismo Local','Missões','Ação Social','Sustento Pastoral','Verba Presbiterial','Dízimo ao Supremo Concílio','Empréstimos IPB / JPEF','Outras Despesas'];
+  function linhaIPB(l){var c=String(l.categoria||'').split(' · ')[0].toLowerCase(),L=l.tipo==='entrada'?IPB_REC:IPB_DESP;
+    for(var i=0;i<L.length;i++)if(L[i].toLowerCase()===c)return L[i];
+    if(/^ofertas espec/.test(c))return 'Ofertas Específicas';
+    return l.tipo==='entrada'?'Outras Receitas':'Outras Despesas'}
+  function ipb(lancs){var r={},d={};IPB_REC.forEach(function(k){r[k]=0});IPB_DESP.forEach(function(k){d[k]=0});
+    (lancs||[]).forEach(function(l){var k=linhaIPB(l);if(l.tipo==='entrada')r[k]+=Number(l.valor);else d[k]+=Number(l.valor)});
+    var tr=0,td=0;IPB_REC.forEach(function(k){tr+=r[k]});IPB_DESP.forEach(function(k){td+=d[k]});return {rec:r,desp:d,totRec:tr,totDesp:td}}
+  var moeda=function(v){return Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var pct=function(v,t){return t?(100*v/t).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—'};
+  // tabela no formato da IPB: saldo anterior, receitas, grande total, despesas, saldo seguinte
+  function tabelaIPB(doc,y,titulo,f,saldoAnt,opt){
+    opt=opt||{};var temSaldo=saldoAnt!=null&&saldoAnt!=='';var sa=temSaldo?Number(saldoAnt):0,gt=sa+f.totRec,sf=gt-f.totDesp;
+    var B=[];var sec=function(t){B.push([{content:t,colSpan:3,styles:{fontStyle:'bold',fillColor:[228,236,226]}}])};
+    B.push(['Saldo · ano anterior',temSaldo?moeda(sa):'não informado',temSaldo?pct(sa,gt):'']);
+    sec('RECEITAS');IPB_REC.forEach(function(k){B.push([k,moeda(f.rec[k]),pct(f.rec[k],f.totRec)])});
+    B.push([{content:'Total da receita',styles:{fontStyle:'bold'}},{content:moeda(f.totRec),styles:{fontStyle:'bold'}},'100,0%']);
+    B.push([{content:'Grande total',styles:{fontStyle:'bold'}},{content:moeda(gt),styles:{fontStyle:'bold'}},'']);
+    sec('DESPESAS');IPB_DESP.forEach(function(k){B.push([k,moeda(f.desp[k]),pct(f.desp[k],gt)])});
+    B.push([{content:'Total da despesa',styles:{fontStyle:'bold'}},{content:moeda(f.totDesp),styles:{fontStyle:'bold'}},pct(f.totDesp,gt)]);
+    B.push([{content:'Saldo · '+(opt.rotSaldo||'período seguinte'),styles:{fontStyle:'bold'}},{content:temSaldo?moeda(sf):moeda(f.totRec-f.totDesp)+' *',styles:{fontStyle:'bold'}},temSaldo?pct(sf,gt):'']);
+    doc.autoTable({startY:y,head:[[titulo,'Valores (R$)','%']],body:B,theme:'grid',styles:{font:'helvetica',fontSize:opt.fs||8.5,cellPadding:1.3,textColor:[27,53,40],lineColor:[200,210,204],lineWidth:.1},headStyles:{fillColor:[44,133,99],textColor:255},columnStyles:{1:{halign:'right',cellWidth:opt.w1||32},2:{halign:'right',cellWidth:opt.w2||16}},margin:opt.margin||{left:14,right:14},tableWidth:opt.largura||'auto'});
+    return doc.lastAutoTable.finalY;
+  }
+
   // ---------- Rol de membros ----------
   function rol(pessoas,completo){
     return carregar().then(function(J){
       var doc=new J({orientation:completo?'landscape':'portrait',unit:'mm',format:'a4'});
-      var lista=pessoas.filter(function(p){return p.t!=='visitante'}).sort(function(a,b){return a.n.localeCompare(b.n,'pt')});
+      var lista=pessoas.filter(function(p){return p.t!=='visitante'&&!p.saiu}).sort(function(a,b){return a.n.localeCompare(b.n,'pt')});
       var com=lista.filter(function(p){return p.t==='comungante'}).length,nao=lista.length-com;
       var y=cabecalho(doc,completo?'Rol de membros':'Lista de contatos dos membros',com+' comungantes · '+nao+' não comungantes · '+agora().replace(' às',','));
       var head=completo?[['Nº','Nome','Situação','Nascimento','Estado civil','Admissão','WhatsApp','Endereço','Família']]:[['Nº','Nome','Situação','WhatsApp']];
@@ -145,13 +173,15 @@
     });
   }
   // Financeiro
-  function financeiro(titulo,periodo,lancs,porContribuinte){
+  function financeiro(titulo,periodo,lancs,porContribuinte,saldoAnt){
     return carregar().then(function(J){
-      var doc=new J({unit:'mm',format:'a4'});var y=cabecalho(doc,titulo,periodo);
-      var brl=function(v){return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
-      var e=lancs.filter(function(l){return l.tipo==='entrada'}).reduce(function(s,l){return s+Number(l.valor)},0),s=lancs.filter(function(l){return l.tipo==='saida'}).reduce(function(s,l){return s+Number(l.valor)},0);
-      var cats={};lancs.forEach(function(l){var k=(l.tipo==='entrada'?'Receita · ':'Despesa · ')+String(l.categoria).split(' · ')[0];cats[k]=(cats[k]||0)+Number(l.valor)});
-      doc.autoTable({startY:y,head:[['Resumo','Valor']],body:[['Entradas',brl(e)],['Saídas',brl(s)],['Saldo do período',brl(e-s)]].concat(Object.keys(cats).sort().map(function(k){return [k,brl(cats[k])]})),styles:{fontSize:9,textColor:[27,53,40]},headStyles:{fillColor:[44,133,99]},columnStyles:{1:{halign:'right'}},margin:{left:14,right:14}});
+      var doc=new J({unit:'mm',format:'a4'});var y=cabecalho(doc,titulo,periodo+' · categorias das Informações Cadastrais e Estatísticas da IPB (item IV)');
+      var brl=function(v){return 'R$ '+moeda(v)};
+      tabelaIPB(doc,y,'Movimento financeiro',ipb(lancs),saldoAnt,{rotSaldo:'fim do período'});
+      if(saldoAnt==null||saldoAnt===''){doc.setFontSize(7.5);doc.setTextColor(91,107,98);doc.text('* Saldo do período (receitas menos despesas). Informe o saldo do ano anterior no Relatório ao Presbitério para fechar o saldo acumulado.',14,doc.lastAutoTable.finalY+4)}
+      var obra=lancs.filter(function(l){return /obra/i.test(l.categoria)});
+      if(obra.length){var oe=obra.filter(function(l){return l.tipo==='entrada'}).reduce(function(s,l){return s+Number(l.valor)},0),os=obra.filter(function(l){return l.tipo==='saida'}).reduce(function(s,l){return s+Number(l.valor)},0);
+        doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Obra (reforma)','Valor']],body:[['Ofertas para a obra',brl(oe)],['Gastos com a obra',brl(os)]],styles:{fontSize:8.5,textColor:[27,53,40]},headStyles:{fillColor:[181,101,63]},columnStyles:{1:{halign:'right'}},margin:{left:14,right:14}})}
       if(porContribuinte){
         var pc={};lancs.filter(function(l){return l.tipo==='entrada'&&l.contribuinte}).forEach(function(l){pc[l.contribuinte]=(pc[l.contribuinte]||0)+Number(l.valor)});
         doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Contribuinte','Total no período']],body:Object.keys(pc).sort(function(a,b){return a.localeCompare(b,'pt')}).map(function(k){return [k,brl(pc[k])]}),styles:{fontSize:9},headStyles:{fillColor:[44,133,99]},columnStyles:{1:{halign:'right'}},margin:{left:14,right:14}});
@@ -162,5 +192,5 @@
     });
   }
 
-  window.IPT_PDF={carregar:carregar,rol:rol,ata:ata,termo:termo,convocacao:convocacao,documento:documento,financeiro:financeiro,extenso:extenso,brData:brData};
+  window.IPT_PDF={ipb:ipb,tabelaIPB:tabelaIPB,moeda:moeda,pct:pct,IPB_REC:IPB_REC,IPB_DESP:IPB_DESP,restrito:restrito,registrar:registrar,carregar:carregar,rol:rol,ata:ata,termo:termo,convocacao:convocacao,documento:documento,financeiro:financeiro,extenso:extenso,brData:brData};
 })();

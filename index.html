@@ -695,6 +695,7 @@
           <input type="file" id="cFoto" accept="image/*" capture="user" hidden>
         </div>
         <div class="grupo"><label for="cNome">Nome completo *</label><input class="campo" id="cNome" autocomplete="name"></div>
+        <div class="grupo"><span class="tit">Sexo *</span><div class="chips" id="cSexo"><button type="button" data-v="M">Masculino</button><button type="button" data-v="F">Feminino</button></div></div>
         <div class="cad-2"><div class="grupo"><label for="cNasc">Nascimento</label><input class="campo cdata" id="cNasc" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
         <div class="grupo"><label for="cCivil">Estado civil</label><select class="campo" id="cCivil"><option></option><option>Solteiro(a)</option><option>Casado(a)</option><option>Separado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div></div>
         <div class="grupo"><label for="cNat">Naturalidade (cidade e estado)</label><input class="campo" id="cNat" placeholder="Ex.: Maceió-AL"></div>
@@ -1037,8 +1038,9 @@
     <form id="nmForm" onsubmit="salvarMembro(event)">
       <div class="grupo"><label for="nmNome">Nome completo</label><input class="campo" id="nmNome" autocomplete="off"></div>
       <div class="grupo"><label for="nmTipo">Situação</label><select class="campo" id="nmTipo"><option value="comungante">Membro comungante</option><option value="nao-comungante">Membro não comungante (criança batizada)</option></select></div>
-      <div class="grupo"><label for="nmAdm">Forma de admissão</label><select class="campo" id="nmAdm"><option>Batismo e profissão de fé</option><option>Profissão de fé</option><option>Transferência</option><option>Jurisdição a pedido</option><option>Jurisdição ex officio</option><option>Batismo infantil</option></select></div>
-      <div class="grupo"><label for="nmAno">Data ou ano de admissão</label><input class="campo" id="nmAno"></div>
+      <div class="grupo"><label for="nmSexo">Sexo</label><select class="campo" id="nmSexo"><option value=""></option><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
+      <div class="grupo"><label for="nmAdm">Forma de admissão</label><select class="campo" id="nmAdm"><option>Batismo e profissão de fé</option><option>Profissão de fé</option><option>Transferência</option><option>Jurisdição a pedido</option><option>Jurisdição ex officio</option><option>Restauração</option><option>Designação do Presbitério</option><option>Batismo infantil</option></select></div>
+      <div class="grupo"><label for="nmAno">Data ou ano de admissão</label><input class="campo" id="nmAno" placeholder="dd/mm/aaaa ou só o ano"></div>
       <div class="grupo"><label for="nmNasc">Data de nascimento</label><input class="campo" id="nmNasc" placeholder="dd/mm/aaaa"></div>
       <div class="grupo"><label for="nmCivil">Estado civil</label><input class="campo" id="nmCivil"></div>
       <div class="grupo"><label for="nmZap">WhatsApp</label><input class="campo" id="nmZap" inputmode="tel"></div>
@@ -1079,6 +1081,7 @@
 <script src="js/painel.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/conselho.js"></script>
+<script src="js/presbiterio.js"></script>
 <script src="js/areas.js"></script>
 </body>
 </html>
