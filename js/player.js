@@ -19,7 +19,7 @@
   // ---------- estado ----------
   var au=new Audio();au.preload='none';
   var L={lista:[],pronta:false},atual=MUSICA,parte=0,modo='musica',yt=null,ytPronto=false,ytTocou=false,ytConteudo=null,vel=1;
-  window.IPT_PLAYER={get lista(){return L.lista},tocarItem:tocarItem,carregar:carregarLista,abrir:abrirTela,musicas:function(){tocarMusicas()},recriar:function(){yt=null;ytPronto=false;ytConteudo=null;pendente=false;criarYT()}};
+  window.IPT_PLAYER={get lista(){return L.lista},tocarItem:tocarItem,carregar:carregarLista,abrir:abrirTela,musicas:function(){tocarMusicas()},faixa:function(i){tocarFaixa(i)},desenharMusicas:function(){desenharMusicas()},atualizar:function(){var pl=playlist();if(yt&&ytCriadoCom!==pl&&!ytToca()){yt=null;ytPronto=false;ytConteudo=null;criarYT()}desenharMusicas();desenharLista()},recriar:function(){yt=null;ytPronto=false;ytConteudo=null;pendente=false;criarYT()}};
 
   // ---------- lista de pregações em áudio ----------
   function carregarLista(){
@@ -31,6 +31,37 @@
     return Promise.all([a,b]).then(function(r){
       var vistos={},l=[];r[0].concat(r[1]).forEach(function(x){var k=norm(x.titulo);if(!k||vistos[k]||!x.partes.length)return;vistos[k]=1;l.push(x)});
       l.sort(function(x,y){return (y.data||'')<(x.data||'')?-1:1});L.lista=l;L.pronta=true;desenharLista();return l});
+  }
+  // ---------- séries (pastas) ----------
+  var SERIES_PADRAO=[
+    {id:'cuidando',nome:'Cuidando da Igreja',sub:'Série em 1 Timóteo',capa:'assets/series/cuidando-da-igreja.jpg',termos:'1 Timóteo, 1Tm, 1 Tm, Cuidando da Igreja'},
+    {id:'senhor-servo',nome:'O Caminho do Senhor Servo',sub:'Série no Evangelho de Marcos',capa:'',termos:'Marcos, Mc'},
+    {id:'manha',nome:'Domingo de manhã',sub:'Mensagens do culto da manhã',capa:'',termos:''},
+    {id:'avulsas',nome:'Avulsas',sub:'Mensagens fora das séries',capa:'',termos:''}];
+  function series(){var c=cont('series');var l=(c.lista&&c.lista.length?c.lista:SERIES_PADRAO).slice();if(!l.some(function(x){return x.id==='avulsas'}))l.push(SERIES_PADRAO[3]);return l}
+  window.IPT_SERIES=series;window.IPT_SERIES_PADRAO=SERIES_PADRAO;
+  function casa(titulo,termos){var t=' '+norm(titulo)+' ';return String(termos||'').split(',').some(function(w){w=norm(w);if(!w)return false;var r=new RegExp(' '+w.replace(/ /g,' ?')+'( |\\d)');return r.test(t)})}
+  function serieDe(x){
+    var at=(cont('series').atrib||{})[x.chave],l=series();
+    if(at&&l.some(function(s){return s.id===at}))return at;
+    if(x.serie){var n=norm(x.serie),m=l.filter(function(s){return norm(s.nome)===n})[0];if(m)return m.id}
+    for(var i=0;i<l.length;i++)if(l[i].id!=='avulsas'&&casa(x.titulo,l[i].termos))return l[i].id;
+    return 'avulsas';
+  }
+  window.IPT_SERIE_DE=serieDe;
+  function grupos(){var l=series(),g={};l.forEach(function(s){g[s.id]=[]});L.lista.forEach(function(x){var k=serieDe(x);(g[k]||(g[k]=[])).push(x)});
+    return l.map(function(s){var it=g[s.id]||[];return {s:s,itens:it,capa:s.capa||(s.id!=='avulsas'&&s.id!=='manha'&&it[0]&&it[0].capa)||''}}).filter(function(o){return o.itens.length||o.s.id==='cuidando'||(o.s.id!=='avulsas'&&o.s.id!=='manha'&&o.s.fixa)})}
+  function cardPasta(o){var n=o.itens.length;
+    return '<button class="ps-c" data-s="'+e(o.s.id)+'"><span class="ps-cp'+(o.capa?' img" style="background-image:url(\''+e(o.capa)+'\')':'')+'"></span><span class="ps-tx"><b>'+e(o.s.nome)+'</b><small>'+e(o.s.sub||'')+'</small><em>'+(n?n+(n>1?' pregações':' pregação'):'Em breve')+'</em></span><svg class="ps-ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>'}
+  function pastas(box,detalhe){
+    if(!box)return;var gs=grupos(),ab=box.dataset.pasta;var o=ab&&gs.filter(function(g){return g.s.id===ab})[0];
+    if(!L.lista.length){box.innerHTML='<p class="ld-vazio">'+(L.pronta?'Nenhuma pregação em áudio ainda.':'Carregando…')+'</p>';return}
+    if(o){box.innerHTML='<button class="ps-volta" type="button">‹ Todas as séries</button>'+
+      '<div class="ps-topo'+(o.capa?' img" style="background-image:url(\''+e(o.capa)+'\')"':'"')+'><div><b>'+e(o.s.nome)+'</b><small>'+e(o.s.sub||'')+'</small></div></div>'+
+      (o.itens.length?o.itens.map(linha).join(''):'<p class="ld-vazio">As mensagens desta série aparecem aqui assim que forem publicadas.</p>');
+      box.querySelector('.ps-volta').onclick=function(){delete box.dataset.pasta;pastas(box,detalhe);box.scrollIntoView({block:'nearest'})};liga(box,detalhe);return}
+    box.innerHTML=gs.map(cardPasta).join('');
+    box.querySelectorAll('.ps-c').forEach(function(c){c.onclick=function(){box.dataset.pasta=c.dataset.s;pastas(box,detalhe);if(window.IPT_METRICA)IPT_METRICA('clique','abrir série',{serie:c.dataset.s})}});
   }
   function audioDe(titulo){var t=norm(titulo);if(!t)return null;return L.lista.filter(function(x){var n=norm(x.titulo);return n===t||n.indexOf(t)>=0||t.indexOf(n)>=0})[0]||null}
   window.IPT_AUDIO_DE=audioDe;
@@ -54,7 +85,7 @@
   // ---------- YouTube (músicas e pregações que só existem em vídeo) ----------
   // Como no app do Projeto Grão: o player do YouTube é criado assim que o app abre (escondido na tela "Tocando agora"),
   // e o play do nosso botão chama o YouTube na hora do toque. Assim o iPhone aceita tocar sem tocar no vídeo.
-  var ytApi=null,pendente=false;
+  var ytApi=null,pendente=false,ytCriadoCom=null;
   var DBG=/debug/.test(location.search),dbg=function(t){if(!DBG)return;var d=document.getElementById('dbgPl');if(!d){d=document.createElement('pre');d.id='dbgPl';d.style.cssText='position:fixed;top:0;left:0;right:0;max-height:40vh;overflow:auto;background:#000;color:#0f0;font-size:11px;z-index:9999;margin:0;padding:4px';document.body.appendChild(d)}d.textContent+=new Date().toISOString().slice(14,19)+' '+t+'\n'};
   if(DBG){window.addEventListener('error',function(e){dbg('ERRO '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno)});setInterval(function(){dbg('pl='+playlist()+' yt='+!!yt+' pronto='+ytPronto+' YT='+(window.YT?(YT.loaded+'/'+!!YT.Player):'-')+' modo='+modo)},3000)}
   function api(){if(!ytApi)ytApi=new Promise(function(ok,falha){if(window.YT&&YT.Player)return ok();var ant=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(ant)try{ant()}catch(x){}ok()};
@@ -66,7 +97,7 @@
     var self=this,st=-1,info={},alvo='https://www.youtube.com',fr=document.createElement('iframe');
     var q='enablejsapi=1&playsinline=1&rel=0&modestbranding=1&origin='+encodeURIComponent(location.origin)+'&widget_referrer='+encodeURIComponent(location.href);
     var F=o.playlist&&o.playlist.indexOf('F:')===0?o.playlist.slice(2).split(','):null;
-    fr.src=F?'https://www.youtube.com/embed/'+F[0]+'?playlist='+F.join(',')+'&loop=1&'+q:o.playlist?'https://www.youtube.com/embed/videoseries?list='+o.playlist+'&'+q:'https://www.youtube.com/embed/'+o.video+'?'+q;
+    fr.src=F?'https://www.youtube.com/embed/'+F[0]+'?'+(F.length>1?'playlist='+F.slice(1).join(',')+'&':'')+q:o.playlist?'https://www.youtube.com/embed/videoseries?list='+o.playlist+'&'+q:'https://www.youtube.com/embed/'+o.video+'?'+q;
     fr.allow='autoplay; encrypted-media; picture-in-picture';fr.title='Player do YouTube';fr.setAttribute('allowfullscreen','');
     box.innerHTML='';box.appendChild(fr);
     function enviar(m){try{fr.contentWindow.postMessage(JSON.stringify(m),alvo)}catch(x){}}
@@ -76,7 +107,7 @@
     window.addEventListener('message',function(ev){
       if(ev.source!==fr.contentWindow)return;var d;try{d=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch(x){return}if(!d)return;
       if(d.event==='onReady'){clearInterval(ouvindo);o.events.onReady&&o.events.onReady()}
-      if(d.event==='initialDelivery'||d.event==='infoDelivery'){if(d.info){for(var k in d.info)info[k]=d.info[k];if(d.info.playerState!=null&&d.info.playerState!==st){st=d.info.playerState;o.events.onStateChange&&o.events.onStateChange({data:st})}}
+      if(d.event==='initialDelivery'||d.event==='infoDelivery'){if(d.info){for(var k in d.info)info[k]=d.info[k];if(d.info.playlistIndex!=null&&o.events.onIndex)o.events.onIndex(d.info.playlistIndex);if(d.info.playerState!=null&&d.info.playerState!==st){st=d.info.playerState;o.events.onStateChange&&o.events.onStateChange({data:st})}}
         if(d.event==='initialDelivery'){clearInterval(ouvindo)}}
       if(d.event==='onStateChange'){st=d.info;o.events.onStateChange&&o.events.onStateChange({data:st})}
       if(d.event==='onError'){o.events.onError&&o.events.onError({data:d.info})}
@@ -85,16 +116,17 @@
     self.nextVideo=function(){cmd('nextVideo')};self.previousVideo=function(){cmd('previousVideo')};
     self.seekTo=function(t){cmd('seekTo',[t,true])};self.setPlaybackRate=function(v){cmd('setPlaybackRate',[v])};self.setVolume=function(v){cmd('setVolume',[v])};
     self.loadVideoById=function(v){cmd('loadVideoById',[typeof v==='string'?v:v.videoId,0])};
-    self.loadPlaylist=function(p){if(p.list.indexOf('F:')===0)cmd('loadPlaylist',[p.list.slice(2).split(','),0,0,'default']);else cmd('loadPlaylist',[p.list,0,0,'default'])};
+    self.loadPlaylist=function(p){var i=p.index||0;if(p.list.indexOf('F:')===0)cmd('loadPlaylist',[p.list.slice(2).split(','),i,0,'default']);else cmd('loadPlaylist',[p.list,i,0,'default'])};
+    self.playVideoAt=function(i){cmd('playVideoAt',[i])};self.getPlaylistIndex=function(){return info.playlistIndex==null?-1:info.playlistIndex};
     self.getPlayerState=function(){return st};self.getCurrentTime=function(){return info.currentTime||0};self.getDuration=function(){return info.duration||0};
     self.getVideoData=function(){return info.videoData||{}};self.cueVideoById=self.loadVideoById;
   }
   function criarYT(){
-    var pl=playlist();dbg('criarYT pl='+pl+' yt='+!!yt);if(yt||!pl)return;
+    var pl=playlist();dbg('criarYT pl='+pl+' yt='+!!yt);if(yt||!pl)return;ytCriadoCom=pl;
     yt=new YTp($('ptYT'),{playlist:pl,events:{
-      onReady:function(){dbg('pronto');ytPronto=true;ytConteudo='p:'+pl;try{yt.setVolume(100)}catch(x){}if(pendente){pendente=false;yt.playVideo()}estado()},
-      onStateChange:function(ev){dbg('estado '+ev.data);if(ev.data===1){ytTocou=true;if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
-      onError:function(ev){dbg('erro yt '+ev.data);toast('O YouTube não deixou tocar esta faixa. Pulando para a próxima.');setTimeout(function(){yt.nextVideo()},600)}}});
+      onReady:function(){dbg('pronto');ytPronto=true;ytConteudo='p:'+pl;try{yt.setVolume(100)}catch(x){}if(pendente!==false){var pi=pendente;pendente=false;if(typeof pi==='number')yt.playVideoAt(pi);else yt.playVideo()}estado()},
+      onStateChange:function(ev){dbg('estado '+ev.data);setTimeout(desenharMusicas,50);if(ev.data===1){ytTocou=true;if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
+      onIndex:function(){desenharMusicas()},onError:function(ev){dbg('erro yt '+ev.data);toast('O YouTube não deixou tocar esta faixa. Pulando para a próxima.');setTimeout(function(){yt.nextVideo()},600)}}});
   }
   function tituloYT(){if(modo==='audio'||!yt||!ytPronto)return;try{var d=yt.getVideoData();if(d&&!d.title&&d.video_id){var fx=(cont('musicas').faixas||[]).filter(function(x){return x.v===d.video_id})[0];if(fx)d={title:fx.t}}if(d&&d.title){var f=$('faixa');if(f)f.textContent=d.title;var t=$('ptT');if(t)t.textContent=d.title;sessaoYT(d.title)}}catch(x){}}
   function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}}
@@ -111,6 +143,23 @@
     if(ytConteudo!==chave){ytConteudo=chave;try{if(o.video)yt.loadVideoById(o.video);else yt.loadPlaylist({list:o.playlist,listType:'playlist'})}catch(x){}}
     else{try{yt.playVideo()}catch(x){}}
   }
+  function faixas(){return (cont('musicas').faixas||[]).filter(function(x){return x.v})}
+  function tocarFaixa(i){
+    var pl=playlist();if(!pl)return;guardaPos();au.pause();modo='musica';atual=MUSICA;rotulos();desenharTela();
+    if(!yt||!ytPronto){pendente=i;criarYT();toast('Carregando…');return}
+    var chave='p:'+pl;if(ytConteudo!==chave){ytConteudo=chave;yt.loadPlaylist({list:pl,index:i})}else yt.playVideoAt(i);
+    setTimeout(desenharMusicas,400);
+  }
+  function faixaAtual(){if(modo!=='musica'||!yt||!ytPronto)return -1;return yt.getPlaylistIndex()}
+  function linhaMus(f,i,at){var nm=(f.t||'').split(' · '),tit=nm[0],art=nm.slice(1).join(' · ');
+    return '<button class="pt-l mu-f'+(i===at?' on':'')+'" data-i="'+i+'"><span class="cp img" style="background-image:url(\'https://i.ytimg.com/vi/'+e(f.v)+'/mqdefault.jpg\')"></span><span><b>'+e(tit)+'</b>'+(art?'<small>'+e(art)+'</small>':'')+'</span><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">'+(i===at&&ytToca()?PAUSE:PLAY)+'</svg></span></button>'}
+  function desenharMusicas(){
+    var fx=faixas(),at=faixaAtual();
+    ['ptMus','ovMusLista'].forEach(function(id){var b=$(id);if(!b)return;
+      b.innerHTML=fx.length?fx.map(function(f,i){return linhaMus(f,i,at)}).join(''):'<p class="ld-vazio">As músicas aparecem aqui quando forem cadastradas na engrenagem › Player e músicas.</p>';
+      b.querySelectorAll('.mu-f').forEach(function(x){x.onclick=function(){var i=+x.dataset.i;if(i===faixaAtual()){tocar();setTimeout(desenharMusicas,300)}else tocarFaixa(i)}})});
+  }
+  window.IPT_MUSICAS_LISTA=desenharMusicas;
   function tocarMusicas(){var pl=playlist();if(!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}tocarYT({playlist:pl})}
   window.tocarMusicas=tocarMusicas;
 
@@ -173,7 +222,10 @@
     '.pt-ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 4px}.pt-ctl button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--v3);font-weight:700;font-size:15px;background:#E9E3D6}.pt-ctl #ptPP{width:72px;height:72px;background:var(--v2);color:#fff}.pt-ctl button[hidden]{display:none}'+
     '.pt-modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E9E3D6;border-radius:14px;padding:4px;margin:14px 0 4px}.pt-modo button{min-height:42px;border-radius:10px;font-weight:600;color:var(--t2)}.pt-modo button.on{background:#fff;color:var(--v3)}'+
     '.pt-l{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:14px;padding:8px 10px;margin-top:6px;box-shadow:var(--sombra)}.pt-l .cp{flex:0 0 52px;height:52px;border-radius:10px;background:var(--v3) url(assets/tulipa-branca.png) center/22px no-repeat}.pt-l .cp.img{background-size:cover}.pt-l b{display:block;color:var(--v3);font-size:14.5px}.pt-l small{color:var(--t2);font-size:12px}.pt-l .pl{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--v2);color:#fff;display:grid;place-items:center;flex:none}.pt-l.on{outline:2px solid var(--v1)}'+
-    '.ov-audio{margin:0 0 18px}.ov-audio[hidden]{display:none}.ov-audio h3{font-family:var(--t-marca);color:var(--v3);font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}.ov-audio h3 button{font-size:13px;color:var(--v2);font-weight:600}';
+    '.ps-c{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:16px;padding:8px;margin-top:8px;box-shadow:var(--sombra)}.ps-cp{flex:0 0 104px;aspect-ratio:16/9;border-radius:11px;background:var(--v3) url(assets/tulipa-branca.png) center/26px no-repeat}.ps-cp.img{background-size:cover;background-position:center}.ps-tx{flex:1;min-width:0}.ps-tx b{display:block;color:var(--v3);font-family:var(--t-marca);font-size:15.5px;line-height:1.2}.ps-tx small{display:block;color:var(--t2);font-size:12.5px}.ps-tx em{font-style:normal;font-size:12px;font-weight:600;color:var(--v2)}.ps-ir{width:18px;height:18px;color:var(--t2);flex:none}'+
+    '.ps-volta{font-weight:600;color:var(--v2);font-size:14px;min-height:40px;padding:0 4px}.ps-topo{position:relative;aspect-ratio:16/7;border-radius:16px;background:var(--v3) url(assets/tulipa-branca.png) center/40px no-repeat;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:4px}.ps-topo.img{background-size:cover;background-position:center}.ps-topo div{width:100%;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(15,31,23,.85));color:#fff}.ps-topo b{display:block;font-family:var(--t-marca);font-size:18px}.ps-topo small{font-size:12.5px;opacity:.9}'+
+    '.pt-l.mu-f .cp{flex:0 0 72px;height:46px;background-size:cover}'+
+    '.ov-audio{margin:22px 0 18px}.ov-audio[hidden]{display:none}.ov-audio h3{font-family:var(--t-marca);color:var(--v3);font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}.ov-audio h3 button{font-size:13px;color:var(--v2);font-weight:600}';
   document.head.appendChild(css);
   var T=document.createElement('div');T.className='sheet';T.id='sh-tocando';T.setAttribute('role','dialog');T.setAttribute('aria-modal','true');
   T.innerHTML='<div class="alca"></div><div class="pt-cap" id="ptCap"><div id="ptYT"></div></div>'+
@@ -182,7 +234,7 @@
     '<div id="ptBarra"><input type="range" id="ptSeek" min="0" max="1000" value="0" aria-label="Posição"><div class="pt-tm"><span id="ptA">0:00</span><span id="ptD">0:00</span></div></div>'+
     '<div class="pt-ctl"><button id="ptMenos" aria-label="Anterior">−15</button><button id="ptPP" aria-label="Tocar ou pausar"></button><button id="ptMais" aria-label="Avançar">+30</button></div>'+
     '<div class="pt-ctl" style="margin-top:0"><button id="ptVel" aria-label="Velocidade" style="width:auto;padding:0 16px;border-radius:999px;height:40px">1x</button><button id="ptProx" aria-label="Próxima" style="width:auto;padding:0 16px;border-radius:999px;height:40px">Próxima ›</button></div>'+
-    '<p class="ld-obs" id="ptNota" style="text-align:center"></p><div id="ptListaBox"><h3 class="ld-h">Pregações em áudio</h3><div id="ptLista"><p class="ld-vazio">Carregando…</p></div></div>';
+    '<p class="ld-obs" id="ptNota" style="text-align:center"></p><div id="ptListaBox"><h3 class="ld-h">Séries de pregações</h3><div id="ptLista"><p class="ld-vazio">Carregando…</p></div></div><div id="ptMusBox"><h3 class="ld-h">Músicas</h3><div id="ptMus"></div></div>';
   document.body.appendChild(T);
   $('ptPP').onclick=function(){tocar()};$('ptMenos').onclick=function(){if(modo==='audio')pular(-15);else anterior()};$('ptMais').onclick=function(){if(modo==='audio')pular(30);else proxima()};$('ptVel').onclick=function(){mudarVel()};$('ptProx').onclick=proxima;
   T.querySelectorAll('#ptModo button').forEach(function(b){b.onclick=function(){
@@ -200,11 +252,11 @@
     $('ptYT').hidden=!(mus||vid);
     var c=!mus&&!vid&&atual&&atual.capa;cap.classList.toggle('capa',!!c);cap.style.backgroundImage=c?'url("'+c+'")':'';
     $('ptT').textContent=atual?atual.titulo:'Pregações da IPT';if(mus||vid)tituloYT();
-    $('ptS').textContent=mus?'Playlist oficial da IPT no YouTube':atual?sub()+(atual.partes&&atual.partes.length>1?' · parte '+(parte+1)+' de '+atual.partes.length:''):'As pregações em áudio aparecem aqui quando forem lançadas.';
+    $('ptS').textContent=mus?(faixas().length?'Músicas da IPT':'Playlist oficial da IPT no YouTube'):atual?sub()+(atual.partes&&atual.partes.length>1?' · parte '+(parte+1)+' de '+atual.partes.length:''):'As pregações em áudio aparecem aqui quando forem lançadas.';
     $('ptMenos').textContent=mus?'‹':'−15';$('ptMais').textContent=mus?'›':'+30';$('ptMenos').setAttribute('aria-label',mus?'Música anterior':'Voltar 15 segundos');$('ptMais').setAttribute('aria-label',mus?'Próxima música':'Avançar 30 segundos');
     $('ptProx').hidden=mus;$('ptVel').hidden=mus;
     $('ptNota').textContent=modo==='audio'?(atual?'Continua tocando com a tela bloqueada.':''):'O YouTube toca com o app aberto.';
-    $('ptListaBox').hidden=mus;if(!(mus||vid))dica(false);
+    $('ptListaBox').hidden=mus;$('ptMusBox').hidden=!mus||!faixas().length;if(mus)desenharMusicas();if(!(mus||vid))dica(false);
     estado();tela();desenharLista();
   }
   function abrirTela(){if(window.abrirSheet&&!T.classList.contains('on'))abrirSheet('sh-tocando');if(!L.pronta)carregarLista();criarYT();desenharTela()}
@@ -214,14 +266,16 @@
     b.onclick=function(){var x=it();if(!x)return;if(detalhe&&window.IPT_ABRIR_AUDIO)IPT_ABRIR_AUDIO(x);else tocarItem(x)};
     var pl=b.querySelector('.pl');if(pl)pl.onclick=function(ev){ev.stopPropagation();var x=it();if(x)tocarItem(x)}})}
   function desenharLista(){
-    var b=$('ptLista');if(b){b.innerHTML=L.lista.length?L.lista.slice(0,40).map(linha).join(''):(L.pronta?'<p class="ld-vazio">Nenhuma pregação em áudio ainda.</p>':'<p class="ld-vazio">Carregando…</p>');liga(b)}
-    var o=$('ovAudio');if(o){o.hidden=L.pronta&&!L.lista.length&&!$('ovLancar');var l=o.querySelector('.lst');l.innerHTML=L.lista.length?L.lista.slice(0,5).map(linha).join(''):'<p class="ld-vazio">'+(L.pronta?'As pregações em áudio aparecem aqui.':'Carregando…')+'</p>';liga(l,true)}
+    var b=$('ptLista');if(b){if(!b.dataset.pasta&&atual&&atual.chave&&modo==='audio'&&!b.dataset.vista){b.dataset.vista=1;b.dataset.pasta=serieDe(atual)}pastas(b)}
+    var o=$('ovAudio');if(o){o.hidden=false;pastas(o.querySelector('.lst'),true)}
   }
   window.IPT_PLAYER_LISTA=desenharLista;
 
   // ---------- Ouvir ----------
   var ovp=$('ov-preg');
-  if(ovp){var d=document.createElement('div');d.className='ov-audio';d.id='ovAudio';d.innerHTML='<h3>Ouça agora <button type="button" id="ovTodas">Ver todas</button></h3><div class="lst"></div>';ovp.insertBefore(d,ovp.firstChild);$('ovTodas').onclick=function(){if(modo!=='audio'&&L.lista.length)tocarItem(L.lista[0],true);abrirTela()}}
+  if(ovp){var d=document.createElement('div');d.className='ov-audio';d.id='ovAudio';d.innerHTML='<h3>Pregações em áudio</h3><div class="lst"></div><div class="ov-links" style="margin-top:10px"><a href="https://www.youtube.com/@iptabuleiro/videos" target="_blank" rel="noopener">Todas no YouTube</a><a href="https://open.spotify.com/show/6n1wiaO74DfVJO179QvVqh" target="_blank" rel="noopener">Ouvir no Spotify</a></div>';var ds=ovp.querySelector('.mu-dest');ovp.insertBefore(d,ds?ds.nextSibling:ovp.firstChild);var os=ovp.querySelector('.ov-serie');if(os)os.hidden=true}
+  var ovm=$('ov-mus');if(ovm){var dm=document.createElement('div');dm.className='ov-audio';dm.innerHTML='<h3>Músicas da IPT</h3><div id="ovMusLista"></div>';var sem=ovm.querySelector('.ov-semana');ovm.insertBefore(dm,sem?sem.nextSibling:ovm.firstChild);desenharMusicas()}
+  var col=document.querySelector('#ov-mus .mu-lista button.mu-item');if(col)col.style.display='none';
   document.querySelectorAll('#ov-mus [onclick]').forEach(function(b){var oc=b.getAttribute('onclick')||'';if(/tocar\(\)/.test(oc)){b.removeAttribute('onclick');b.onclick=function(){tocarMusicas()}}});
   // cria o player das músicas logo que o app abre (e de novo se a playlist chegar depois)
   setTimeout(criarYT,600);var tc=0,tt=setInterval(function(){tc++;if(yt||tc>20){clearInterval(tt);return}criarYT()},1500);

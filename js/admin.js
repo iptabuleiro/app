@@ -34,9 +34,9 @@
     if(C.pregacoes&&C.pregacoes.novas&&window.SERVO&&!window.__pregNovas){window.__pregNovas=1;C.pregacoes.novas.slice().reverse().forEach(function(m){if(!SERVO.some(function(x){return x[4]===m[4]}))SERVO.unshift(m)});try{listarServo()}catch(x){}}
   }
   var t=null;new MutationObserver(function(){if(aplicando)return;clearTimeout(t);t=setTimeout(function(){aplicar()},250)}).observe(document.body,{childList:true,subtree:true,characterData:false});
-  window.IPT_CONTEUDO=C;
+  window.IPT_CONTEUDO=C;setTimeout(function(){if(window.IPT_PLAYER&&IPT_PLAYER.atualizar)IPT_PLAYER.atualizar()},0);
   aplicar();listas();
-  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});window.IPT_CONTEUDO=C;if(window.IPT_PLAYER&&C.podcast&&C.podcast.rss)IPT_PLAYER.carregar();try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
+  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});window.IPT_CONTEUDO=C;if(window.IPT_PLAYER){if(C.podcast&&C.podcast.rss)IPT_PLAYER.carregar();IPT_PLAYER.atualizar&&IPT_PLAYER.atualizar()}try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
   function gravar(k,v){C[k]=v;window.IPT_CONTEUDO=C;try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}
     return sb.from('conteudo').upsert({chave:k,valor:v,atualizado_em:new Date().toISOString()}).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos salvar. Confira se você é admin.');return false}return true})}
   function apagar(k){delete C[k];try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}return sb.from('conteudo').delete().eq('chave',k)}
@@ -65,13 +65,14 @@
       '<button id="admTxt"><span class="ic">✎</span><span><b>Editar textos, imagens e links</b><small>Toque em qualquer coisa da tela para trocar. Vale para todos, na hora.</small></span></button>'+
       '<button id="admAg"><span class="ic">◷</span><span><b>Agenda da semana</b><small>Cultos, oficinas e horários de cada dia</small></span></button>'+
       '<button id="admPr"><span class="ic">▶</span><span><b>Pregações</b><small>Acrescentar mensagens novas à lista</small></span></button>'+
+      '<button id="admSr"><span class="ic">▤</span><span><b>Séries de pregações</b><small>Pastas, capas e em qual série fica cada pregação</small></span></button>'+
       '<button id="admPl"><span class="ic">♫</span><span><b>Player e músicas</b><small>Podcast do Spotify e playlist do YouTube</small></span></button>'+
       '<button id="admProg"><span class="ic">▦</span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
       '<button id="admMt"><span class="ic">▥</span><span><b>Métricas de acesso</b><small>Quem usa, o que vê, lê e toca</small></span></button>'+
       '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
-    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);
     $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
     $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
     abrirSheet('sh-adm');
@@ -176,6 +177,42 @@
       var r=$('plRss').value.trim(),m={faixas:out};if(mu.playlist)m.playlist=mu.playlist;
       Promise.all([gravar('podcast',{rss:r}),gravar('musicas',m)]).then(function(ok){if(ok.every(Boolean)){toast('Player salvo');fecharSheet();C.musicas=m;if(window.IPT_PLAYER){IPT_PLAYER.carregar();IPT_PLAYER.recriar&&IPT_PLAYER.recriar()}}})};
     abrirSheet('sh-adm-pl');
+  }
+
+  // ---------- séries de pregações ----------
+  function seriesEd(){
+    var s=sheet('sh-adm-sr','Séries de pregações'),c=s.querySelector('.cs-corpo'),cs=C.series||{};
+    var lista=JSON.parse(JSON.stringify(window.IPT_SERIES?IPT_SERIES():[])),atrib=JSON.parse(JSON.stringify(cs.atrib||{}));
+    var eps=(window.IPT_PLAYER&&IPT_PLAYER.lista)||[];
+    function ler(){[].forEach.call(c.querySelectorAll('.sr-it'),function(r){var x=lista[+r.dataset.i];x.nome=r.querySelector('.sr-n').value.trim();x.sub=r.querySelector('.sr-s').value.trim();var t=r.querySelector('.sr-t');if(t)x.termos=t.value.trim()});
+      [].forEach.call(c.querySelectorAll('.sr-ep'),function(sel){var k=sel.dataset.k;if(sel.value)atrib[k]=sel.value;else delete atrib[k]})}
+    function autoDe(x){var a=atrib[x.chave];delete atrib[x.chave];var tmp=C.series;C.series={lista:lista,atrib:atrib};var r=window.IPT_SERIE_DE?IPT_SERIE_DE(x):'avulsas';C.series=tmp;if(a)atrib[x.chave]=a;return r}
+    function desenhar(){
+      var h='<p class="ld-obs">Cada série vira uma pasta em Ouvir › Pregações. A pregação entra sozinha na série quando o título tem uma das palavras indicadas (ex.: "1 Timóteo" ou "Marcos"). O que não entrar em nenhuma vai para Avulsas.</p>';
+      h+=lista.map(function(x,i){var fixa=x.id==='avulsas';return '<div class="sr-it" data-i="'+i+'" style="background:#fff;border-radius:16px;padding:10px;margin-top:10px;box-shadow:var(--sombra)">'+
+        '<div style="display:flex;gap:10px;align-items:center"><label style="flex:0 0 96px;aspect-ratio:16/9;border-radius:10px;cursor:pointer;background:var(--v3) '+(x.capa?'url(\''+e(x.capa)+'\') center/cover':'url(assets/tulipa-branca.png) center/24px no-repeat')+'" title="Trocar capa"><input type="file" accept="image/*" hidden class="sr-f"></label>'+
+        '<div style="flex:1;min-width:0"><input class="campo sr-n" value="'+e(x.nome)+'" placeholder="Nome da série"'+(fixa?' readonly':'')+'><input class="campo sr-s" style="margin-top:6px" value="'+e(x.sub||'')+'" placeholder="Subtítulo (ex.: Série em 1 Timóteo)"></div></div>'+
+        (fixa?'':'<input class="campo sr-t" style="margin-top:6px" value="'+e(x.termos||'')+'" placeholder="Palavras no título, separadas por vírgula">')+
+        '<div style="display:flex;gap:6px;margin-top:6px">'+(i>0?'<button class="bt-s sr-up" style="flex:1">↑ Subir</button>':'')+(x.capa?'<button class="bt-s sr-sc" style="flex:1">Tirar capa</button>':'')+(fixa?'':'<button class="bt-s sr-x" style="flex:1">Apagar série</button>')+'</div></div>'}).join('');
+      h+='<button class="bt-s" id="srAdd" style="width:100%;margin-top:10px">+ Nova série</button>';
+      if(eps.length){var op=function(v){return '<option value="">Automático</option>'+lista.map(function(x){return '<option value="'+e(x.id)+'"'+(v===x.id?' selected':'')+'>'+e(x.nome||'(sem nome)')+'</option>'}).join('')};
+        h+='<h3 class="ld-h" style="margin-top:18px">Em qual série fica cada pregação</h3><p class="ld-obs">Deixe em Automático para seguir as palavras acima. Escolha uma série só para as exceções, como os domingos de manhã.</p>'+
+        eps.map(function(x){var au=autoDe(x),nm=(lista.filter(function(l){return l.id===au})[0]||{}).nome||'Avulsas';return '<div style="margin-top:8px"><div style="font-size:13.5px;font-weight:600;color:var(--v3)">'+e(x.titulo)+'</div><select class="campo sr-ep" data-k="'+e(x.chave)+'" style="margin-top:4px">'+op(atrib[x.chave]||'').replace('>Automático<','>Automático ('+e(nm)+')<')+'</select></div>'}).join('')}
+      h+='<button class="bt-p" id="srS" style="width:100%;margin-top:14px">Salvar</button>';
+      c.innerHTML='<div class="ld-form">'+h+'</div>';
+      [].forEach.call(c.querySelectorAll('.sr-it'),function(r){var i=+r.dataset.i;
+        var up=r.querySelector('.sr-up');if(up)up.onclick=function(){ler();var t=lista[i];lista[i]=lista[i-1];lista[i-1]=t;desenhar()};
+        var x=r.querySelector('.sr-x');if(x)x.onclick=function(){ler();if(!confirm('Apagar a série "'+(lista[i].nome||'')+'"? As pregações dela voltam para Automático.'))return;var id=lista[i].id;lista.splice(i,1);for(var k in atrib)if(atrib[k]===id)delete atrib[k];desenhar()};
+        var sc=r.querySelector('.sr-sc');if(sc)sc.onclick=function(){ler();lista[i].capa='';desenhar()};
+        r.querySelector('.sr-f').onchange=function(){var f=this.files[0];if(!f)return;ler();toast('Enviando capa…');reduzir(f).then(function(b){var cam='series/'+Date.now()+'.jpg';
+          return sb.storage.from('site').upload(cam,b,{contentType:'image/jpeg',upsert:true}).then(function(rr){if(rr.error)throw rr.error;lista[i].capa=sb.storage.from('site').getPublicUrl(cam).data.publicUrl;desenhar();toast('Capa pronta. Toque em Salvar.')})}).catch(function(){toast('Não deu para enviar a capa')})};
+      });
+      $('srAdd').onclick=function(){ler();var av=lista.findIndex(function(x){return x.id==='avulsas'});lista.splice(av<0?lista.length:av,0,{id:'s'+Date.now().toString(36),nome:'',sub:'',capa:'',termos:''});desenhar();var ns=c.querySelectorAll('.sr-n');ns[Math.max(0,av<0?ns.length-1:av)].focus()};
+      $('srS').onclick=function(){ler();if(lista.some(function(x){return !x.nome})){toast('Dê um nome a cada série');return}
+        var v={lista:lista,atrib:atrib};gravar('series',v).then(function(ok){if(ok){toast('Séries salvas');fecharSheet();if(window.IPT_PLAYER_LISTA)IPT_PLAYER_LISTA()}})};
+    }
+    desenhar();abrirSheet('sh-adm-sr');
+    if(!eps.length&&window.IPT_PLAYER)IPT_PLAYER.carregar().then(function(l){eps=l||[];if(s.classList.contains('on'))desenhar()});
   }
 
   // ---------- mudanças ----------

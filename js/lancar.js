@@ -43,7 +43,7 @@
   window.IPT_LANCAR=abrir;
   function campos(){return '<div class="ld-form"><div class="grupo"><label for="lcT">Título da mensagem *</label><input class="campo" id="lcT" placeholder="Ex.: Os presbíteros que governam bem"></div>'+
       '<div class="cad-2"><div class="grupo"><label for="lcR">Texto bíblico</label><input class="campo" id="lcR" placeholder="1Tm 5.17-19"></div><div class="grupo"><label for="lcD">Data</label><input class="campo cdata" id="lcD" inputmode="numeric" maxlength="10" value="'+hoje()+'"></div></div>'+
-      '<div class="cad-2"><div class="grupo"><label for="lcS">Série</label><input class="campo" id="lcS" value="Cuidando da Igreja"></div><div class="grupo"><label for="lcP">Pregador</label><input class="campo" id="lcP" placeholder="Pr. …"></div></div>'+
+      '<div class="cad-2"><div class="grupo"><label for="lcS">Série</label><input class="campo" id="lcS" value="Cuidando da Igreja" list="lcSL"><datalist id="lcSL">'+(window.IPT_SERIES?IPT_SERIES():[]).map(function(x){return '<option value="'+String(x.nome).replace(/"/g,"&quot;")+'">'}).join('')+'</datalist></div><div class="grupo"><label for="lcP">Pregador</label><input class="campo" id="lcP" placeholder="Pr. …"></div></div>'+
       '<div class="grupo"><label for="lcY">Link do YouTube (se tiver)</label><input class="campo" id="lcY" placeholder="opcional"></div>'+
       '<div class="grupo"><span class="tit">Capa (série e título)</span><label class="lc-capa" id="lcCapaL"><span id="lcCapaTx">Escolher imagem da capa (opcional)</span><input type="file" id="lcCapa" accept="image/*" hidden></label></div></div>'}
   function desenhar(recuperar){
