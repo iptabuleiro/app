@@ -173,7 +173,7 @@
     $('fMes').onchange=function(){F.mes=this.value;carregarFin()};$('fNovo').onclick=function(){lancar(null)};
     $('fPdfMes').onclick=function(){var p=F.mes.split('-');IPT_PDF.financeiro('Relatório financeiro',['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+p[1]-1]+' de '+p[0],F.lanc,true)};
     $('fPdfAno').onclick=function(){var ano=F.mes.slice(0,4);sb.from('lancamentos').select('*').gte('data',ano+'-01-01').lte('data',ano+'-12-31').then(function(r){if(ok(r))IPT_PDF.financeiro('Relatório financeiro anual',ano,r.data||[],true)})};
-    (eConselho()?sb.from('membros').select('id,nome').order('nome'):sb.from('membros').select('id,nome').order('nome')).then(function(r){F.membros=r.data||[]});
+    (eConselho()?sb.from('membros').select('id,nome').order('nome'):sb.from('membros_nomes').select('id,nome').order('nome')).then(function(r){F.membros=r.data||[]});
     carregarFin();
   }
   function carregarFin(){
