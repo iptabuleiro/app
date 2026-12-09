@@ -34,9 +34,9 @@
     if(C.pregacoes&&C.pregacoes.novas&&window.SERVO&&!window.__pregNovas){window.__pregNovas=1;C.pregacoes.novas.slice().reverse().forEach(function(m){if(!SERVO.some(function(x){return x[4]===m[4]}))SERVO.unshift(m)});try{listarServo()}catch(x){}}
   }
   var t=null;new MutationObserver(function(){if(aplicando)return;clearTimeout(t);t=setTimeout(function(){aplicar()},250)}).observe(document.body,{childList:true,subtree:true,characterData:false});
-  window.IPT_CONTEUDO=C;setTimeout(function(){if(window.IPT_PLAYER&&IPT_PLAYER.atualizar)IPT_PLAYER.atualizar()},0);
+  window.IPT_CONTEUDO=C;setTimeout(function(){if(window.IPT_PLAYER&&IPT_PLAYER.atualizar)IPT_PLAYER.atualizar();if(window.IPT_ATIVIDADES)IPT_ATIVIDADES.montar();if(window.IPT_SERVIR)IPT_SERVIR.montar()},0);
   aplicar();listas();
-  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});window.IPT_CONTEUDO=C;if(window.IPT_PLAYER){if(C.podcast&&C.podcast.rss)IPT_PLAYER.carregar();IPT_PLAYER.atualizar&&IPT_PLAYER.atualizar()}try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
+  if(sb)sb.from('conteudo').select('chave,valor').then(function(r){if(r.error)return;C={};(r.data||[]).forEach(function(x){C[x.chave]=x.valor});window.IPT_CONTEUDO=C;if(window.IPT_PLAYER){if(C.podcast&&C.podcast.rss)IPT_PLAYER.carregar();IPT_PLAYER.atualizar&&IPT_PLAYER.atualizar()}if(window.IPT_ATIVIDADES)IPT_ATIVIDADES.montar();if(window.IPT_SERVIR)IPT_SERVIR.montar();try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}aplicar();listas()});
   function gravar(k,v){C[k]=v;window.IPT_CONTEUDO=C;try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}
     return sb.from('conteudo').upsert({chave:k,valor:v,atualizado_em:new Date().toISOString()}).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos salvar. Confira se você é admin.');return false}return true})}
   function apagar(k){delete C[k];try{localStorage.setItem('ipt_conteudo',JSON.stringify(C))}catch(x){}return sb.from('conteudo').delete().eq('chave',k)}
@@ -65,6 +65,9 @@
       '<button id="admTxt"><span class="ic">✎</span><span><b>Editar textos, imagens e links</b><small>Toque em qualquer coisa da tela para trocar. Vale para todos, na hora.</small></span></button>'+
       '<button id="admAg"><span class="ic">◷</span><span><b>Agenda da semana</b><small>Cultos, oficinas e horários de cada dia</small></span></button>'+
       '<button id="admPr"><span class="ic">▶</span><span><b>Pregações</b><small>Acrescentar mensagens novas à lista</small></span></button>'+
+      '<button id="admAv"><span class="ic">✉</span><span><b>Enviar aviso</b><small>Notificação para quem ativou os avisos no celular</small></span></button>'+
+      '<button id="admSv"><span class="ic">✿</span><span><b>Oficinas e De Graça</b><small>Abrir oficinas, marcar os sábados e os atendimentos</small></span></button>'+
+      '<button id="admAtv"><span class="ic">✐</span><span><b>Atividades das crianças</b><small>Arquivos do fim de semana: 2 a 5 e 6 a 11 anos</small></span></button>'+
       '<button id="admSr"><span class="ic">▤</span><span><b>Séries de pregações</b><small>Pastas, capas e em qual série fica cada pregação</small></span></button>'+
       '<button id="admPl"><span class="ic">♫</span><span><b>Player e músicas</b><small>Podcast do Spotify e playlist do YouTube</small></span></button>'+
       '<button id="admProg"><span class="ic">▦</span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
@@ -72,7 +75,7 @@
       '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
-    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);
     $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
     $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
     abrirSheet('sh-adm');
@@ -177,6 +180,120 @@
       var r=$('plRss').value.trim(),m={faixas:out};if(mu.playlist)m.playlist=mu.playlist;
       Promise.all([gravar('podcast',{rss:r}),gravar('musicas',m)]).then(function(ok){if(ok.every(Boolean)){toast('Player salvo');fecharSheet();C.musicas=m;if(window.IPT_PLAYER){IPT_PLAYER.carregar();IPT_PLAYER.recriar&&IPT_PLAYER.recriar()}}})};
     abrirSheet('sh-adm-pl');
+  }
+
+  // ---------- aviso manual ----------
+  function avisoEd(){
+    var s=sheet('sh-adm-av','Enviar aviso'),c=s.querySelector('.cs-corpo');
+    c.innerHTML='<div class="ld-form"><p class="ld-obs">Pregações, reflexões, programações, oficinas, De Graça e datas do calendário já avisam sozinhas. Use aqui para um recado avulso.</p>'+
+      '<div class="grupo"><label for="avT">Título</label><input class="campo" id="avT" maxlength="80" placeholder="Ex.: Culto de Natal"></div>'+
+      '<div class="grupo"><label for="avX">Texto</label><textarea class="msg" id="avX" maxlength="180" placeholder="Ex.: Dia 24, às 19h. Traga sua família!"></textarea></div>'+
+      '<div class="grupo"><label for="avL">Ao tocar, abre</label><select class="campo" id="avL"><option value="./">Início</option><option value="./#mural">Mural</option><option value="./#ouvir">Ouvir</option><option value="./#servir">Servir</option><option value="./#ofertas">Dízimos e ofertas</option><option value="./#obra">Obra</option></select></div>'+
+      '<button class="bt-p" id="avS" style="width:100%">Enviar para todos</button></div>';
+    $('avS').onclick=function(){var t=$('avT').value.trim(),x=$('avX').value.trim();if(t.length<3){toast('Escreva um título');return}
+      if(!confirm('Enviar "'+t+'" para todos que ativaram os avisos?'))return;
+      sb.from('notificacoes').insert({chave:'aviso:'+Date.now(),tipo:'aviso',titulo:t,corpo:x||null,url:$('avL').value}).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos enviar');return}toast('Aviso enviado');fecharSheet()})};
+    abrirSheet('sh-adm-av');
+  }
+
+  // ---------- oficinas e De Graça ----------
+  var ICONES_OF=[['livro','Livro'],['musica','Música'],['pc','Computador'],['panela','Cozinha'],['mao','Trabalhos manuais'],['mic','Microfone'],['camera','Câmera'],['ferramenta','Ferramenta'],['coracao','Coração']];
+  var ICONES_DG=[['cabelo','Corte de cabelo'],['dente','Dentista'],['lei','Jurídico'],['bazar','Bazar'],['kids','Crianças'],['coracao','Saúde'],['orar','Oração'],['ferramenta','Outros']];
+  function servirEd(){
+    var s=sheet('sh-adm-sv','Oficinas e De Graça'),c=s.querySelector('.cs-corpo');
+    var OF=JSON.parse(JSON.stringify(((C.oficinas||{}).lista)||[])),D=JSON.parse(JSON.stringify(C.degraca||{}));D.sabados=D.sabados||[];D.estacoes=D.estacoes||[];D.horario=D.horario||'8h às 12h';
+    var aba='of';
+    function sel(op,v,cl){return '<select class="campo '+cl+'">'+op.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+    function ler(){
+      [].forEach.call(c.querySelectorAll('.sv-of'),function(r){var o=OF[+r.dataset.i];o.nome=r.querySelector('.o-n').value.trim();o.quando=r.querySelector('.o-q').value.trim();o.publico=r.querySelector('.o-p').value.trim();o.vagas=Math.max(0,parseInt(r.querySelector('.o-v').value,10)||0);o.ic=r.querySelector('.o-i').value;o.infantil=r.querySelector('.o-c').checked});
+      var sb_=c.querySelectorAll('.sv-sab');if(sb_.length||aba==='dg'){D.sabados=[].map.call(sb_,function(x){return x.value}).filter(Boolean);var h=$('svHor');if(h)D.horario=h.value.trim()||'8h às 12h'}
+      [].forEach.call(c.querySelectorAll('.sv-es'),function(r){var x=D.estacoes[+r.dataset.i];x.nome=r.querySelector('.e-n').value.trim();x.tipo=r.querySelector('.e-i').value;var m=r.querySelector('.e-m').value;x.livre=m==='livre';x.aviso=m==='criancas';x.vagas=m==='agendar'?Math.max(0,parseInt(r.querySelector('.e-v').value,10)||0):undefined;x.txt=m==='livre'?(r.querySelector('.e-t').value.trim()||'Aberto a todos, sem agendar'):undefined})}
+    function desenhar(){
+      var h='<div class="cs-sub" style="display:flex;gap:6px;background:#E9E3D6;border-radius:14px;padding:4px;margin-bottom:12px"><button data-a="of" style="flex:1;min-height:42px;border-radius:10px;font-weight:600'+(aba==='of'?';background:#fff':'')+'">Oficinas</button><button data-a="dg" style="flex:1;min-height:42px;border-radius:10px;font-weight:600'+(aba==='dg'?';background:#fff':'')+'">De Graça</button></div>';
+      if(aba==='of'){
+        h+='<p class="ld-obs">Cada oficina cadastrada aparece em Servir › Oficinas, com inscrição. Zero vagas mostra "vagas esgotadas".</p>'+
+          (OF.map(function(o,i){return '<div class="sv-of" data-i="'+i+'" style="background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:var(--sombra)">'+
+            '<div class="grupo" style="margin:0"><label>Nome</label><input class="campo o-n" value="'+e(o.nome||'')+'" placeholder="Ex.: Reforço escolar"></div>'+
+            '<div class="grupo" style="margin:8px 0 0"><label>Dias e horário</label><input class="campo o-q" value="'+e(o.quando||'')+'" placeholder="Ex.: Seg e qua · 15h às 16h30"></div>'+
+            '<div class="grupo" style="margin:8px 0 0"><label>Para quem</label><input class="campo o-p" value="'+e(o.publico||'')+'" placeholder="Ex.: Crianças de 6 a 12 anos"></div>'+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div class="grupo" style="margin:0"><label>Vagas</label><input class="campo o-v" type="number" min="0" value="'+(o.vagas==null?10:o.vagas)+'"></div><div class="grupo" style="margin:0"><label>Ícone</label>'+sel(ICONES_OF,o.ic,'o-i')+'</div></div>'+
+            '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" class="o-c"'+(o.infantil?' checked':'')+'> Inscrição de criança (pede responsável e ano escolar)</label>'+
+            '<button class="bt-s o-x" style="width:100%;margin-top:8px;min-height:40px;font-size:13px">Tirar esta oficina</button></div>'}).join('')||'<p class="ld-vazio">Nenhuma oficina aberta.</p>')+
+          '<button class="bt-s" id="svAddOf" style="width:100%;margin-top:10px">+ Nova oficina</button>';
+      }else{
+        h+='<p class="ld-obs">Marque os sábados do semestre. O app mostra sempre o próximo e libera o agendamento dos atendimentos abaixo.</p>'+
+          '<div class="grupo"><label for="svHor">Horário</label><input class="campo" id="svHor" value="'+e(D.horario)+'"></div>'+
+          '<label style="display:block;font-weight:700;margin-top:6px">Sábados</label>'+
+          (D.sabados.map(function(x,i){return '<div style="display:flex;gap:8px;margin-top:6px"><input type="date" class="campo sv-sab" value="'+e(x)+'" style="flex:1"><button class="bt-s sv-sx" data-i="'+i+'" aria-label="Tirar sábado" style="min-width:44px">✕</button></div>'}).join('')||'<p class="ld-vazio">Nenhum sábado marcado.</p>')+
+          '<button class="bt-s" id="svAddSab" style="width:100%;margin-top:8px">+ Sábado</button>'+
+          '<label style="display:block;font-weight:700;margin-top:16px">Atendimentos do dia</label>'+
+          (D.estacoes.map(function(x,i){var m=x.livre?'livre':x.aviso?'criancas':'agendar';return '<div class="sv-es" data-i="'+i+'" style="background:#fff;border-radius:16px;padding:12px;margin-top:8px;box-shadow:var(--sombra)">'+
+            '<div class="grupo" style="margin:0"><label>Nome</label><input class="campo e-n" value="'+e(x.nome||'')+'" placeholder="Ex.: Corte de cabelo"></div>'+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div class="grupo" style="margin:0"><label>Ícone</label>'+sel(ICONES_DG,x.tipo||x.id,'e-i')+'</div><div class="grupo" style="margin:0"><label>Como funciona</label>'+sel([['agendar','Com horário'],['livre','Livre, sem agendar'],['criancas','Crianças (avisar que vão)']],m,'e-m')+'</div></div>'+
+            '<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px"><div class="grupo" style="margin:0"><label>Vagas</label><input class="campo e-v" type="number" min="0" value="'+(x.vagas==null?10:x.vagas)+'"></div><div class="grupo" style="margin:0"><label>Recado (livre)</label><input class="campo e-t" value="'+e(x.txt||'')+'" placeholder="Aberto a todos"></div></div>'+
+            '<button class="bt-s e-x" style="width:100%;margin-top:8px;min-height:40px;font-size:13px">Tirar este atendimento</button></div>'}).join('')||'<p class="ld-vazio">Nenhum atendimento cadastrado.</p>')+
+          '<button class="bt-s" id="svAddEs" style="width:100%;margin-top:8px">+ Atendimento</button>';
+      }
+      h+='<button class="bt-p" id="svS" style="width:100%;margin-top:14px">Salvar</button>';
+      c.innerHTML='<div class="ld-form">'+h+'</div>';
+      c.querySelectorAll('.cs-sub button').forEach(function(b){b.onclick=function(){ler();aba=b.dataset.a;desenhar()}});
+      c.querySelectorAll('.o-x').forEach(function(b){b.onclick=function(){ler();OF.splice(+b.closest('.sv-of').dataset.i,1);desenhar()}});
+      c.querySelectorAll('.e-x').forEach(function(b){b.onclick=function(){ler();D.estacoes.splice(+b.closest('.sv-es').dataset.i,1);desenhar()}});
+      c.querySelectorAll('.sv-sx').forEach(function(b){b.onclick=function(){ler();D.sabados.splice(+b.dataset.i,1);desenhar()}});
+      if($('svAddOf'))$('svAddOf').onclick=function(){ler();OF.push({id:'of'+Date.now().toString(36),ic:'livro',nome:'',quando:'',publico:'',vagas:10});desenhar()};
+      if($('svAddSab'))$('svAddSab').onclick=function(){ler();D.sabados.push('');desenhar()};
+      if($('svAddEs'))$('svAddEs').onclick=function(){ler();D.estacoes.push({tipo:'cabelo',nome:'',vagas:10});desenhar()};
+      $('svS').onclick=function(){ler();
+        if(OF.some(function(o){return !o.nome})){toast('Dê um nome a cada oficina');return}
+        if(D.estacoes.some(function(x){return !x.nome})){toast('Dê um nome a cada atendimento');return}
+        var usados={};D.estacoes.forEach(function(x){var k=x.tipo||'ferramenta',id=k,n=2;while(usados[id])id=k+(n++);usados[id]=1;x.id=id});
+        D.sabados=D.sabados.filter(Boolean).sort();
+        Promise.all([gravar('oficinas',{lista:OF}),gravar('degraca',D)]).then(function(ok){if(ok.every(Boolean)){toast('Salvo');fecharSheet();if(window.IPT_SERVIR)IPT_SERVIR.montar()}})};
+    }
+    desenhar();abrirSheet('sh-adm-sv');
+  }
+
+  // ---------- atividades das crianças ----------
+  var FAIXAS=[{k:'a',rotulo:'Crianças de 2 a 5 anos'},{k:'b',rotulo:'Crianças de 6 a 11 anos'}];
+  function atividadesEd(){
+    var s=sheet('sh-adm-atv','Atividades das crianças'),c=s.querySelector('.cs-corpo');
+    var L=JSON.parse(JSON.stringify(((C.atividades||{}).lista)||[]));
+    function hojeIso(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+    function ler(){[].forEach.call(c.querySelectorAll('.atv-w'),function(r){var x=L[+r.dataset.i];x.domingo=r.querySelector('.aw-d').value;x.ref=r.querySelector('.aw-r').value.trim();x.titulo=r.querySelector('.aw-t').value.trim();x.pais=r.querySelector('.aw-p').value.trim()})}
+    function arq(x,f){return (x.arquivos||[]).filter(function(a){return a.k===f.k})[0]}
+    function desenhar(){
+      L.sort(function(a,b){return (a.domingo||'')<(b.domingo||'')?-1:1});
+      var h='<p class="ld-obs">Material interno, para imprimir e distribuir na igreja. Aparece para a liderança na Minha área › Atividades para imprimir. Envie PDF ou imagem (até 10 MB) para cada faixa.</p>';
+      h+=L.map(function(x,i){var pas=x.domingo&&x.domingo<hojeIso();return '<div class="atv-w" data-i="'+i+'" style="background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:var(--sombra)'+(pas?';opacity:.6':'')+'">'+
+        '<div class="grupo" style="margin:0"><label>Domingo</label><input type="date" class="campo aw-d" value="'+e(x.domingo||'')+'"></div><div class="grupo" style="margin:8px 0 0"><label>Texto bíblico</label><input class="campo aw-r" value="'+e(x.ref||'')+'" placeholder="1 Timóteo 5.17-19"></div>'+
+        '<div class="grupo" style="margin:8px 0 0"><label>Título</label><input class="campo aw-t" value="'+e(x.titulo||'')+'" placeholder="Ex.: Jesus cuida da sua igreja"></div>'+
+        '<div class="grupo" style="margin:8px 0 0"><label>Recado para os pais (opcional)</label><textarea class="msg aw-p" style="min-height:60px">'+e(x.pais||'')+'</textarea></div>'+
+        FAIXAS.map(function(f){var a=arq(x,f);return '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--papel,#F4EFE6);border-radius:12px;padding:8px 10px"><span style="flex:1;font-size:14px"><b style="display:block;color:var(--v3)">'+f.rotulo+'</b><small style="color:var(--t2)">'+(a?'<a href="'+e(a.url)+'" target="_blank" rel="noopener">Arquivo enviado · abrir</a>':'Nenhum arquivo')+'</small></span>'+
+          '<label class="bt-s" style="cursor:pointer;min-height:40px;padding:0 12px;font-size:13px">'+(a?'Trocar':'Enviar')+'<input type="file" accept="application/pdf,image/jpeg,image/png" hidden class="aw-f" data-k="'+f.k+'"></label>'+(a?'<button class="bt-s aw-x" data-k="'+f.k+'" style="min-height:40px;padding:0 10px;font-size:13px" aria-label="Tirar arquivo">✕</button>':'')+'</div>'}).join('')+
+        '<button class="bt-s aw-del" style="width:100%;margin-top:8px;min-height:40px;font-size:13px">Apagar esta semana</button></div>'}).join('')||'<p class="ld-vazio">Nenhuma semana cadastrada.</p>';
+      h+='<button class="bt-s" id="awAdd" style="width:100%;margin-top:10px">+ Nova semana</button>';
+      if(window.CD_PER&&window.CD_INICIO)h+='<button class="bt-s" id="awSerie" style="width:100%;margin-top:8px">Criar as semanas até o fim de 1 Timóteo</button>';
+      h+='<button class="bt-p" id="awS" style="width:100%;margin-top:14px">Salvar</button>';
+      c.innerHTML='<div class="ld-form">'+h+'</div>';
+      [].forEach.call(c.querySelectorAll('.atv-w'),function(r){var i=+r.dataset.i,x=L[i];
+        r.querySelector('.aw-del').onclick=function(){ler();if(!confirm('Apagar a semana de '+(x.domingo||'?')+'?'))return;L.splice(i,1);desenhar()};
+        r.querySelectorAll('.aw-x').forEach(function(b){b.onclick=function(){ler();x.arquivos=(x.arquivos||[]).filter(function(a){return a.k!==b.dataset.k});desenhar()}});
+        r.querySelectorAll('.aw-f').forEach(function(inp){inp.onchange=function(){var f=this.files[0];if(!f)return;ler();if(f.size>10*1024*1024){toast('O arquivo passa de 10 MB');return}
+          var fx=FAIXAS.filter(function(z){return z.k===inp.dataset.k})[0],ext=f.type==='application/pdf'?'pdf':f.type==='image/png'?'png':'jpg';
+          var cam='atividades/'+(x.domingo||'sem-data')+'-'+(fx.k==='a'?'2a5':'6a11')+'-'+Date.now().toString(36)+'.'+ext;toast('Enviando…');
+          sb.storage.from('site').upload(cam,f,{contentType:f.type,upsert:true}).then(function(rr){if(rr.error)throw rr.error;var u=sb.storage.from('site').getPublicUrl(cam).data.publicUrl;
+            x.arquivos=(x.arquivos||[]).filter(function(a){return a.k!==fx.k});x.arquivos.push({k:fx.k,rotulo:fx.rotulo,sub:ext==='pdf'?'PDF para imprimir':'Imagem',url:u});
+            x.arquivos.sort(function(a,b){return a.k<b.k?-1:1});desenhar();toast('Arquivo enviado. Toque em Salvar.')}).catch(function(er){console.error(er);toast('Não deu para enviar o arquivo')})}});
+      });
+      $('awAdd').onclick=function(){ler();L.push({domingo:'',ref:'',titulo:'',pais:'',arquivos:[]});desenhar()};
+      if($('awSerie'))$('awSerie').onclick=function(){ler();var h0=hojeIso(),n=0;
+        CD_PER.forEach(function(p,k){var d=new Date(CD_INICIO.getTime()+(7*k-1)*864e5);var iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+          if(iso<h0||L.some(function(x){return x.domingo===iso}))return;L.push({domingo:iso,ref:p.ref.replace(/^1Tm /,'1 Timóteo '),titulo:'',pais:'',arquivos:[]});n++});
+        desenhar();toast(n?n+' semanas criadas. Agora é só enviar os arquivos.':'As semanas já estão criadas')};
+      $('awS').onclick=function(){ler();if(L.some(function(x){return !x.domingo})){toast('Escolha o domingo de cada semana');return}
+        gravar('atividades',{lista:L}).then(function(ok){if(ok){toast('Atividades salvas');fecharSheet();if(window.IPT_ATIVIDADES)IPT_ATIVIDADES.montar()}})};
+    }
+    desenhar();abrirSheet('sh-adm-atv');
   }
 
   // ---------- séries de pregações ----------

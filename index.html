@@ -166,7 +166,7 @@
             <p>Aulas e encontros para aprender, conviver e se sentir em casa. Escolha a sua e venha.</p>
           </div>
           <div id="listaOficinas"></div>
-          <div class="nota">As oficinas dependem da disponibilidade dos irmãos. Estas são de exemplo.</div>
+          <div class="nota">As oficinas dependem da disponibilidade dos irmãos que servem.</div>
         </div>
       </section>
       <section class="sec">
@@ -187,10 +187,10 @@
             <small>Um sábado por mês</small>
             <h2>De Graça</h2>
             <p>Uma manhã de cuidado para você e sua família. Venha, fique à vontade: é tudo de graça. Bom, quase tudo: o bazar tem preços camaradas.</p>
-            <span class="data"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sábado, 6 de março · 8h às 12h</span>
+            <span class="data"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dgData">Datas em breve</span></span>
           </div>
           <div id="listaEstacoes"></div>
-          <div class="nota">Atendimentos feitos por profissionais habilitados. Data, estações e vagas são de exemplo: o cronograma dos sábados entra aqui quando estiver definido.</div>
+          <div class="nota">Atendimentos feitos por profissionais habilitados.</div>
         </div>
       </section>
       <section class="sec surge" style="animation-delay:.08s">
@@ -513,7 +513,7 @@
 
       <div class="mu-lista">
         <button class="mu-item" onclick="mostrar('servir');aba('graca')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span><div><small>Servir</small><b>De Graça</b><span>Uma manhã de cuidado, uma vez por mês. Próxima data em breve.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
-        <button class="mu-item" onclick="mostrar('servir');aba('semana')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg></span><div><small>Oficinas</small><b>Inscrições abertas</b><span>Reforço escolar, violão, informática e mais.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="mu-item" onclick="mostrar('servir');aba('semana')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg></span><div><small>Oficinas</small><b id="muOfT">Novas oficinas em breve</b><span id="muOfS">Aulas e encontros semanais para a comunidade.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button class="mu-item" onclick="mostrar('obra')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><small>Reforma</small><b>Estamos em reforma</b><span>Veja o andamento e ore conosco.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <a class="mu-item" href="https://wa.me/5582996210019" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></span><div><small>Comunhão</small><b>Um PG perto de você</b><span>Quartas, 19h30, nas casas. Chame a gente para participar.</span></div><span class="ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></a>
         <div class="mu-item breve"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16z"/><path d="M12 4v16M9.5 20 12 14l2.5 6"/></svg></span><div><small>Ajuntamento</small><b>Acampamento</b><span>Em breve, mais informações.</span></div></div>
@@ -769,7 +769,7 @@
     <div class="alca"></div>
     <div id="ag-form">
       <h2 id="agTit">Agendar</h2>
-      <div class="sub">De Graça · sábado, 6 de março</div>
+      <div class="sub dg-sub">De Graça</div>
       <div class="grupo"><span class="tit">Horário</span><div class="horarios" id="agHorarios"></div></div>
       <form onsubmit="confirmarAgenda(event)">
         <div class="grupo"><label for="agNome">Nome e sobrenome</label><input class="campo" id="agNome" autocomplete="name" required></div>
@@ -793,7 +793,7 @@
     <div class="alca"></div>
     <div id="cr-form">
       <h2 id="crTit">Atividades para crianças</h2>
-      <div class="sub">De Graça · sábado, 6 de março. Assim a gente se prepara para receber cada uma. E se aparecer sem avisar, também será muito bem-vinda.</div>
+      <div class="sub"><span class="dg-sub">De Graça</span>. Assim a gente se prepara para receber cada uma. E se aparecer sem avisar, também será muito bem-vinda.</div>
       <form onsubmit="confirmarCriancas(event)" id="crForm">
         <div class="grupo"><span class="tit">Quantas crianças?</span>
           <div class="contador"><button type="button" aria-label="Menos" onclick="qtdCri(-1)">−</button><b id="crQtd">1</b><button type="button" aria-label="Mais" onclick="qtdCri(1)">+</button></div></div>
@@ -1082,6 +1082,10 @@
 <script src="js/presbiterio.js?v=29"></script>
 <script src="js/ofertas.js?v=29"></script>
 <script src="js/album.js?v=29"></script>
+<script src="js/reflexoes.js?v=29"></script>
+<script src="js/servir-dados.js?v=29"></script>
+<script src="js/calendario.js?v=29"></script>
+<script src="js/push.js?v=29"></script>
 <script src="js/pregacoes.js?v=29"></script>
 <script src="js/player.js?v=29"></script>
 <script src="js/lancar.js?v=29"></script>

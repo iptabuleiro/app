@@ -1,0 +1,95 @@
+// Notificações do app da IPT (Web Push).
+// POST {acao:"inscrever", sub, ua?}            → guarda a inscrição do aparelho (público)
+// POST {acao:"sair", endpoint}                  → remove a inscrição (público)
+// POST {acao:"enviar", id}      + x-segredo      → envia a notificação da fila para todos
+// POST {acao:"podcast"}         + x-segredo      → confere se há episódio novo no Spotify e põe na fila
+import webpush from "npm:web-push@3.6.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const PUB = Deno.env.get("VAPID_PUBLIC")!;
+const PRIV = Deno.env.get("VAPID_PRIVATE")!;
+const SEGREDO = Deno.env.get("PUSH_SEGREDO")!;
+webpush.setVapidDetails("mailto:conselho.1ipt@gmail.com", PUB, PRIV);
+const db = createClient(URL_, SR, { auth: { persistSession: false } });
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+const HOSTS = /^(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com|push\.services\.mozilla\.com)$/;
+
+function texto(s: string, n: number) { s = (s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+async function enviar(id: number) {
+  const { data: n } = await db.from("notificacoes").select("*").eq("id", id).maybeSingle();
+  if (!n || n.enviada_em) return { ok: true, pulou: true };
+  const payload = JSON.stringify({ titulo: texto(n.titulo, 80), corpo: texto(n.corpo || "", 180), url: n.url || "./", tag: n.tipo || "ipt" });
+  let ok = 0, fora = 0, de = 0;
+  for (;;) {
+    const { data: subs } = await db.from("push_inscricoes").select("endpoint,p256dh,auth").order("endpoint").range(de, de + 499);
+    if (!subs || !subs.length) break;
+    await Promise.all(subs.map(async (s) => {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 24 });
+        ok++;
+      } catch (e) {
+        const c = (e as { statusCode?: number }).statusCode;
+        if (c === 404 || c === 410) { fora++; await db.from("push_inscricoes").delete().eq("endpoint", s.endpoint); }
+      }
+    }));
+    if (subs.length < 500) break;
+    de += 500;
+  }
+  await db.from("notificacoes").update({ enviada_em: new Date().toISOString(), enviados: ok }).eq("id", id);
+  return { ok: true, enviados: ok, removidos: fora };
+}
+
+async function podcast() {
+  const { data: c } = await db.from("conteudo").select("chave,valor").in("chave", ["podcast", "podcast_ultimo"]);
+  const rss = c?.find((x) => x.chave === "podcast")?.valor?.rss;
+  const ultimo = c?.find((x) => x.chave === "podcast_ultimo")?.valor?.guid;
+  if (!rss || !/^https:\/\/(anchor\.fm|podcasters\.spotify\.com|creators\.spotify\.com)\//.test(rss)) return { ok: false, motivo: "sem rss" };
+  const xml = await (await fetch(rss)).text();
+  const item = xml.split(/<item[\s>]/)[1];
+  if (!item) return { ok: false, motivo: "rss vazio" };
+  const tira = (t: string) => (item.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1]?.replace(/<!\[CDATA\[|\]\]>/g, "").trim() || "";
+  const guid = tira("guid"), titulo = tira("title");
+  if (!guid || guid === ultimo) return { ok: true, novo: false };
+  await db.from("conteudo").upsert({ chave: "podcast_ultimo", valor: { guid, titulo }, atualizado_em: new Date().toISOString() });
+  if (!ultimo) return { ok: true, novo: false, primeiro: true }; // primeira conferência: só guarda
+  await db.from("notificacoes").insert({ chave: "pod:" + guid, tipo: "pregacao", titulo: "Nova pregação", corpo: titulo, url: "./#ouvir" });
+  return { ok: true, novo: true };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ erro: "método" }, 405);
+  let b: Record<string, any> = {};
+  try { b = await req.json(); } catch { return json({ erro: "json" }, 400); }
+  const interno = req.headers.get("x-segredo") === SEGREDO;
+  try {
+    if (b.acao === "inscrever") {
+      const s = b.sub || {};
+      let host = "";
+      try { host = new URL(s.endpoint).hostname; } catch { /* */ }
+      if (!HOSTS.test(host) || !s.keys?.p256dh || !s.keys?.auth) return json({ erro: "inscrição inválida" }, 400);
+      const { error } = await db.from("push_inscricoes").upsert({ endpoint: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth, ua: texto(b.ua || "", 200), atualizado_em: new Date().toISOString() });
+      return error ? json({ erro: "falhou" }, 500) : json({ ok: true });
+    }
+    if (b.acao === "sair") {
+      if (typeof b.endpoint === "string") await db.from("push_inscricoes").delete().eq("endpoint", b.endpoint);
+      return json({ ok: true });
+    }
+    if (!interno) return json({ erro: "proibido" }, 403);
+    if (b.acao === "enviar") return json(await enviar(Number(b.id)));
+    if (b.acao === "podcast") return json(await podcast());
+    return json({ erro: "ação" }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ erro: "interno" }, 500);
+  }
+});

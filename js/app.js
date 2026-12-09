@@ -75,16 +75,10 @@ var IC={
   graca:'<path d="M12 21V11"/><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 13c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/>'
 };
 var SETA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>'}
+function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(IC[k]||IC[String(k).replace(/\d+$/,'')]||IC.coracao)+'</svg>'}
 
 /* ===== De Graça ===== */
-var estacoes=[
-  {id:'cabelo',nome:'Corte de cabelo',vagas:12},
-  {id:'dente',nome:'Dentista · avaliação',vagas:3},
-  {id:'lei',nome:'Orientação jurídica',vagas:0},
-  {id:'bazar',nome:'Bazar',livre:true,txt:'O único que não é de graça: preços camaradas'},
-  {id:'kids',nome:'Atividades para crianças',aviso:true}
-];
+var estacoes=[]; // vêm da engrenagem › Oficinas e De Graça (js/servir-dados.js)
 function listarEstacoes(){
   document.getElementById('listaEstacoes').innerHTML=estacoes.map(function(e){
     var st=e.livre?'<span>'+(e.txt||'Aberto a todos, sem agendar')+'</span>':e.aviso?'<span>Toda criança é bem-vinda</span>':e.vagas>0?'<span class="vagas">'+e.vagas+' vagas</span>':'<span class="lot">Vagas esgotadas</span>';
@@ -95,13 +89,7 @@ function listarEstacoes(){
 listarEstacoes();
 
 /* ===== Oficinas semanais ===== */
-var oficinas=[
-  {id:'reforco',ic:'livro',nome:'Reforço escolar',quando:'Seg e qua · 15h às 16h30',publico:'Crianças de 6 a 12 anos',vagas:8,infantil:true,extra:['Matérias com mais dificuldade',['Português','Matemática','Ciências','Leitura','Inglês']]},
-  {id:'violao',ic:'musica',nome:'Aula de violão',quando:'Ter · 19h',publico:'A partir de 12 anos',vagas:5,nasc:true,extra:['Você já toca?',['Nunca toquei','Um pouco','Tenho violão']]},
-  {id:'info',ic:'pc',nome:'Informática básica',quando:'Qui · 19h',publico:'Jovens e adultos',vagas:10,extra:['Já usa computador?',['Ainda não','Um pouco','Uso bem']]},
-  {id:'culinaria',ic:'panela',nome:'Culinária',quando:'Sex · 15h',publico:'Adultos',vagas:0},
-  {id:'manual',ic:'mao',nome:'Trabalhos manuais',quando:'Qua · 9h',publico:'Adultos',vagas:12}
-];
+var oficinas=[]; // vêm da engrenagem › Oficinas e De Graça (js/servir-dados.js)
 function listarOficinas(){
   document.getElementById('listaOficinas').innerHTML=oficinas.map(function(o){
     var ok=o.vagas>0;
@@ -167,7 +155,7 @@ ligarZap(document.getElementById('sh-agendar'));
 function confirmarAgenda(e){e.preventDefault();if(document.getElementById('agBtn').disabled)return;
   estEsc.vagas--;listarEstacoes();
   document.getElementById('tkEst').textContent=estEsc.nome;
-  document.getElementById('tkHora').textContent='Sábado, 6 de março · '+horaEsc;
+  document.getElementById('tkHora').textContent=(window.dgQuando?dgQuando():'Sábado')+' · '+horaEsc;
   document.getElementById('ag-form').hidden=true;document.getElementById('ag-ok').hidden=false;sheetAberta.scrollTop=0}
 
 /* ===== Área de membros ===== */
@@ -219,7 +207,7 @@ ligarZap(document.getElementById('sh-criancas'));
 function abrirCriancas(){crQ=1;document.getElementById('crIdades').innerHTML='';desenharIdades();abrirSheet('sh-criancas')}
 function confirmarCriancas(e){e.preventDefault();if(document.getElementById('crBtn').disabled)return;
   var ids=[].map.call(document.querySelectorAll('#crIdades .cri'),function(r){return r.querySelector('input').value.trim().split(' ')[0]+', '+r.querySelector('select').value});
-  document.getElementById('crResumo').textContent=ids.join(' · ')+'. Esperamos vocês no sábado, 6 de março. A equipe pode falar com você pelo WhatsApp.';
+  document.getElementById('crResumo').textContent=ids.join(' · ')+'. Esperamos vocês no '+(window.dgQuando?dgQuando().toLowerCase():'próximo De Graça')+'. A equipe pode falar com você pelo WhatsApp.';
   document.getElementById('cr-form').hidden=true;document.getElementById('cr-ok').hidden=false;sheetAberta.scrollTop=0}
 
 /* ===== Cadastro para servir ===== */
@@ -375,11 +363,11 @@ document.querySelectorAll('#orComp button').forEach(function(b){b.addEventListen
 /* ===== Mural ===== */
 var agenda=[
  ['Domingo',[['9h30','Culto',''],['10h50','Escola Bíblica',''],['18h','Culto','']]],
- ['Segunda',[['15h','Reforço escolar','Oficina · crianças de 6 a 12 anos']]],
- ['Terça',[['19h','Aula de violão','Oficina']]],
- ['Quarta',[['9h','Trabalhos manuais','Oficina'],['15h','Reforço escolar','Oficina'],['19h30','Pequenos grupos','Nas casas']]],
- ['Quinta',[['19h','Informática básica','Oficina']]],
- ['Sexta',[['15h','Culinária','Oficina']]],
+ ['Segunda',[]],
+ ['Terça',[]],
+ ['Quarta',[['19h30','Pequenos grupos','Nas casas']]],
+ ['Quinta',[]],
+ ['Sexta',[]],
  ['Sábado',[]]
 ];
 function montarAgenda(){var hoje=new Date().getDay();document.getElementById('muSemana').innerHTML=agenda.map(function(d,i){

@@ -63,10 +63,10 @@
     return salvar('servir',{nome:v('cvNome'),whatsapp:v('cvZap'),email:v('cvEmail'),frente:(m&&m[3])||(window.cvAtual&&cvAtual.tipo)||null,sobre:v('cvMsg')||null,disponibilidade:{dias:on('#cvDisp'),turnos:on('#cvTurno')}})});
   embrulhar('confirmarCriancas',function(){if(document.getElementById('crBtn').disabled)return Promise.resolve(false);
     var cs=[].map.call(document.querySelectorAll('#crIdades .cri'),function(r){return {nome:r.querySelector('input').value.trim(),idade:r.querySelector('select').value}});
-    return salvar('inscricoes',{tipo:'criancas',atividade:'De Graça',nome:v('crNome'),whatsapp:v('crZap'),email:v('crEmail'),dados:{criancas:cs,quando:'Sábado, 6 de março'}})});
+    return salvar('inscricoes',{tipo:'criancas',atividade:'De Graça',nome:v('crNome'),whatsapp:v('crZap'),email:v('crEmail'),dados:{criancas:cs,quando:(window.dgQuando?dgQuando():'')}})});
   embrulhar('confirmarAgenda',function(){if(document.getElementById('agBtn').disabled)return Promise.resolve(false);
     var est=window.estEsc||{},h=window.horaEsc||'';
-    return salvar('inscricoes',{tipo:'de_graca',atividade:'De Graça'+(est.nome?' · '+est.nome:''),nome:v('agNome'),whatsapp:v('agZap'),email:v('agEmail'),dados:{estacao:est.nome||null,horario:h,quando:'Sábado, 6 de março'+(h?' · '+h:'')}})});
+    return salvar('inscricoes',{tipo:'de_graca',atividade:'De Graça'+(est.nome?' · '+est.nome:''),nome:v('agNome'),whatsapp:v('agZap'),email:v('agEmail'),dados:{estacao:est.nome||null,horario:h,quando:(window.dgQuando?dgQuando():'')+(h?' · '+h:'')}})});
   embrulhar('confirmarOficina',function(){if(document.getElementById('ofBtn').disabled)return Promise.resolve(false);
     var of=window.ofEsc||{},d={quando:of.quando||null};
     document.querySelectorAll('#ofCampos input,#ofCampos select').forEach(function(i){if(i.id&&i.id!=='fEmail')d[i.id]=i.value.trim()});
