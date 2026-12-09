@@ -34,6 +34,17 @@ drop policy if exists notificacoes_aviso on public.notificacoes;
 create policy notificacoes_aviso on public.notificacoes for insert to authenticated
   with check ((public.e_admin() or public.e_conselho()) and tipo = 'aviso');
 
+-- chaves do Web Push (no Vault: vapid_publica, vapid_privada, push_segredo), só para a função de envio
+create or replace function public.push_config() returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object(
+    'pub', (select decrypted_secret from vault.decrypted_secrets where name = 'vapid_publica'),
+    'priv', (select decrypted_secret from vault.decrypted_secrets where name = 'vapid_privada'),
+    'segredo', (select decrypted_secret from vault.decrypted_secrets where name = 'push_segredo'));
+$$;
+revoke all on function public.push_config() from public, anon, authenticated;
+grant execute on function public.push_config() to service_role;
+
 -- chama a função de envio
 create or replace function public.push_chamar(corpo jsonb) returns void
 language plpgsql security definer set search_path = public as $$
@@ -138,6 +149,12 @@ end $$;
 drop trigger if exists notif_conteudo on public.conteudo;
 create trigger notif_conteudo after insert or update of valor on public.conteudo
   for each row execute function public.notif_conteudo();
+
+-- pastor e presbíteros também abrem oficinas e marcam o De Graça (a partir dos voluntários do painel)
+drop policy if exists conteudo_conselho_servir on public.conteudo;
+create policy conteudo_conselho_servir on public.conteudo for all to authenticated
+  using (public.e_conselho() and chave in ('oficinas','degraca','atividades'))
+  with check (public.e_conselho() and chave in ('oficinas','degraca','atividades'));
 
 -- calendário oficial da IPB (avisa no dia, às 8h de Maceió)
 create table if not exists public.calendario (

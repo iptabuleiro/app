@@ -8,11 +8,18 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const PUB = Deno.env.get("VAPID_PUBLIC")!;
-const PRIV = Deno.env.get("VAPID_PRIVATE")!;
-const SEGREDO = Deno.env.get("PUSH_SEGREDO")!;
-webpush.setVapidDetails("mailto:conselho.1ipt@gmail.com", PUB, PRIV);
 const db = createClient(URL_, SR, { auth: { persistSession: false } });
+// chaves guardadas no Vault do banco (função push_config, só para o service role)
+let SEGREDO = "";
+let pronto: Promise<void> | null = null;
+function config() {
+  if (!pronto) pronto = db.rpc("push_config").then(({ data, error }) => {
+    if (error || !data) { pronto = null; throw error || new Error("sem config"); }
+    webpush.setVapidDetails("mailto:conselho.1ipt@gmail.com", data.pub, data.priv);
+    SEGREDO = data.segredo;
+  });
+  return pronto;
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -70,8 +77,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erro: "método" }, 405);
   let b: Record<string, any> = {};
   try { b = await req.json(); } catch { return json({ erro: "json" }, 400); }
-  const interno = req.headers.get("x-segredo") === SEGREDO;
   try {
+    await config();
+    const interno = !!SEGREDO && req.headers.get("x-segredo") === SEGREDO;
     if (b.acao === "inscrever") {
       const s = b.sub || {};
       let host = "";

@@ -6,7 +6,7 @@ create table if not exists public.reflexoes (
   titulo text not null check (char_length(titulo) between 3 and 140),
   referencia text check (referencia is null or char_length(referencia) <= 80),
   texto text not null check (char_length(texto) between 20 and 20000),
-  autor uuid not null default auth.uid() references auth.users(id) on delete set null,
+  autor uuid default auth.uid() references auth.users(id) on delete set null,
   autor_nome text not null check (char_length(autor_nome) between 2 and 80),
   autor_cargo text check (autor_cargo is null or autor_cargo in ('Pr.','Presb.','Diác.')),
   status text not null default 'pendente' check (status in ('pendente','publicada','devolvida')),
@@ -47,7 +47,7 @@ begin
   if not public.e_conselho() then
     new.revisado_por := case when tg_op = 'UPDATE' then old.revisado_por else null end;
     new.nota_revisao := case when tg_op = 'UPDATE' then old.nota_revisao else null end;
-    new.autor_cargo := case when tg_op = 'UPDATE' then old.autor_cargo else null end;
+    new.autor_cargo := case when tg_op = 'UPDATE' then old.autor_cargo when public.meu_papel()::text = 'diacono' then 'Diác.' else null end;
     if tg_op = 'UPDATE' then new.autor := old.autor; new.autor_nome := old.autor_nome; end if;
   end if;
   if new.status = 'publicada' and (tg_op = 'INSERT' or old.status <> 'publicada') then

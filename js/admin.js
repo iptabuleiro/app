@@ -182,6 +182,8 @@
     abrirSheet('sh-adm-pl');
   }
 
+  window.IPT_ADM_SERVIR=function(pre){if(!admin()&&!((window.IPT_AUTH||{}).perfil&&['pastor','presbitero'].indexOf(IPT_AUTH.perfil.papel)>=0)){toast('Só o pastor, os presbíteros e os admins abrem oficinas');return}servirEd(pre)};
+
   // ---------- aviso manual ----------
   function avisoEd(){
     var s=sheet('sh-adm-av','Enviar aviso'),c=s.querySelector('.cs-corpo');
@@ -199,10 +201,26 @@
   // ---------- oficinas e De Graça ----------
   var ICONES_OF=[['livro','Livro'],['musica','Música'],['pc','Computador'],['panela','Cozinha'],['mao','Trabalhos manuais'],['mic','Microfone'],['camera','Câmera'],['ferramenta','Ferramenta'],['coracao','Coração']];
   var ICONES_DG=[['cabelo','Corte de cabelo'],['dente','Dentista'],['lei','Jurídico'],['bazar','Bazar'],['kids','Crianças'],['coracao','Saúde'],['orar','Oração'],['ferramenta','Outros']];
-  function servirEd(){
+  function servirEd(pre){
     var s=sheet('sh-adm-sv','Oficinas e De Graça'),c=s.querySelector('.cs-corpo');
     var OF=JSON.parse(JSON.stringify(((C.oficinas||{}).lista)||[])),D=JSON.parse(JSON.stringify(C.degraca||{}));D.sabados=D.sabados||[];D.estacoes=D.estacoes||[];D.horario=D.horario||'8h às 12h';
-    var aba='of';
+    var aba='of',avisos=[];
+    if(pre&&pre.tipo==='oficina'){OF.push({id:'of'+Date.now().toString(36),ic:'livro',nome:pre.nome||'',quando:'',publico:'',vagas:10,resp:pre.resp||''})}
+    if(pre&&pre.tipo==='degraca'){aba='dg';D.estacoes.push({tipo:'ferramenta',nome:pre.nome||'',vagas:10,resp:pre.resp||''})}
+    function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+    function br(iso){return iso?iso.split('-').reverse().slice(0,2).join('/'):''}
+    // aviso de mudança (cancelada, adiada, encerrada): fica no cartão e vai como notificação ao salvar
+    function mudanca(alvo,cb){
+      var box=document.createElement('div');box.className='sv-mud';box.style.cssText='background:var(--papel,#F4EFE6);border-radius:12px;padding:10px;margin-top:8px';
+      box.innerHTML='<div class="grupo" style="margin:0"><label>O que mudou</label><select class="campo m-t">'+alvo.opcoes.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></div>'+
+        '<div class="grupo" style="margin:8px 0 0"><label class="m-dl">'+alvo.rotData+'</label><input type="date" class="campo m-d"></div>'+
+        '<div class="grupo" style="margin:8px 0 0"><label>Recado (opcional)</label><input class="campo m-x" maxlength="120" placeholder="Ex.: Por causa da chuva"></div>'+
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="bt-p m-ok" style="flex:1;min-height:42px">Confirmar</button><button class="bt-s m-no" style="flex:1;min-height:42px">Cancelar</button></div><p class="ld-obs" style="margin:6px 0 0">Quem ativou os avisos recebe a notificação quando você tocar em Salvar.</p>';
+      box.querySelector('.m-no').onclick=function(){box.remove()};
+      box.querySelector('.m-ok').onclick=function(){var t=box.querySelector('.m-t').value,d=box.querySelector('.m-d').value,x=box.querySelector('.m-x').value.trim();
+        if(alvo.precisaData(t)&&!d){toast('Escolha a data');return}cb(t,d,x)};
+      return box;
+    }
     function sel(op,v,cl){return '<select class="campo '+cl+'">'+op.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
     function ler(){
       [].forEach.call(c.querySelectorAll('.sv-of'),function(r){var o=OF[+r.dataset.i];o.nome=r.querySelector('.o-n').value.trim();o.quando=r.querySelector('.o-q').value.trim();o.publico=r.querySelector('.o-p').value.trim();o.vagas=Math.max(0,parseInt(r.querySelector('.o-v').value,10)||0);o.ic=r.querySelector('.o-i').value;o.infantil=r.querySelector('.o-c').checked});
@@ -218,13 +236,16 @@
             '<div class="grupo" style="margin:8px 0 0"><label>Para quem</label><input class="campo o-p" value="'+e(o.publico||'')+'" placeholder="Ex.: Crianças de 6 a 12 anos"></div>'+
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div class="grupo" style="margin:0"><label>Vagas</label><input class="campo o-v" type="number" min="0" value="'+(o.vagas==null?10:o.vagas)+'"></div><div class="grupo" style="margin:0"><label>Ícone</label>'+sel(ICONES_OF,o.ic,'o-i')+'</div></div>'+
             '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" class="o-c"'+(o.infantil?' checked':'')+'> Inscrição de criança (pede responsável e ano escolar)</label>'+
-            '<button class="bt-s o-x" style="width:100%;margin-top:8px;min-height:40px;font-size:13px">Tirar esta oficina</button></div>'}).join('')||'<p class="ld-vazio">Nenhuma oficina aberta.</p>')+
+            (o.resp?'<p class="ld-obs" style="margin:8px 0 0">Conduzida por <b>'+e(o.resp)+'</b> (só a liderança vê)</p>':'')+
+            (o.aviso&&o.aviso.data>=hoje()?'<p class="ld-obs" style="margin:8px 0 0;color:var(--tijolo,#B5653F)"><b>Aviso no app:</b> '+e(o.aviso.texto)+'</p>':'')+
+            '<div style="display:flex;gap:8px;margin-top:8px"><button class="bt-s o-m" style="flex:1;min-height:40px;font-size:13px">Avisar mudança</button><button class="bt-s o-x" style="flex:1;min-height:40px;font-size:13px">Tirar esta oficina</button></div></div>'}).join('')||'<p class="ld-vazio">Nenhuma oficina aberta.</p>')+
           '<button class="bt-s" id="svAddOf" style="width:100%;margin-top:10px">+ Nova oficina</button>';
       }else{
         h+='<p class="ld-obs">Marque os sábados do semestre. O app mostra sempre o próximo e libera o agendamento dos atendimentos abaixo.</p>'+
           '<div class="grupo"><label for="svHor">Horário</label><input class="campo" id="svHor" value="'+e(D.horario)+'"></div>'+
           '<label style="display:block;font-weight:700;margin-top:6px">Sábados</label>'+
-          (D.sabados.map(function(x,i){return '<div style="display:flex;gap:8px;margin-top:6px"><input type="date" class="campo sv-sab" value="'+e(x)+'" style="flex:1"><button class="bt-s sv-sx" data-i="'+i+'" aria-label="Tirar sábado" style="min-width:44px">✕</button></div>'}).join('')||'<p class="ld-vazio">Nenhum sábado marcado.</p>')+
+          (D.sabados.map(function(x,i){return '<div class="sv-sabl" data-i="'+i+'"><div style="display:flex;gap:8px;margin-top:6px"><input type="date" class="campo sv-sab" value="'+e(x)+'" style="flex:1">'+(x&&x>=hoje()?'<button class="bt-s sv-sm" data-i="'+i+'" style="min-height:44px;padding:0 10px;font-size:13px">Mudança</button>':'')+'<button class="bt-s sv-sx" data-i="'+i+'" aria-label="Tirar sábado" style="min-width:44px">✕</button></div></div>'}).join('')||'<p class="ld-vazio">Nenhum sábado marcado.</p>')+
+          (D.aviso&&D.aviso.ate>=hoje()?'<p class="ld-obs" style="color:var(--tijolo,#B5653F)"><b>Aviso no app:</b> '+e(D.aviso.texto)+' <button class="link-termo" id="svTiraAv">tirar</button></p>':'')+
           '<button class="bt-s" id="svAddSab" style="width:100%;margin-top:8px">+ Sábado</button>'+
           '<label style="display:block;font-weight:700;margin-top:16px">Atendimentos do dia</label>'+
           (D.estacoes.map(function(x,i){var m=x.livre?'livre':x.aviso?'criancas':'agendar';return '<div class="sv-es" data-i="'+i+'" style="background:#fff;border-radius:16px;padding:12px;margin-top:8px;box-shadow:var(--sombra)">'+
@@ -240,6 +261,17 @@
       c.querySelectorAll('.o-x').forEach(function(b){b.onclick=function(){ler();OF.splice(+b.closest('.sv-of').dataset.i,1);desenhar()}});
       c.querySelectorAll('.e-x').forEach(function(b){b.onclick=function(){ler();D.estacoes.splice(+b.closest('.sv-es').dataset.i,1);desenhar()}});
       c.querySelectorAll('.sv-sx').forEach(function(b){b.onclick=function(){ler();D.sabados.splice(+b.dataset.i,1);desenhar()}});
+      c.querySelectorAll('.o-m').forEach(function(b){b.onclick=function(){var r=b.closest('.sv-of');if(r.querySelector('.sv-mud'))return;ler();var o=OF[+r.dataset.i];
+        r.appendChild(mudanca({opcoes:[['sem','Não haverá numa data'],['adiada','Adiada para outra data'],['fim','Encerrada']],rotData:'Data',precisaData:function(t){return t!=='fim'}},function(t,d,x){
+          var txt=t==='sem'?'Não haverá '+o.nome+' em '+br(d)+'.':t==='adiada'?o.nome+' foi adiada para '+br(d)+'.':o.nome+' foi encerrada.';if(x)txt+=' '+x;
+          avisos.push({titulo:t==='fim'?'Oficina encerrada':'Mudança na oficina',corpo:txt,url:'./#servir'});
+          if(t==='fim')OF.splice(+r.dataset.i,1);else o.aviso={texto:txt,data:d};desenhar();toast('Aviso pronto. Toque em Salvar para enviar.')}))}});
+      c.querySelectorAll('.sv-sm').forEach(function(b){b.onclick=function(){var r=b.closest('.sv-sabl');if(r.querySelector('.sv-mud'))return;ler();var i=+b.dataset.i,dia=D.sabados[i];
+        r.appendChild(mudanca({opcoes:[['cancelado','Cancelado'],['adiado','Adiado para outra data']],rotData:'Nova data (se adiado)',precisaData:function(t){return t==='adiado'}},function(t,d,x){
+          var txt=t==='cancelado'?'O De Graça de '+br(dia)+' foi cancelado.':'O De Graça de '+br(dia)+' foi adiado para '+br(d)+'.';if(x)txt+=' '+x;
+          avisos.push({titulo:'Mudança no De Graça',corpo:txt,url:'./#servir'});
+          if(t==='cancelado')D.sabados.splice(i,1);else D.sabados[i]=d;D.aviso={texto:txt,ate:t==='adiado'?d:dia};desenhar();toast('Aviso pronto. Toque em Salvar para enviar.')}))}});
+      if($('svTiraAv'))$('svTiraAv').onclick=function(){ler();delete D.aviso;desenhar()};
       if($('svAddOf'))$('svAddOf').onclick=function(){ler();OF.push({id:'of'+Date.now().toString(36),ic:'livro',nome:'',quando:'',publico:'',vagas:10});desenhar()};
       if($('svAddSab'))$('svAddSab').onclick=function(){ler();D.sabados.push('');desenhar()};
       if($('svAddEs'))$('svAddEs').onclick=function(){ler();D.estacoes.push({tipo:'cabelo',nome:'',vagas:10});desenhar()};
@@ -248,7 +280,10 @@
         if(D.estacoes.some(function(x){return !x.nome})){toast('Dê um nome a cada atendimento');return}
         var usados={};D.estacoes.forEach(function(x){var k=x.tipo||'ferramenta',id=k,n=2;while(usados[id])id=k+(n++);usados[id]=1;x.id=id});
         D.sabados=D.sabados.filter(Boolean).sort();
-        Promise.all([gravar('oficinas',{lista:OF}),gravar('degraca',D)]).then(function(ok){if(ok.every(Boolean)){toast('Salvo');fecharSheet();if(window.IPT_SERVIR)IPT_SERVIR.montar()}})};
+        Promise.all([gravar('oficinas',{lista:OF}),gravar('degraca',D)]).then(function(ok){if(!ok.every(Boolean))return;
+          var t=Date.now();avisos.forEach(function(a,k){sb.from('notificacoes').insert({chave:'aviso:'+t+':'+k,tipo:'aviso',titulo:a.titulo,corpo:a.corpo,url:a.url}).then(function(r){if(r.error)console.error(r.error)})});
+          if(pre&&pre.servirId)sb.from('servir').update({status:'servindo'}).eq('id',pre.servirId).then(function(){});
+          toast(avisos.length?'Salvo e aviso enviado':'Salvo');avisos=[];fecharSheet();if(window.IPT_SERVIR)IPT_SERVIR.montar()})};
     }
     desenhar();abrirSheet('sh-adm-sv');
   }
