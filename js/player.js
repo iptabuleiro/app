@@ -53,20 +53,32 @@
 
   // ---------- YouTube (músicas e pregações só em vídeo) ----------
   var ytApi=null;
-  function api(){if(!ytApi)ytApi=new Promise(function(ok){if(window.YT&&YT.Player)return ok();var ant=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(ant)try{ant()}catch(x){}ok()};var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)});return ytApi}
+  function api(){if(!ytApi)ytApi=new Promise(function(ok,falha){if(window.YT&&YT.Player)return ok();var ant=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(ant)try{ant()}catch(x){}ok()};
+    // se o YouTube demorar, confere se já carregou por outro caminho ou desiste para o player simples
+    var n=0,t=setInterval(function(){n++;if(window.YT&&YT.Player&&YT.loaded){clearInterval(t);ok()}else if(n>=16){clearInterval(t);falha(new Error('api'))}},500);
+    var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=function(){clearInterval(t);falha(new Error('script'))};document.head.appendChild(s)});return ytApi}
+  // player simples (sem a API): o vídeo do YouTube embutido, tocado pelo toque da pessoa
+  var simples=false;
+  function embutir(o){simples=true;ytPronto=false;yt=null;ytConteudo=o.video?'v:'+o.video:'p:'+o.playlist;
+    var src=o.video?'https://www.youtube.com/embed/'+o.video+'?playsinline=1&rel=0':'https://www.youtube.com/embed/videoseries?list='+o.playlist+'&playsinline=1&rel=0';
+    $('ptYT').innerHTML='<iframe src="'+src+'" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';dica(true)}
   // cria o player do YouTube já com o conteúdo, sem tocar (no iPhone o primeiro play é um toque no vídeo)
   function prepararYT(o){
     var chave=o.video?'v:'+o.video:'p:'+o.playlist;
     if(yt&&ytPronto&&ytConteudo===chave)return Promise.resolve();
-    return api().then(function(){return new Promise(function(ok){
+    if(simples){if(ytConteudo!==chave)embutir(o);return Promise.reject(new Error('simples'))}
+    if(prepararYT.p&&prepararYT.k===chave)return prepararYT.p;
+    prepararYT.k=chave;
+    return prepararYT.p=api().then(function(){return new Promise(function(ok,falha){
       if(yt&&ytPronto){ytConteudo=chave;if(o.video)yt.cueVideoById(o.video);else yt.cuePlaylist({list:o.playlist,listType:'playlist'});ok();return}
       var box=$('ptYT');box.innerHTML='<div id="ptYTi"></div>';
       var pv={playsinline:1,rel:0,modestbranding:1,origin:location.origin};if(o.playlist){pv.listType='playlist';pv.list=o.playlist}
+      var limite=setTimeout(function(){if(!ytPronto)falha(new Error('pronto'))},8000);
       yt=new YT.Player('ptYTi',{width:'100%',height:'100%',videoId:o.video||undefined,playerVars:pv,events:{
-        onReady:function(){ytPronto=true;ytConteudo=chave;try{yt.setPlaybackRate(vel)}catch(x){}ok()},
+        onReady:function(){clearTimeout(limite);ytPronto=true;ytConteudo=chave;try{yt.setPlaybackRate(vel)}catch(x){}ok()},
         onStateChange:function(ev){if(ev.data===1){ytTocou=true;dica(false);if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
         onError:function(){toast('O YouTube não deixou tocar este vídeo aqui.')}}});
-    })});
+    })}).catch(function(er){console.warn('YouTube API',er);prepararYT.p=null;embutir(o);throw er});
   }
   function tituloYT(){if(modo==='audio'||!yt||!ytPronto)return;try{var d=yt.getVideoData();if(d&&d.title){var f=$('faixa');if(f)f.textContent=d.title;var t=$('ptT');if(t)t.textContent=d.title;sessaoYT(d.title)}}catch(x){}}
   function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}}
@@ -76,7 +88,7 @@
   function tocarYT(o){
     guardaPos();au.pause();modo=o.playlist?'musica':'video';atual=o.playlist?MUSICA:{chave:'yt:'+o.video,titulo:o.titulo,ref:o.sub||'',partes:[],capa:'https://i.ytimg.com/vi/'+o.video+'/hqdefault.jpg'};
     rotulos();abrirTela();
-    prepararYT(o).then(function(){try{yt.playVideo()}catch(x){}setTimeout(function(){if(!ytToca())dica(true)},1300)}).catch(function(){toast('Não conseguimos abrir o YouTube agora.')});
+    prepararYT(o).then(function(){try{yt.playVideo()}catch(x){}setTimeout(function(){if(!ytToca())dica(true)},1300)}).catch(function(){});
   }
   function tocarMusicas(){var pl=playlist();if(!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}tocarYT({playlist:pl})}
   window.tocarMusicas=tocarMusicas;
@@ -104,7 +116,7 @@
   function tocar(forcar){
     if(modo!=='audio'){
       var pl=playlist();if(modo==='musica'&&!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}
-      if(!yt||!ytPronto||!ytTocou){abrirTela();var o=modo==='musica'?{playlist:pl}:{video:atual.chave.slice(3)};prepararYT(o).then(function(){try{yt.playVideo()}catch(x){}setTimeout(function(){if(!ytToca())dica(true)},1300)});return}
+      if(!yt||!ytPronto||!ytTocou){abrirTela();var o=modo==='musica'?{playlist:pl}:{video:atual.chave.slice(3)};prepararYT(o).then(function(){try{yt.playVideo()}catch(x){}setTimeout(function(){if(!ytToca())dica(true)},1300)}).catch(function(){});return}
       var on=ytToca();if(forcar===true||(!on&&forcar!==false))yt.playVideo();else yt.pauseVideo();setTimeout(estado,300);return}
     if(!atual)return abrirTela();
     if(forcar===false||(forcar!==true&&!au.paused)){au.pause();guardaPos()}else{var p=au.play();if(p&&p.catch)p.catch(function(){})}
@@ -175,7 +187,7 @@
     estado();tela();desenharLista();
   }
   function abrirTela(){if(window.abrirSheet&&!T.classList.contains('on'))abrirSheet('sh-tocando');if(!L.pronta)carregarLista();desenharTela();
-    if(modo==='musica'&&playlist())prepararYT({playlist:playlist()}).then(function(){tituloYT();if(!ytTocou)setTimeout(function(){if(!ytToca())dica(true)},400)})}
+    if(modo==='musica'&&playlist())prepararYT({playlist:playlist()}).then(function(){tituloYT();if(!ytTocou)setTimeout(function(){if(!ytToca())dica(true)},400)}).catch(function(){})}
   window.abrirTocando=abrirTela;
   function linha(x){return '<button class="pt-l'+(atual&&atual.chave===x.chave?' on':'')+'" data-k="'+e(x.chave)+'"><span class="cp'+(x.capa?' img" style="background-image:url(\''+e(x.capa)+'\')':'')+'"></span><span><b>'+e(x.titulo)+'</b><small>'+[x.ref,x.data?x.data.split('-').reverse().join('/'):'',x.dur?tempo(x.dur):''].filter(Boolean).join(' · ')+'</small></span><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">'+PLAY+'</svg></span></button>'}
   function liga(box,detalhe){box.querySelectorAll('.pt-l').forEach(function(b){var it=function(){return L.lista.filter(function(x){return x.chave===b.dataset.k})[0]};
