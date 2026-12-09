@@ -2,7 +2,7 @@
    O endereço acompanha a navegação; quem abre o link cai direto na página. */
 (function(){
   var BASE=location.origin+location.pathname;
-  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',album:'Álbuns da IPT'};
+  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro · IPT',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',album:'Álbuns da IPT'};
   var SUBS={quem:'qsAba',ouvir:'ovAba',mural:'muAba',servir:'aba'};
   var FOLHAS={oracao:['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir']};
   var cur={v:'inicio',sub:null,folha:null,extra:null},indo=false,ROTAS={};
@@ -51,7 +51,7 @@
     return t;
   }
   function compartilhar(){
-    var url=BASE+'#'+rota(),t=titulo(),txt=t+' · Igreja Presbiteriana do Tabuleiro';
+    var url=BASE+'#'+rota(),t=titulo(),txt=/Presbiteriana do Tabuleiro/.test(t)?t:t+' · Igreja Presbiteriana do Tabuleiro';
     if(navigator.share){navigator.share({title:t,text:txt,url:url}).catch(function(){});return}
     var ok=function(){toast('Link copiado. É só colar na conversa.')};
     try{navigator.clipboard.writeText(url).then(ok,function(){prompt('Copie o link:',url)})}catch(e){prompt('Copie o link:',url)}
