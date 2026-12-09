@@ -837,12 +837,8 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .chips.grade.uma{grid-template-columns:1fr}
 .chips.grade.uma button{text-align:left;padding:10px 14px}
 
-/* marca d'água da tulipa nos cartões do Mural */
-#v-mural .mu-item,#v-mural .mu-dest{position:relative;overflow:hidden;isolation:isolate}
-#v-mural .mu-item::after{content:'';position:absolute;right:-18px;bottom:-26px;width:96px;height:96px;background:url(../assets/tulipa-cores.png) center/contain no-repeat;opacity:.09;transform:rotate(-14deg);pointer-events:none;z-index:-1}
-#v-mural .mu-item:nth-child(even)::after{right:auto;left:auto;right:-10px;bottom:-30px;transform:rotate(12deg)}
-#v-mural .mu-item.breve::after{opacity:.05}
-#v-mural .mu-dest::after{content:'';position:absolute;right:-26px;bottom:-34px;width:150px;height:150px;background:url(../assets/tulipa-branca.png) center/contain no-repeat;opacity:.1;transform:rotate(-10deg);pointer-events:none}
+/* sem marcas d'água de tulipa nos cartões */
+.tul,.verso .marca,.gr-folha{display:none!important}
 
 /* grade do Início: coluna da esquerda em degradê verde, da direita em degradê claro (fotos ficam como estão) */
 .b-esq{color:#fff}.b-esq .ico{background:rgba(255,255,255,.14);color:#fff}.b-esq span{color:rgba(255,255,255,.82)}.b-esq small{color:#9FE0BE}
