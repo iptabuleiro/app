@@ -63,7 +63,7 @@
 
   // cartão no Início (some quando ativa ou quando a pessoa fecha)
   function desenharCard(){
-    var home=document.querySelector('#inicio .cd-home');if(!home)return;
+    var home=document.querySelector('#v-inicio .cd-home');if(!home)return;
     var c=$('puCard');
     var mostrar=!ativo()&&ls('ipt_push_fechou')!=='1'&&!(suporta()&&Notification.permission==='denied');
     if(!mostrar){if(c)c.remove();return}
