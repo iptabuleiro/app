@@ -63,3 +63,6 @@ create trigger reflexoes_antes before insert or update on public.reflexoes
 update storage.buckets
   set allowed_mime_types = array['image/jpeg','image/png','image/webp','application/pdf']
   where id = 'site';
+
+grant select, insert, update, delete on public.reflexoes to authenticated, service_role;
+grant select on public.reflexoes to anon;

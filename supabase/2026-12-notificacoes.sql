@@ -224,3 +224,11 @@ revoke all on function public.notif_calendario_hoje() from public, anon, authent
 select cron.unschedule(jobid) from cron.job where jobname in ('ipt-calendario','ipt-podcast');
 select cron.schedule('ipt-calendario', '5 11 * * *', $$select public.notif_calendario_hoje()$$);
 select cron.schedule('ipt-podcast', '17 */3 * * *', $$select public.push_chamar('{"acao":"podcast"}'::jsonb)$$);
+
+-- permissões das tabelas novas (sem elas a API recusa com "permission denied")
+grant select, insert, update, delete on public.push_inscricoes to service_role;
+grant select, insert, update, delete on public.notificacoes to service_role;
+grant select, insert on public.notificacoes to authenticated;
+grant select on public.notificacoes to anon;
+grant usage, select on sequence public.notificacoes_id_seq to authenticated, service_role;
+grant select on public.calendario to anon, authenticated, service_role;
