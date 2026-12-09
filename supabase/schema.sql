@@ -279,3 +279,10 @@ create trigger ao_registrar_contato after insert on public.contatos
 revoke execute on function public.novo_usuario() from public, anon, authenticated;
 revoke execute on function public.ao_registrar_contato() from public, anon, authenticated;
 -- meu_papel() fica liberada: as regras de acesso precisam dela, e ela só devolve o papel de quem pergunta.
+
+-- permissões das tabelas (projetos novos do Supabase não liberam nada sozinhos)
+revoke truncate, trigger, references on all tables in schema public from anon, authenticated;
+grant insert on public.motivos_oracao, public.pedidos_visita, public.servir, public.inscricoes to anon;
+grant select on public.avisos, public.musicas_semana to anon;
+grant select, insert, update, delete on public.perfis, public.membros, public.filhos, public.contatos, public.motivos_oracao, public.pedidos_visita, public.servir, public.inscricoes, public.avisos, public.musicas_semana to authenticated;
+grant select on public.pessoas_cuidado to authenticated;
