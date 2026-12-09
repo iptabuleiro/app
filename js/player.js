@@ -55,17 +55,19 @@
   // Como no app do Projeto Grão: o player do YouTube é criado assim que o app abre (escondido na tela "Tocando agora"),
   // e o play do nosso botão chama o YouTube na hora do toque. Assim o iPhone aceita tocar sem tocar no vídeo.
   var ytApi=null,pendente=false;
+  var DBG=/debug/.test(location.search),dbg=function(t){if(!DBG)return;var d=document.getElementById('dbgPl');if(!d){d=document.createElement('pre');d.id='dbgPl';d.style.cssText='position:fixed;top:0;left:0;right:0;max-height:40vh;overflow:auto;background:#000;color:#0f0;font-size:11px;z-index:9999;margin:0;padding:4px';document.body.appendChild(d)}d.textContent+=new Date().toISOString().slice(14,19)+' '+t+'\n'};
+  if(DBG){window.addEventListener('error',function(e){dbg('ERRO '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno)});setInterval(function(){dbg('pl='+playlist()+' yt='+!!yt+' pronto='+ytPronto+' YT='+(window.YT?(YT.loaded+'/'+!!YT.Player):'-')+' modo='+modo)},3000)}
   function api(){if(!ytApi)ytApi=new Promise(function(ok,falha){if(window.YT&&YT.Player)return ok();var ant=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(ant)try{ant()}catch(x){}ok()};
     var n=0,t=setInterval(function(){n++;if(window.YT&&YT.Player&&YT.loaded){clearInterval(t);ok()}else if(n>=60){clearInterval(t);falha(new Error('api'))}},500);
     var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=function(){clearInterval(t);falha(new Error('script'))};document.head.appendChild(s)});return ytApi}
   function criarYT(){
-    var pl=playlist();if(yt||!pl)return;
-    api().then(function(){if(yt)return;$('ptYT').innerHTML='<div id="ptYTi"></div>';
+    var pl=playlist();dbg('criarYT pl='+pl+' yt='+!!yt);if(yt||!pl)return;
+    api().then(function(){dbg('api ok');if(yt)return;$('ptYT').innerHTML='<div id="ptYTi"></div>';
       yt=new YT.Player('ptYTi',{width:'100%',height:'100%',playerVars:{listType:'playlist',list:pl,playsinline:1,rel:0,modestbranding:1,controls:1},events:{
-        onReady:function(){ytPronto=true;ytConteudo='p:'+pl;try{yt.setVolume(100);yt.setPlaybackRate(1)}catch(x){}if(pendente){pendente=false;try{yt.playVideo()}catch(x){}}estado()},
+        onReady:function(){dbg('pronto');ytPronto=true;ytConteudo='p:'+pl;try{yt.setVolume(100);yt.setPlaybackRate(1)}catch(x){}if(pendente){pendente=false;try{yt.playVideo()}catch(x){}}estado()},
         onStateChange:function(ev){if(ev.data===1){ytTocou=true;if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
-        onError:function(){toast('O YouTube não deixou tocar esta faixa. Pulando para a próxima.');try{yt.nextVideo()}catch(x){}}}});
-    }).catch(function(){console.warn('YouTube não carregou')});
+        onError:function(ev){dbg('erro yt '+ev.data);toast('O YouTube não deixou tocar esta faixa. Pulando para a próxima.');try{yt.nextVideo()}catch(x){}}}});
+    }).catch(function(er){dbg('api falhou '+er);console.warn('YouTube não carregou')});
   }
   function tituloYT(){if(modo==='audio'||!yt||!ytPronto)return;try{var d=yt.getVideoData();if(d&&d.title){var f=$('faixa');if(f)f.textContent=d.title;var t=$('ptT');if(t)t.textContent=d.title;sessaoYT(d.title)}}catch(x){}}
   function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}}
