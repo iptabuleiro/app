@@ -496,6 +496,8 @@ var LD={
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function zap(z){return z?'https://wa.me/55'+z:'#'}
 var COMP={nao:'Não compartilhar',anonimo:'Compartilhar sem nome',nome:'Compartilhar com nome'};
+function ldQuem(q,t){return q&&q.length?'<div class="ld-quem"><span>'+t+'</span>'+q.map(function(n){return '<i title="'+esc(n)+'" aria-label="'+esc(n)+'">'+iniciais(n)+'</i>'}).join('')+'</div>':''}
+function jaOrei(o){return o.eu!==undefined?o.eu:o.ok}
 function ldSeg(op,at,fn,i){return '<div class="ld-seg" role="group">'+op.map(function(o){return '<button type="button" class="'+(o[0]===at?'on':'')+'" aria-pressed="'+(o[0]===at)+'" onclick="'+fn+'('+i+',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'}
 var ZAPIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg>';
 function setOracao(i,v){LD.oracao[i].ok=v==='orado';ldMontar()}
@@ -504,15 +506,15 @@ function ldCuid(a){document.querySelectorAll('.ld-sub button').forEach(function(
 function ldCards(){
  var os=LD.oracao.map(function(o,i){o.i=i;return o});
  document.getElementById('ldOracao').innerHTML=LD.restrito?'<p class="ld-vazio">Só pastores e presbíteros veem os motivos de oração.</p>':os.length?os.map(function(o){
-  return '<article class="ld-card ld-c'+(o.ok?' feito':'')+'"><div class="top"><b>'+esc(o.n)+'</b><small>'+esc(o.d)+'</small></div><p>'+esc(o.t)+'</p>'+
+  return '<article class="ld-card ld-c'+(jaOrei(o)?' feito':'')+'"><div class="top"><b>'+esc(o.n)+'</b><small>'+esc(o.d)+'</small></div><p>'+esc(o.t)+'</p>'+
    '<div class="ld-linha"><span class="ld-info">'+(o.c==='nao'?'Não compartilhar no culto':o.c==='anonimo'?'Pode compartilhar, sem o nome':'Pode compartilhar com o nome')+'</span>'+(o.z?'<a class="ld-zap" href="'+zap(o.z)+'" target="_blank" rel="noopener">'+ZAPIC+'WhatsApp</a>':'')+'</div>'+
-   ldSeg([['orar','Para orar'],['orado','Já oramos']],o.ok?'orado':'orar','setOracao',o.i)+'</article>'}).join(''):'<p class="ld-vazio">Nenhum motivo de oração por enquanto.</p>';
+   ldSeg([['orar','Para orar'],['orado','Já orei']],jaOrei(o)?'orado':'orar','setOracao',o.i)+ldQuem(o.quem,'Já oraram:')+'</article>'}).join(''):'<p class="ld-vazio">Nenhum motivo de oração por enquanto.</p>';
  var vs=LD.visitas.map(function(v,i){v.i=i;return v});
  document.getElementById('ldVisitas').innerHTML=LD.restrito?'<p class="ld-vazio">Só pastores e presbíteros veem os pedidos de visita.</p>':vs.length?vs.map(function(v){
   return '<article class="ld-card ld-c'+(v.st==='feita'?' feito':'')+'"><div class="top"><b>'+esc(v.n)+'</b></div><small>'+esc([v.b,v.dias].filter(Boolean).join(' · '))+'</small>'+(v.m?'<p>'+esc(v.m)+'</p>':'')+
    '<div class="ld-linha"><span class="ld-info">Andamento da visita</span>'+(v.z?'<a class="ld-zap" href="'+zap(v.z)+'" target="_blank" rel="noopener">'+ZAPIC+'Combinar</a>':'')+'</div>'+
-   ldSeg([['novo','A combinar'],['combinada','Combinada'],['feita','Feita']],v.st,'setVisita',v.i)+'</article>'}).join(''):'<p class="ld-vazio">Nenhum pedido de visita por enquanto.</p>';
- var co=document.getElementById('ldCO'),cv=document.getElementById('ldCV');if(co)co.textContent=LD.oracao.filter(function(o){return !o.ok}).length;if(cv)cv.textContent=LD.visitas.filter(function(v){return v.st!=='feita'}).length;
+   ldSeg([['novo','A combinar'],['combinada','Combinada'],['feita','Feita']],v.st,'setVisita',v.i)+(v.por?'<p class="ld-por">'+({novo:'Voltou para a combinar',combinada:'Combinada',feita:'Visita feita'})[v.st]+' por '+esc(v.por)+(v.quando?', '+esc(v.quando):'')+'</p>':'')+'</article>'}).join(''):'<p class="ld-vazio">Nenhum pedido de visita por enquanto.</p>';
+ var co=document.getElementById('ldCO'),cv=document.getElementById('ldCV');if(co)co.textContent=LD.oracao.filter(function(o){return !jaOrei(o)}).length;if(cv)cv.textContent=LD.visitas.filter(function(v){return v.st!=='feita'}).length;
 }
 function ldMontar(){
  ldCards();
@@ -529,7 +531,7 @@ function ldMontar(){
  document.getElementById('rlA').textContent=rv.filter(function(p){return !p.ok}).length;
  var SS={novo:'Novo',conversando:'Conversando',servindo:'Servindo'};
  document.getElementById('ldServir').innerHTML=LD.servir.map(function(s,i){return '<div class="ld-card"><div class="top"><b>'+esc(s.n)+'</b><span class="ld-sel'+(s.st==='novo'?' novo':s.st==='servindo'?' ok':'')+'">'+SS[s.st]+'</span></div><small>'+esc(s.f)+'</small><div class="ld-acoes"><a href="'+zap(s.z)+'" target="_blank" rel="noopener">Conversar</a>'+(s.st==='novo'?'<button class="sec" onclick="LD.servir['+i+'].st=\'conversando\';ldMontar()">Em conversa</button>':s.st==='conversando'?'<button class="sec" onclick="LD.servir['+i+'].st=\'servindo\';ldMontar()">Já está servindo</button>':'')+'</div></div>'}).join('');
- document.getElementById('ldN1').textContent=LD.oracao.filter(function(o){return !o.ok}).length;
+ document.getElementById('ldN1').textContent=LD.oracao.filter(function(o){return !jaOrei(o)}).length;
  document.getElementById('ldN2').textContent=LD.visitas.filter(function(v){return v.st==='novo'}).length;
  document.getElementById('ldN3').textContent=LD.pessoas.filter(function(p){return p.t!=='nao-comungante'&&p.dias>limite(p)}).length;
  document.getElementById('ldN4').textContent=LD.servir.filter(function(s){return s.st==='novo'}).length;

@@ -13,6 +13,9 @@
   function iso(v){return window.isoDe?isoDe(v):null}
   function br(v){return window.deIso?deIso(v):''}
 
+  var NOME={};
+  function nomeDe(id){return NOME[id]||'alguém da liderança'}
+  function meuNome(){var p=A().perfil||{},u=(A().sessao||{}).user||{};return p.nome||NOME[u.id]||(u.email||'').split('@')[0]}
   // ---------- carregar ----------
   var snap={},carregando=false;
   function chave(tipo,o){return tipo+':'+o.id}
@@ -31,13 +34,17 @@
     var qC=sb.from('contatos').select('membro_id,canal,nota,criado_em').order('criado_em',{ascending:false}).limit(1000);
     var qS=sb.from('servir').select('*').order('criado_em',{ascending:false}).limit(200);
     var qF=c?sb.from('filhos').select('*').order('nome'):Promise.resolve({data:[]});
-    Promise.all([qO,qV,qP,qC,qS,qF]).then(function(r){
+    var qM=c?sb.from('oracoes_feitas').select('motivo_id,user_id'):Promise.resolve({data:[]});
+    var qN=sb.from('perfis').select('id,nome,email');
+    Promise.all([qO,qV,qP,qC,qS,qF,qM,qN]).then(function(r){
       carregando=false;
       r.forEach(function(x){if(x&&x.error)console.error(x.error)});
       var hist={};(r[3].data||[]).forEach(function(h){(hist[h.membro_id]=hist[h.membro_id]||[]).push([h.canal,quando(h.criado_em),h.nota||''])});
       var ult={};(r[3].data||[]).forEach(function(h){if(!ult[h.membro_id])ult[h.membro_id]=h});
-      LD.oracao=(r[0].data||[]).map(function(o){return {id:o.id,n:o.nome,d:quando(o.criado_em),t:o.texto,c:o.compartilhar,z:dig(o.whatsapp),ok:o.orado}});
-      LD.visitas=(r[1].data||[]).map(function(v){return {id:v.id,n:v.nome,b:v.endereco||'',dias:[(v.dias||[]).join(', '),(v.turnos||[]).join(', ').toLowerCase()].filter(Boolean).join(' · '),m:v.motivo||'',st:v.status,z:dig(v.whatsapp)}});
+      NOME={};(r[7].data||[]).forEach(function(p){NOME[p.id]=p.nome||(p.email||'').split('@')[0]});
+      var eu=((A().sessao||{}).user||{}).id,marcas={};(r[6].data||[]).forEach(function(m){(marcas[m.motivo_id]=marcas[m.motivo_id]||[]).push(m.user_id)});
+      LD.oracao=(r[0].data||[]).map(function(o){var q=marcas[o.id]||[];return {id:o.id,n:o.nome,d:quando(o.criado_em),t:o.texto,c:o.compartilhar,z:dig(o.whatsapp),ok:o.orado,eu:q.indexOf(eu)>=0,uids:q,quem:q.map(nomeDe)}});
+      LD.visitas=(r[1].data||[]).map(function(v){return {id:v.id,por:v.status_por?nomeDe(v.status_por):'',quando:quando(v.status_em),n:v.nome,b:v.endereco||'',dias:[(v.dias||[]).join(', '),(v.turnos||[]).join(', ').toLowerCase()].filter(Boolean).join(' · '),m:v.motivo||'',st:v.status,z:dig(v.whatsapp)}});
       var pais={};(r[2].data||[]).forEach(function(m){pais[m.id]=m});
       var pes=(r[2].data||[]).map(function(m){
         var u=ult[m.id],ref=m.ultimo_contato||m.criado_em;
@@ -51,7 +58,7 @@
       (r[5].data||[]).forEach(function(f){var pai=pais[f.responsavel_id];
         pes.push({id:null,fid:f.id,n:f.nome,t:'nao-comungante',dias:0,u:'',z:'',nasc:br(f.nascimento),civil:'',end:'',adm:f.batizado==='sim'?'Batismo infantil':'Batismo infantil (a realizar)',dt:'',fam:pai?'Filho(a) de '+pai.nome:'',vis:'',pg:false,serve:false,ok:true,h:[]})});
       LD.pessoas=pes;
-      LD.servir=(r[4].data||[]).map(function(s){return {id:s.id,n:s.nome,f:s.frente||s.sobre||'',st:s.status,z:dig(s.whatsapp)}});
+      LD.servir=(r[4].data||[]).map(function(s){return {id:s.id,por:s.status_por?nomeDe(s.status_por):'',n:s.nome,f:s.frente||s.sobre||'',st:s.status,z:dig(s.whatsapp)}});
       var tg=document.querySelector('#v-lider .ld-tag');if(tg)tg.textContent='Acesso restrito';
       guardar();base();acessos();
     });
@@ -60,14 +67,24 @@
   // ---------- salvar o que mudou (orado, status, plano de cuidado) ----------
   var base=window.ldMontar;
   window.ldMontar=function(){
-    LD.oracao.forEach(function(o){if(o.id&&snap[chave('o',o)]!==o.ok){snap[chave('o',o)]=o.ok;sb.from('motivos_oracao').update({orado:o.ok}).eq('id',o.id).then(aviso)}});
-    LD.visitas.forEach(function(v){if(v.id&&snap[chave('v',v)]!==v.st){snap[chave('v',v)]=v.st;sb.from('pedidos_visita').update({status:v.st}).eq('id',v.id).then(aviso)}});
+    LD.visitas.forEach(function(v){if(v.id&&snap[chave('v',v)]!==v.st){snap[chave('v',v)]=v.st;v.por=meuNome();v.quando='agora';sb.from('pedidos_visita').update({status:v.st}).eq('id',v.id).then(aviso)}});
     LD.servir.forEach(function(s){if(s.id&&snap[chave('s',s)]!==s.st){snap[chave('s',s)]=s.st;sb.from('servir').update({status:s.st}).eq('id',s.id).then(aviso)}});
     LD.pessoas.forEach(function(p){if(!p.id)return;var k=chave('p',p),v=JSON.stringify([p.pg,!!p.vis,p.ok,p.trilha||null]);
       if(snap[k]!==v){snap[k]=v;
         if(!eConselho()){toast('Só o pastor e os presbíteros alteram o plano');return}
         sb.from('membros').update({pg:p.pg,visita_ano:p.vis||null,conferido:p.ok,trilha:p.trilha||null}).eq('id',p.id).then(aviso)}});
     base();
+  };
+
+  var setO=window.setOracao;
+  window.setOracao=function(i,v){
+    var o=LD.oracao[i];if(!o||!o.id){setO(i,v);return}
+    var eu=((A().sessao||{}).user||{}).id,quero=v==='orado';if(quero===o.eu)return;
+    o.eu=quero;o.uids=o.uids||[];
+    if(quero){o.uids.push(eu)}else{o.uids=o.uids.filter(function(x){return x!==eu})}
+    o.quem=o.uids.map(function(x){return x===eu?meuNome():nomeDe(x)});ldMontar();
+    var q=quero?sb.from('oracoes_feitas').insert({motivo_id:o.id}):sb.from('oracoes_feitas').delete().eq('motivo_id',o.id).eq('user_id',eu);
+    q.then(function(r){if(!aviso(r,'Não conseguimos marcar. Tente de novo.')){carregar()}});
   };
 
   var reg=window.registrarContato;
@@ -146,9 +163,12 @@
       if(!aviso(r,'Não conseguimos carregar os acessos.'))return;
       sec.innerHTML='<h3 class="ld-h">Quem acessa o quê</h3><p class="ld-obs">Aqui aparece quem já entrou no app pelo menos uma vez. Escolha o papel de cada pessoa. Pastor e presbíteros veem tudo; diáconos veem nomes e contatos para o cuidado.</p>'+
         '<div class="ld-lista">'+(r.data||[]).map(function(p){
-          return '<div class="ld-card"><div class="top"><b>'+esc(p.nome||p.email)+'</b></div>'+(p.nome?'<small>'+esc(p.email)+'</small>':'')+
+          return '<div class="ld-card"><div class="top"><b>'+esc(p.email)+'</b></div>'+
+            '<div class="ld-acoes"><input class="campo" data-nome="'+p.id+'" value="'+esc(p.nome||'')+'" placeholder="Nome que aparece para a liderança" aria-label="Nome de '+esc(p.email)+'"></div>'+
             '<div class="ld-acoes"><select class="campo" data-perfil="'+p.id+'" aria-label="Papel de '+esc(p.email)+'">'+
             Object.keys(NOMES).map(function(k){return '<option value="'+k+'"'+(k===p.papel?' selected':'')+'>'+NOMES[k]+'</option>'}).join('')+'</select></div></div>'}).join('')+'</div>';
+      sec.querySelectorAll('input[data-nome]').forEach(function(x){x.onchange=function(){
+        sb.from('perfis').update({nome:x.value.trim()||null}).eq('id',x.dataset.nome).then(function(r){if(aviso(r,'Não conseguimos salvar o nome.')){NOME[x.dataset.nome]=x.value.trim();toast('Nome salvo')}})}});
       sec.querySelectorAll('select[data-perfil]').forEach(function(s){s.onchange=function(){
         var eu=(A().sessao||{}).user;var id=s.dataset.perfil;
         if(eu&&eu.id===id&&CONSELHO.indexOf(s.value)<0&&!confirm('Você vai tirar o seu próprio acesso ao Painel. Continuar?')){carregar();return}
@@ -161,6 +181,9 @@
     if(!A().sessao)return;var pp=papel();if(['diacono','presbitero','pastor','admin'].indexOf(pp)<0)return;
     LD.restrito=!eConselho();carregar();
   }
-  var vl=document.getElementById('v-lider');
+  var vl=document.getElementById('v-lider'),relogio=null;
+  function aberto(){return vl&&!vl.hidden&&!document.hidden&&!window.sheetAberta&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ld-acessos'))}
+  setInterval(function(){if(aberto())carregar()},45000);
+  document.addEventListener('visibilitychange',function(){if(aberto())carregar()});
   if(vl)new MutationObserver(function(){if(!vl.hidden)aoAbrir()}).observe(vl,{attributes:true,attributeFilter:['hidden']});
 })();

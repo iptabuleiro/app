@@ -1,4 +1,4 @@
-const V='ipt-v6';
+const V='ipt-v7';
 const BASE=['./','index.html','css/app.css','js/app.js','js/api.js','js/auth.js','js/painel.js','js/config.js','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
