@@ -1,0 +1,72 @@
+/* Link próprio para cada página do app (#obra, #quem/hist, #oracao…) e botão de compartilhar.
+   O endereço acompanha a navegação; quem abre o link cai direto na página. */
+(function(){
+  var BASE=location.origin+location.pathname;
+  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro'};
+  var SUBS={quem:'qsAba',ouvir:'ovAba',mural:'muAba',servir:'aba'};
+  var FOLHAS={oracao:['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir']};
+  var cur={v:'inicio',sub:null,folha:null},indo=false;
+
+  function rota(){return cur.folha?cur.folha:(cur.v+(cur.sub?'/'+cur.sub:''))}
+  function marcar(novo){if(indo)return;var h='#'+rota();if(location.hash===h)return;
+    try{novo?history.pushState(null,'',h):history.replaceState(null,'',h)}catch(e){}}
+
+  // ---------- acompanha a navegação ----------
+  // a página atual é a vista que está visível (pega também as que abrem depois do login)
+  document.querySelectorAll('.vista').forEach(function(el){new MutationObserver(function(){
+    var v=el.id.slice(2);if(el.hidden||!VISTAS[v]||cur.v===v)return;cur.v=v;cur.sub=null;cur.folha=null;marcar(true)}).observe(el,{attributes:true,attributeFilter:['hidden']})});
+  Object.keys(SUBS).forEach(function(v){var nome=SUBS[v],f=window[nome];if(typeof f!=='function')return;
+    window[nome]=function(a){var r=f.apply(this,arguments);if(cur.v===v){cur.sub=a;marcar(false)}return r}});
+  var ab=window.abrirSheet,fe=window.fecharSheet;
+  window.abrirSheet=function(id){var r=ab.apply(this,arguments);var k=Object.keys(FOLHAS).filter(function(k){return FOLHAS[k][0]===id})[0];
+    if(k){cur.folha=k;marcar(false)}botaoFolha(id,k);return r};
+  window.fecharSheet=function(){var r=fe.apply(this,arguments);if(cur.folha){cur.folha=null;marcar(false)}return r};
+
+  // ---------- abre o que veio no link ----------
+  function ir(){
+    var h=decodeURIComponent(location.hash.replace(/^#\/?/,'')),p=h.split('/'),v=p[0],sub=p[1];
+    if(!h)return;indo=true;
+    var en=document.getElementById('entrada');if(en&&!en.classList.contains('escondida')&&window.abrirInicio)try{abrirInicio()}catch(e){}
+    try{
+      if(FOLHAS[v]){abrirSheet(FOLHAS[v][0]);cur.folha=v}
+      else if(VISTAS[v]){
+        if(document.querySelector('.sheet.on'))fe();
+        if(v==='culto'&&window.abrirCulto)abrirCulto();else if(v==='cad'&&window.abrirCadastro)abrirCadastro();else window.mostrar(v);
+        cur.v=v;cur.folha=null;cur.sub=null;
+        if(sub&&SUBS[v]&&window[SUBS[v]]){window[SUBS[v]](sub);cur.sub=sub}
+      }
+    }catch(e){console.error(e)}
+    indo=false;
+  }
+  window.addEventListener('popstate',ir);window.addEventListener('hashchange',function(){if(location.hash!=='#'+rota())ir()});
+
+  // ---------- compartilhar ----------
+  function titulo(){
+    if(cur.folha)return FOLHAS[cur.folha][1]+' · IPT';
+    var b=cur.sub&&document.querySelector('.qs-abas button.on,.ov-abas button.on,.mu-abas button.on,.seg button.on');
+    var t=VISTAS[cur.v]||'IPT';
+    if(cur.sub&&b&&!document.getElementById('v-'+cur.v).hidden&&document.getElementById('v-'+cur.v).contains(b))t+=' · '+b.textContent.trim();
+    return t;
+  }
+  function compartilhar(){
+    var url=BASE+'#'+rota(),t=titulo(),txt=t+' · Igreja Presbiteriana do Tabuleiro';
+    if(navigator.share){navigator.share({title:t,text:txt,url:url}).catch(function(){});return}
+    var ok=function(){toast('Link copiado. É só colar na conversa.')};
+    try{navigator.clipboard.writeText(url).then(ok,function(){prompt('Copie o link:',url)})}catch(e){prompt('Copie o link:',url)}
+  }
+  window.IPT_COMPARTILHAR=compartilhar;
+  var ICONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+  var css=document.createElement('style');
+  css.textContent='.ib.cp svg{width:22px;height:22px}.sh-cp{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--v2);background:rgba(44,133,99,.08)}.sh-cp svg{width:20px;height:20px}';
+  document.head.appendChild(css);
+  var ic=document.querySelector('.topo .icones');
+  if(ic){var b=document.createElement('button');b.className='ib cp';b.setAttribute('aria-label','Compartilhar esta página');b.innerHTML=ICONE;b.onclick=compartilhar;ic.insertBefore(b,ic.firstChild)}
+  function botaoFolha(id,k){var s=document.getElementById(id);if(!s)return;var b=s.querySelector('.sh-cp');
+    if(!k){if(b)b.hidden=true;return}
+    if(!b){b=document.createElement('button');b.type='button';b.className='sh-cp';b.setAttribute('aria-label','Compartilhar');b.innerHTML=ICONE;b.onclick=compartilhar;if(getComputedStyle(s).position==='static')s.style.position='fixed';s.appendChild(b)}
+    b.hidden=false}
+
+  // primeira abertura: espera o app montar e vai para o link
+  if(location.hash.length>1)setTimeout(ir,250);
+})();
