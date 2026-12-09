@@ -59,18 +59,38 @@
   }
   // pedir: usado pelos botões "Quero ser avisado"
   function pedir(){if(ativo()){toast('Você já recebe os avisos da IPT');return}if(ios&&!instalado||!suporta()||Notification.permission==='denied'){abrir();return}ativar()}
-  window.IPT_PUSH={abrir:abrir,pedir:pedir,ativo:ativo};
+  window.IPT_PUSH={abrir:abrir,pedir:pedir,ativo:ativo,convite:function(){ls('ipt_convite_adiado',null);convite()}};
 
-  // cartão no Início (some quando ativa ou quando a pessoa fecha)
-  function desenharCard(){
-    var home=document.querySelector('#v-inicio .cd-home');if(!home)return;
-    var c=$('puCard');
-    var mostrar=!ativo()&&ls('ipt_push_fechou')!=='1'&&!(suporta()&&Notification.permission==='denied');
-    if(!mostrar){if(c)c.remove();return}
-    if(!c){c=document.createElement('div');c.className='pu-c surge';c.id='puCard';c.setAttribute('role','button');c.tabIndex=0;home.insertAdjacentElement('afterend',c)}
-    c.innerHTML='<span class="ic">'+SINO+'</span><div><b>Receba os avisos da IPT</b><span class="s">Pregações novas, reflexões, programações e datas da igreja no seu celular.</span></div><button class="x" aria-label="Fechar">×</button>';
-    c.onclick=function(ev){if(ev.target.closest('.x')){ev.stopPropagation();ls('ipt_push_fechou','1');c.remove();return}pedir()};
+  // convite em janela (pop-up): primeiro pôr o app na Tela de Início, depois aceitar os avisos
+  var instalar=null;
+  window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();instalar=ev});
+  function adiou(){var t=+(ls('ipt_convite_adiado')||0);return Date.now()-t<7*864e5}
+  function convite(){
+    if(ativo()||adiou()||window.sheetAberta)return;
+    var android=/Android/.test(navigator.userAgent);
+    var precisaInstalar=!instalado&&(ios||(android&&instalar));
+    if(!precisaInstalar&&(!suporta()||Notification.permission!=='default'))return;
+    var s=$('sh-convite');if(!s){s=document.createElement('div');s.className='sheet';s.id='sh-convite';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}
+    var topo='<div class="alca"></div><div style="text-align:center;padding:6px 4px 0"><img src="assets/icon-192.png" alt="" style="width:72px;height:72px;border-radius:18px;box-shadow:var(--sombra)">';
+    if(precisaInstalar){
+      s.innerHTML=topo+'<h2 style="margin:12px 0 6px">Leve a IPT na sua tela de início</h2><p style="margin:0;color:var(--t2);font-size:15px;line-height:1.5">Fica com cara de aplicativo, abre mais rápido e você passa a receber os avisos da igreja: pregações novas, reflexões e programações.</p></div>'+
+        (ios?'<ol class="pu-passos" style="margin-top:14px"><li>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> no Safari.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra pelo ícone da IPT e aceite os avisos.</li></ol>'
+          :'<button class="bt-p" id="cvInst" style="width:100%;margin-top:16px">Adicionar à tela de início</button>')+
+        '<button class="bt-s" id="cvDepois" style="width:100%;margin-top:10px">Agora não</button>';
+    }else{
+      s.innerHTML=topo+'<h2 style="margin:12px 0 6px">Quer receber os avisos da IPT?</h2><p style="margin:0;color:var(--t2);font-size:15px;line-height:1.5">Avisamos quando entrar uma pregação nova, uma reflexão, uma programação, uma oficina, um sábado do De Graça e nas datas do calendário da IPB.</p></div>'+
+        '<button class="bt-p" id="cvAtivar" style="width:100%;margin-top:16px">Ativar os avisos</button><button class="bt-s" id="cvDepois" style="width:100%;margin-top:10px">Agora não</button>';
+    }
+    $('cvDepois').onclick=function(){ls('ipt_convite_adiado',String(Date.now()));fecharSheet()};
+    if($('cvInst'))$('cvInst').onclick=function(){var p=instalar;instalar=null;fecharSheet();if(p){p.prompt();p.userChoice.then(function(r){if(r.outcome!=='accepted')ls('ipt_convite_adiado',String(Date.now()))})}};
+    if($('cvAtivar'))$('cvAtivar').onclick=function(){ativar().then(function(){fecharSheet()})};
+    abrirSheet('sh-convite');
+    if(window.IPT_METRICA)IPT_METRICA('visualizacao','convite avisos',{tipo:precisaInstalar?'instalar':'notificacoes'});
   }
+  function desenharCard(){var c=$('puCard');if(c)c.remove()}
+  var mostrou=false;
+  function agendar(){if(mostrou)return;mostrou=true;setTimeout(function(){if(window.sheetAberta){mostrou=false;setTimeout(agendar,6000);return}convite()},5000)}
+  if(document.readyState==='complete')agendar();else addEventListener('load',agendar);
   // item na Minha área
   function itemPerfil(){
     var sh=$('sh-perfil');if(!sh||$('puItem'))return;var ref=sh.querySelector('.mu-item:last-of-type')||sh.querySelector('.ov-nota');if(!ref)return;
@@ -78,7 +98,7 @@
     b.innerHTML='<span class="ic">'+SINO+'</span><div><small>Avisos</small><b>Notificações</b><span>Ativar ou desativar neste aparelho</span></div>';
     ref.insertAdjacentElement('afterend',b);
   }
-  desenharCard();setTimeout(desenharCard,1600);itemPerfil();
+  itemPerfil();
   function reg(){if(window.IPT_LINK)IPT_LINK.registrar('notificacoes',function(){abrir()})}
   if(window.IPT_LINK)reg();else document.addEventListener('DOMContentLoaded',reg);
 })();
