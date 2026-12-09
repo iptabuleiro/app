@@ -173,7 +173,7 @@
         if(!$('cOk').checked){toast('Marque a autorização para enviar');return}
         if(!$('cOkFilhosL').hidden&&!$('cOkFilhos').checked){toast('Marque a autorização dos filhos');return}
         var b=$('cadProx');b.disabled=true;b.textContent='Enviando…';
-        salvarCadastro().then(function(){b.disabled=false;ir(d)}).catch(function(e){console.error(e);b.disabled=false;b.textContent='Enviar cadastro';toast('Não conseguimos salvar agora. Tente de novo.')});
+        salvarCadastro().then(function(){b.disabled=false;if(window.IPT_CONFIRMAR&&meuId)IPT_CONFIRMAR('membros',meuId);ir(d)}).catch(function(e){console.error(e);b.disabled=false;b.textContent='Enviar cadastro';toast('Não conseguimos salvar agora. Tente de novo.')});
         return}
       ir(d)};
   }
