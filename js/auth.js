@@ -98,7 +98,7 @@
 
   // ---------- menu "Minha área" ----------
   var abS=window.abrirSheet;window.abrirSheet=function(id){abS(id);if(id==='sh-perfil'){atualizarMenu();if(sessao)carregarPerfil()}};
-  var NIVEL={pendente:0,membro:1,lider:2,diacono:3,presbitero:4,pastor:4,admin:4};
+  var NIVEL={pendente:0,membro:1,lider:2,tesoureiro:3,diacono:3,presbitero:4,pastor:4,admin:4};
   function nivel(){return sessao&&perfil?(NIVEL[perfil.papel]||0):0}
   window.IPT_NIVEL=nivel;
   function atualizarMenu(){

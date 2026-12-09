@@ -1,0 +1,166 @@
+/* PDFs do app: rol, atas, convocações, documentos e financeiro.
+   Carrega o gerador só quando alguém pede um PDF. */
+(function(){
+  var sb=window.IPT_DB;
+  var IGREJA='Igreja Presbiteriana do Tabuleiro',CNPJ='46.374.276/0001-30',END='R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo · Maceió-AL';
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var pronto=null;
+  function script(src){return new Promise(function(ok,erro){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s)})}
+  function carregar(){
+    if(!pronto)pronto=script('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js').then(function(){return script('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js')});
+    return pronto.then(function(){return window.jspdf.jsPDF});
+  }
+  function quem(){var a=window.IPT_AUTH||{},p=a.perfil||{},u=(a.sessao||{}).user||{};return p.nome||u.email||'usuário do app'}
+  function agora(){var d=new Date();return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' às '+pad(d.getHours())+'h'+pad(d.getMinutes())}
+  function pad(n){return ('0'+n).slice(-2)}
+  function extenso(iso){if(!iso)return '';var p=String(iso).slice(0,10).split('-');return (+p[2]===1?'1º':+p[2])+' de '+MESES[+p[1]-1]+' de '+p[0]}
+  function brData(iso){if(!iso)return '';var p=String(iso).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+  function registrar(nome){if(sb)sb.from('downloads').insert({documento:nome}).then(function(r){if(r.error)console.error(r.error)})}
+  function salvar(doc,arquivo,nome){registrar(nome||arquivo);doc.save(arquivo)}
+
+  // marca d'água "restrito" em todas as páginas
+  function restrito(doc){
+    var n=doc.getNumberOfPages(),txt='DOCUMENTO RESTRITO · gerado por '+quem()+' em '+agora();
+    for(var i=1;i<=n;i++){doc.setPage(i);var w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();
+      doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:0.10}));doc.setFont('helvetica','bold');doc.setFontSize(w>250?30:22);doc.setTextColor(27,53,40);
+      doc.text('RESTRITO · '+quem(),w/2,h/2,{align:'center',angle:30});doc.restoreGraphicsState();
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120);doc.text(txt+' · página '+i+' de '+n,w/2,h-6,{align:'center'})}
+  }
+  function cabecalho(doc,titulo,sub){
+    var w=doc.internal.pageSize.getWidth();
+    doc.setFillColor(27,53,40);doc.rect(0,0,w,22,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(IGREJA.toUpperCase(),14,10);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('CNPJ '+CNPJ+' · '+END,14,16);
+    doc.setTextColor(27,53,40);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(titulo,14,33);
+    if(sub){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(91,107,98);doc.text(sub,14,39)}
+    return sub?45:39;
+  }
+
+  // ---------- Rol de membros ----------
+  function rol(pessoas,completo){
+    return carregar().then(function(J){
+      var doc=new J({orientation:completo?'landscape':'portrait',unit:'mm',format:'a4'});
+      var lista=pessoas.filter(function(p){return p.t!=='visitante'}).sort(function(a,b){return a.n.localeCompare(b.n,'pt')});
+      var com=lista.filter(function(p){return p.t==='comungante'}).length,nao=lista.length-com;
+      var y=cabecalho(doc,completo?'Rol de membros':'Lista de contatos dos membros',com+' comungantes · '+nao+' não comungantes · '+agora().replace(' às',','));
+      var head=completo?[['Nº','Nome','Situação','Nascimento','Estado civil','Admissão','WhatsApp','Endereço','Família']]:[['Nº','Nome','Situação','WhatsApp']];
+      var body=lista.map(function(p,i){var z=p.z?'('+p.z.slice(0,2)+') '+p.z.slice(2,7)+'-'+p.z.slice(7):'';var sit=p.t==='comungante'?'Comungante':'Não comungante';
+        return completo?[i+1,p.n,sit,p.nasc||'',p.civil||'',[p.adm,p.dt].filter(Boolean).join(' · '),z,p.end||'',p.fam||'']:[i+1,p.n,sit,z]});
+      doc.autoTable({startY:y,head:head,body:body,styles:{font:'helvetica',fontSize:completo?7.5:9,cellPadding:1.6,textColor:[27,53,40]},headStyles:{fillColor:[44,133,99],textColor:255},alternateRowStyles:{fillColor:[244,239,230]},margin:{left:10,right:10,bottom:14}});
+      restrito(doc);
+      var dd=new Date(),hoje=dd.getFullYear()+'-'+pad(dd.getMonth()+1)+'-'+pad(dd.getDate());
+      salvar(doc,(completo?'Rol de membros IPT ':'Contatos dos membros IPT ')+hoje+'.pdf',completo?'Rol completo':'Lista de contatos');
+    });
+  }
+
+  // ---------- Ata no formato do livro digital (Regulamento de Atas da IPB) ----------
+  var SECOES=[['interno','ASSUNTOS INTERNOS'],['atos_pastorais','ATOS PASTORAIS'],['profissao_fe','PROFISSÃO DE FÉ'],['externo','ASSUNTOS EXTERNOS']];
+  function textoAta(r,itens){
+    var notas=[],partes=[];
+    function nota(t){notas.push(t);return ' ('+notas.length+') '}
+    var tipo=r.tipo==='assembleia'?'da Assembleia Geral':'do Conselho';
+    partes.push('ATA Nº '+(r.numero||'__')+' DA REUNIÃO '+(r.tipo==='conselho'?'ORDINÁRIA ':'')+tipo.toUpperCase()+' DA IGREJA PRESBITERIANA DO TABULEIRO.'+nota('Ata nº '+(r.numero||'__')+', '+brData(r.data)+', início às '+(r.hora_inicio||'__')+'.'));
+    partes.push('Aos '+extenso(r.data)+', às '+(r.hora_inicio||'___')+', '+(r.link?'em reunião por meio eletrônico, pelo endereço '+r.link+', com sede em '+END:'na sede da Igreja, à '+(r.local||END))+', reuniu-se '+(r.tipo==='assembleia'?'a Assembleia Geral':'o Conselho')+' da Igreja Presbiteriana do Tabuleiro, sob a presidência do '+(r.presidente||'___')+'.');
+    partes.push('Presentes: '+((r.presentes||[]).join(', ')||'___')+'.'+((r.ausentes||[]).length?' Ausentes: '+r.ausentes.join(', ')+'.':' Não houve ausências.')+nota('Membros presentes e ausentes.'));
+    partes.push('A oração inicial foi feita por '+(r.oracao_inicial||'___')+'.');
+    partes.push((r.ata_anterior||'Foi lida e aprovada a ata da reunião anterior.')+nota('Leitura e aprovação da ata anterior.'));
+    SECOES.forEach(function(s){
+      var its=itens.filter(function(i){return i.secao===s[0]}).sort(function(a,b){return a.ordem-b.ordem});
+      if(!its.length)return;
+      partes.push(s[1]+':');
+      its.forEach(function(i){partes.push(i.assunto.toUpperCase()+': '+(i.texto||'')+(/[.!?]$/.test((i.texto||'').trim())?'':'.')+nota(s[1].charAt(0)+s[1].slice(1).toLowerCase()+': '+i.assunto+'.'))});
+    });
+    partes.push('Nada mais havendo a tratar, a reunião foi encerrada às '+(r.hora_fim||'___')+', com oração feita por '+(r.oracao_final||'___')+'. E eu, '+(r.secretario||'___')+', secretário, lavrei a presente ata, que, lida e aprovada, vai por mim assinada.'+nota('Encerramento às '+(r.hora_fim||'___')+', ata nº '+(r.numero||'__')+'.'));
+    return {texto:partes.join(' ').replace(/\s+/g,' ').replace(/ \(/g,' (').trim(),notas:notas};
+  }
+  function ata(r,itens,primeiraPagina){
+    return carregar().then(function(J){
+      var doc=new J({unit:'mm',format:'a4'}),W=210,H=297,M=30,LW=W-2*M,fs=12,lh=fs*0.3528*1.5,nlh=10*0.3528*1.35;
+      var pg=Math.max(1,parseInt(primeiraPagina,10)||1);
+      var a=textoAta(r,itens);doc.setFont('times','normal');doc.setFontSize(fs);
+      var linhas=doc.splitTextToSize(a.texto,LW);
+      var y=M,notasPag=[],pagina=0;
+      function notasDe(l){var m,res=[],re=/\((\d+)\)/g;while((m=re.exec(l)))res.push(+m[1]);return res}
+      function alturaNotas(ns){if(!ns.length)return 0;var h=6;ns.forEach(function(n){h+=doc.splitTextToSize(n+' '+a.notas[n-1],LW).length*nlh});return h}
+      function novaPagina(){if(pagina>0)doc.addPage();pagina++;y=M;notasPag=[];doc.setFont('times','bold');doc.setFontSize(fs);doc.text(String(pg+pagina-1),W-M+8,M-12,{align:'right'});doc.setFont('times','normal')}
+      function fecharNotas(){if(!notasPag.length)return;doc.setFontSize(10);var ny=H-M-alturaNotas(notasPag)+6;doc.setLineWidth(0.2);doc.line(M,ny-4,M+100,ny-4);
+        notasPag.forEach(function(n){doc.splitTextToSize(n+' '+a.notas[n-1],LW).forEach(function(t){doc.text(t,M,ny);ny+=nlh})});doc.setFontSize(fs)}
+      function justificada(l,yy,ultima){
+        if(ultima){doc.text(l,M,yy);return}
+        var ps=l.split(' ');if(ps.length<2){doc.text(l,M,yy);return}
+        var largura=ps.reduce(function(s,p){return s+doc.getTextWidth(p)},0),esp=(LW-largura)/(ps.length-1),x=M;
+        ps.forEach(function(p){doc.text(p,x,yy);x+=doc.getTextWidth(p)+esp});
+      }
+      novaPagina();
+      linhas.forEach(function(l,i){
+        var ns=notasDe(l),cabe=y+lh+alturaNotas(notasPag.concat(ns))<=H-M;
+        if(!cabe){fecharNotas();novaPagina()}
+        notasPag=notasPag.concat(ns);
+        justificada(l,y+lh*0.75,i===linhas.length-1);y+=lh;
+      });
+      // assinatura do secretário e inutilização das linhas restantes com hífen
+      y+=lh*1.2;if(y+lh*2+alturaNotas(notasPag)>H-M){fecharNotas();novaPagina()}
+      doc.text('_______________________________',M,y);y+=lh;doc.text((r.secretario||'Secretário')+' · Secretário',M,y);y+=lh;
+      var hif='';while(doc.getTextWidth(hif+'-')<LW)hif+='-';
+      while(y+lh+alturaNotas(notasPag)<=H-M){doc.text(hif,M,y+lh*0.75);y+=lh}
+      fecharNotas();
+      salvar(doc,'Ata '+(r.numero||'')+' Conselho IPT '+(r.data||'')+'.pdf','Ata nº '+(r.numero||'')+' ('+brData(r.data)+')');
+    });
+  }
+  // Termo de abertura / encerramento do livro de atas
+  function termo(tipo,livro,folhas,presidente,data){
+    return carregar().then(function(J){
+      var doc=new J({unit:'mm',format:'a4'}),M=30,LW=150;doc.setFont('times','bold');doc.setFontSize(14);
+      doc.text(tipo==='abertura'?'TERMO DE ABERTURA':'TERMO DE ENCERRAMENTO',105,M+10,{align:'center'});
+      doc.setFont('times','normal');doc.setFontSize(12);
+      var t='Este livro, contendo '+(folhas||100)+' folhas eletronicamente numeradas e rubricadas, '+(tipo==='abertura'?'servirá':'serviu')+' para o registro das atas do Conselho da Igreja Presbiteriana do Tabuleiro, sendo este livro de número '+(livro||'__')+'. '+(presidente||'Pr. ___')+', Maceió, '+extenso(data)+'.';
+      doc.text(doc.splitTextToSize(t,LW),M,M+30,{align:'justify',maxWidth:LW});
+      doc.text('_______________________________',M,M+75);doc.text((presidente||'Presidente')+' · Presidente do Conselho',M,M+82);
+      salvar(doc,'Termo de '+tipo+' livro '+(livro||'')+'.pdf','Termo de '+tipo+' do livro '+(livro||''));
+    });
+  }
+  // Convocação
+  function convocacao(r,texto){
+    return carregar().then(function(J){
+      var doc=new J({unit:'mm',format:'a4'});var y=cabecalho(doc,'Convocação',(r.tipo==='assembleia'?'Assembleia Geral':'Reunião do Conselho')+(r.numero?' nº '+r.numero:''));
+      doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(27,53,40);
+      doc.text(doc.splitTextToSize(texto,182),14,y+6);
+      salvar(doc,'Convocacao '+(r.data||'')+'.pdf','Convocação '+brData(r.data));
+    });
+  }
+  // Documento (pedido/relatório ao Presbitério, ofício)
+  function documento(d,presidente,secretario){
+    return carregar().then(function(J){
+      var doc=new J({unit:'mm',format:'a4'}),M=25,LW=160;
+      var y=cabecalho(doc,d.titulo||'Documento',null)+4;
+      doc.setFont('times','normal');doc.setFontSize(12);doc.setTextColor(0);
+      doc.text('Maceió, '+extenso(d.data)+'.',210-M,y,{align:'right'});y+=12;
+      if(d.destinatario){doc.text('Ao(À) '+d.destinatario,M,y);y+=8}
+      if(d.assunto){doc.setFont('times','bold');doc.text('Assunto: '+d.assunto,M,y);doc.setFont('times','normal');y+=10}
+      (d.texto||'').split(/\n+/).forEach(function(par){var ls=doc.splitTextToSize(par,LW);ls.forEach(function(l){if(y>270){doc.addPage();y=30}doc.text(l,M,y,{align:'justify',maxWidth:LW});y+=6.2});y+=3});
+      y+=14;if(y>250){doc.addPage();y=40}
+      doc.text('_______________________________',M,y);doc.text('_______________________________',115,y);y+=6;
+      doc.setFontSize(10);doc.text((presidente||'Pr. ___'),M,y);doc.text((secretario||'___'),115,y);y+=5;
+      doc.text('Presidente do Conselho',M,y);doc.text('Secretário do Conselho',115,y);
+      salvar(doc,(d.titulo||'Documento')+' '+(d.data||'')+'.pdf',d.titulo);
+    });
+  }
+  // Financeiro
+  function financeiro(titulo,periodo,lancs,porContribuinte){
+    return carregar().then(function(J){
+      var doc=new J({unit:'mm',format:'a4'});var y=cabecalho(doc,titulo,periodo);
+      var brl=function(v){return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+      var e=lancs.filter(function(l){return l.tipo==='entrada'}).reduce(function(s,l){return s+Number(l.valor)},0),s=lancs.filter(function(l){return l.tipo==='saida'}).reduce(function(s,l){return s+Number(l.valor)},0);
+      var cats={};lancs.forEach(function(l){var k=(l.tipo==='entrada'?'Receita · ':'Despesa · ')+String(l.categoria).split(' · ')[0];cats[k]=(cats[k]||0)+Number(l.valor)});
+      doc.autoTable({startY:y,head:[['Resumo','Valor']],body:[['Entradas',brl(e)],['Saídas',brl(s)],['Saldo do período',brl(e-s)]].concat(Object.keys(cats).sort().map(function(k){return [k,brl(cats[k])]})),styles:{fontSize:9,textColor:[27,53,40]},headStyles:{fillColor:[44,133,99]},columnStyles:{1:{halign:'right'}},margin:{left:14,right:14}});
+      if(porContribuinte){
+        var pc={};lancs.filter(function(l){return l.tipo==='entrada'&&l.contribuinte}).forEach(function(l){pc[l.contribuinte]=(pc[l.contribuinte]||0)+Number(l.valor)});
+        doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Contribuinte','Total no período']],body:Object.keys(pc).sort(function(a,b){return a.localeCompare(b,'pt')}).map(function(k){return [k,brl(pc[k])]}),styles:{fontSize:9},headStyles:{fillColor:[44,133,99]},columnStyles:{1:{halign:'right'}},margin:{left:14,right:14}});
+      }
+      doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Data','Tipo','Categoria','Descrição / contribuinte','Valor']],body:lancs.slice().sort(function(a,b){return a.data<b.data?-1:1}).map(function(l){return [brData(l.data),l.tipo==='entrada'?'Entrada':'Saída',l.categoria,[l.contribuinte,l.descricao].filter(Boolean).join(' · '),brl(l.valor)]}),styles:{fontSize:8},headStyles:{fillColor:[44,133,99]},columnStyles:{4:{halign:'right'}},margin:{left:14,right:14,bottom:14}});
+      restrito(doc);
+      salvar(doc,titulo+' '+periodo.replace(/[^\w\- ]/g,'')+'.pdf',titulo+' · '+periodo);
+    });
+  }
+
+  window.IPT_PDF={carregar:carregar,rol:rol,ata:ata,termo:termo,convocacao:convocacao,documento:documento,financeiro:financeiro,extenso:extenso,brData:brData};
+})();

@@ -91,7 +91,7 @@
     q.then(function(r){if(!aviso(r,'Não conseguimos marcar. Tente de novo.')){carregar()}});
   };
 
-  var NIV=['membro','lider','diacono','presbitero','pastor','admin'];
+  var NIV=['membro','lider','tesoureiro','diacono','presbitero','pastor','admin'];
   var abF=window.abrirFicha;
   window.abrirFicha=function(i){abF(i);var p=LD.pessoas[i],box=document.getElementById('fcAcesso');
     if(!box){box=document.createElement('div');box.id='fcAcesso';box.className='ld-form';box.style.marginTop='14px';var ref=document.getElementById('fcPasso');ref.insertAdjacentElement('afterend',box)}
@@ -177,7 +177,7 @@
 
   var css=document.createElement('style');css.textContent='.ld-abas.ld-abas6{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ld-abas.ld-abas6::-webkit-scrollbar{display:none}.ld-abas.ld-abas6 button{flex:0 0 auto;padding-left:16px;padding-right:16px}#ld-acessos .ld-acoes select{margin-top:4px}';document.head.appendChild(css);
   // ---------- Acessos: o Conselho define quem é pastor, presbítero, diácono e líder ----------
-  var NOMES={pendente:'Aguardando liberação',membro:'Membro',lider:'Líder de ministério',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
+  var NOMES={pendente:'Aguardando liberação',membro:'Membro',lider:'Líder de ministério',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
   function acessos(){
     var abas=document.querySelector('.ld-abas');if(!abas)return;
     var bt=abas.querySelector('[data-ld="acessos"]'),sec=document.getElementById('ld-acessos');
