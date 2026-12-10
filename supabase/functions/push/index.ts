@@ -1,7 +1,7 @@
 // Notificações do app da IPT (Web Push).
-// POST {acao:"inscrever", sub, ua?}            → guarda a inscrição do aparelho (público)
+// POST {acao:"inscrever", sub, ua?}            → guarda a inscrição do aparelho (público; com login, liga o aparelho à pessoa)
 // POST {acao:"sair", endpoint}                  → remove a inscrição (público)
-// POST {acao:"enviar", id}      + x-segredo      → envia a notificação da fila para todos
+// POST {acao:"enviar", id}      + x-segredo      → envia a notificação da fila (para todos, ou só para as funções em "para")
 // POST {acao:"podcast"}         + x-segredo      → confere se há episódio novo no Spotify e põe na fila
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -27,6 +27,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+const PAPEIS = ["pendente", "membro", "lider", "tesoureiro", "diacono", "presbitero", "pastor", "admin"];
 const HOSTS = /^(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com|push\.services\.mozilla\.com)$/;
 
 function texto(s: string, n: number) { s = (s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
@@ -35,9 +36,21 @@ async function enviar(id: number) {
   const { data: n } = await db.from("notificacoes").select("*").eq("id", id).maybeSingle();
   if (!n || n.enviada_em) return { ok: true, pulou: true };
   const payload = JSON.stringify({ titulo: texto(n.titulo, 80), corpo: texto(n.corpo || "", 180), url: n.url || "./", tag: n.tipo || "ipt" });
+  // aviso só para algumas funções (ex.: liderança): manda só para os aparelhos dessas pessoas
+  let alvo: string[] | null = null;
+  if (Array.isArray(n.para) && n.para.length) {
+    const [a, b] = await Promise.all([
+      db.from("perfis").select("id").in("papel", n.para.filter((x: string) => PAPEIS.includes(x))),
+      db.from("perfis").select("id").overlaps("funcoes", n.para),
+    ]);
+    alvo = [...new Set([...(a.data || []), ...(b.data || [])].map((p: { id: string }) => p.id))];
+    if (!alvo.length) { await db.from("notificacoes").update({ enviada_em: new Date().toISOString(), enviados: 0 }).eq("id", id); return { ok: true, enviados: 0 }; }
+  }
   let ok = 0, fora = 0, de = 0;
   for (;;) {
-    const { data: subs } = await db.from("push_inscricoes").select("endpoint,p256dh,auth").order("endpoint").range(de, de + 499);
+    let q = db.from("push_inscricoes").select("endpoint,p256dh,auth").order("endpoint");
+    if (alvo) q = q.in("user_id", alvo);
+    const { data: subs } = await q.range(de, de + 499);
     if (!subs || !subs.length) break;
     await Promise.all(subs.map(async (s) => {
       try {
@@ -85,7 +98,15 @@ Deno.serve(async (req) => {
       let host = "";
       try { host = new URL(s.endpoint).hostname; } catch { /* */ }
       if (!HOSTS.test(host) || !s.keys?.p256dh || !s.keys?.auth) return json({ erro: "inscrição inválida" }, 400);
-      const { error } = await db.from("push_inscricoes").upsert({ endpoint: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth, ua: texto(b.ua || "", 200), atualizado_em: new Date().toISOString() });
+      // se a pessoa está logada, liga o aparelho a ela (para os avisos da liderança)
+      let user_id: string | null = null;
+      const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (tok && tok.split(".").length === 3) {
+        try { const { data } = await db.auth.getUser(tok); user_id = data?.user?.id || null; } catch { /* */ }
+      }
+      const reg: Record<string, unknown> = { endpoint: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth, ua: texto(b.ua || "", 200), atualizado_em: new Date().toISOString() };
+      if (user_id) reg.user_id = user_id;
+      const { error } = await db.from("push_inscricoes").upsert(reg);
       return error ? json({ erro: "falhou" }, 500) : json({ ok: true });
     }
     if (b.acao === "sair") {

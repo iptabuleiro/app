@@ -85,7 +85,7 @@
 
   function carregarPerfil(){
     if(!sessao){perfil=null;return Promise.resolve()}
-    return sb.from('perfis').select('*').eq('id',sessao.user.id).maybeSingle().then(function(r){perfil=r.data||{papel:'membro',email:sessao.user.email};atualizarMenu()});
+    return sb.from('perfis').select('*').eq('id',sessao.user.id).maybeSingle().then(function(r){perfil=r.data||{papel:'membro',email:sessao.user.email};atualizarMenu();if(window.IPT_PUSH&&IPT_PUSH.ligar)IPT_PUSH.ligar();if(window.IPT_LIDAVISOS)IPT_LIDAVISOS()});
   }
   function exigirLogin(f,nome){
     depoisNome=nome||null;

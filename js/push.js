@@ -11,7 +11,16 @@
   function chave(){var p=VAPID.replace(/-/g,'+').replace(/_/g,'/');var b=atob(p+'==='.slice((p.length+3)%4));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){return null}}
   function ativo(){return suporta()&&Notification.permission==='granted'&&ls('ipt_push')==='1'}
-  function post(b){return fetch(FN,{method:'POST',headers:{'content-type':'application/json',apikey:CFG.anon||''},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw new Error('push '+r.status);return r.json()})}
+  function token(){var se=window.IPT_AUTH&&IPT_AUTH.sessao;return se&&se.access_token||''}
+  function post(b){var h={'content-type':'application/json',apikey:CFG.anon||''},t=token();if(t)h.authorization='Bearer '+t;
+    return fetch(FN,{method:'POST',headers:h,body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw new Error('push '+r.status);return r.json()})}
+  /* com login: liga este aparelho à pessoa, para receber também os avisos da liderança */
+  function ligarAparelho(){
+    if(!ativo())return;var se=window.IPT_AUTH&&IPT_AUTH.sessao,uid=se&&se.user&&se.user.id;if(!uid||ls('ipt_push_uid')===uid)return;
+    navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+      if(!sub)return;return post({acao:'inscrever',sub:sub.toJSON(),ua:navigator.userAgent}).then(function(){ls('ipt_push_uid',uid)})}).catch(function(){});
+  }
+  [3000,8000,20000].forEach(function(t){setTimeout(ligarAparelho,t)});
 
   var css=document.createElement('style');
   css.textContent='.pu-c{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border-radius:22px;background:#fff;box-shadow:var(--sombra)}.pu-c .ic{flex:none;width:48px;height:48px;border-radius:16px;background:var(--verde-claro,#E4ECE2);color:var(--v2);display:grid;place-items:center}.pu-c .ic svg{width:24px;height:24px}'+
@@ -52,7 +61,7 @@
       if(p!=='granted'){fecharSheet();setTimeout(abrir,380);return false}
       return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave()})})})
         .then(function(sub){return post({acao:'inscrever',sub:sub.toJSON(),ua:navigator.userAgent})})
-        .then(function(){ls('ipt_push','1');toast('Pronto! Você vai receber os avisos da IPT.');desenharCard();if(window.IPT_METRICA)IPT_METRICA('clique','ativar notificações',{});return true})
+        .then(function(){ls('ipt_push','1');var se=window.IPT_AUTH&&IPT_AUTH.sessao;if(se&&se.user)ls('ipt_push_uid',se.user.id);toast('Pronto! Você vai receber os avisos da IPT.');desenharCard();if(window.IPT_METRICA)IPT_METRICA('clique','ativar notificações',{});return true})
         .catch(function(e){console.error(e);toast('Não conseguimos ativar: '+String(e&&e.message||e).slice(0,90));return false});
     });
   }
@@ -62,7 +71,7 @@
   }
   // pedir: usado pelos botões "Quero ser avisado"
   function pedir(){if(ativo()){toast('Você já recebe os avisos da IPT');return}if(ios&&!instalado||!suporta()||Notification.permission==='denied'){abrir();return}ativar()}
-  window.IPT_PUSH={abrir:abrir,pedir:pedir,ativo:ativo,convite:function(){ls('ipt_convite_adiado',null);convite()}};
+  window.IPT_PUSH={ligar:ligarAparelho,abrir:abrir,pedir:pedir,ativo:ativo,convite:function(){ls('ipt_convite_adiado',null);convite()}};
 
   // convite em janela (pop-up): primeiro pôr o app na Tela de Início, depois aceitar os avisos
   var instalar=null;
