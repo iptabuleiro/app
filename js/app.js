@@ -5,8 +5,18 @@ function voltarEntrada(){document.getElementById('inicio').classList.add('escond
 var dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 document.getElementById('dia').textContent='Versículo do dia · '+dias[new Date().getDay()];
 function copiar(txt,msg){try{navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){toast(msg)})}catch(e){toast(msg)}}
-function compartilhar(){var txt='“Porque dele, e por meio dele, e para ele são todas as coisas. A ele seja a glória para sempre. Amém!” Romanos 11.36\n\nIPT · Uma comunidade que ama a Cristo';
-  if(navigator.share){navigator.share({text:txt}).catch(function(e){if(!e||e.name!=='AbortError')copiar(txt,'Versículo copiado para compartilhar')})}else{copiar(txt,'Versículo copiado para compartilhar')}}
+/* Todo compartilhamento leva, embaixo, o nome da igreja e o link do app (para divulgar o app). */
+var APP_URL='https://iptabuleiro.github.io/app/';
+function partilhar(titulo,corpo,url,msg){
+  var link=url||APP_URL,txt=(corpo?corpo+'\n\n':'')+'Igreja Presbiteriana do Tabuleiro · IPT\n'+link;
+  var copia=function(){copiar(txt,msg||'Copiado. É só colar na conversa.')};
+  if(navigator.share){navigator.share({title:titulo||'IPT',text:txt}).catch(function(e){if(!e||e.name!=='AbortError')copia()})}else copia();
+}
+window.IPT_PARTILHAR=partilhar;
+function compartilhar(){
+  var q=document.querySelector('#v-inicio .verso blockquote'),c=document.querySelector('#v-inicio .verso cite');
+  var v=q?q.textContent.trim():'',r=c?c.textContent.trim():'';
+  partilhar('Versículo do dia',(v?'“'+v.replace(/^“|”$/g,'')+'”':'')+(r?' '+r+' (NAA)':''),APP_URL,'Versículo copiado para compartilhar')}
 function copiarPix(){copiar(document.getElementById('pix').textContent.replace(/\D/g,''),'Chave Pix copiada')}
 /* música */
 var faixas=[['Soli Deo Gloria','Coletânea IPT'],['Cantamos no culto','Playlist da IPT'],['Para o dia a dia','Playlist da IPT']],f=0,tocando=false;

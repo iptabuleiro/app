@@ -51,10 +51,10 @@
     return t;
   }
   function compartilhar(){
-    var url=BASE+'#'+rota(),t=titulo(),txt=/Presbiteriana do Tabuleiro/.test(t)?t:t+' · Igreja Presbiteriana do Tabuleiro';
-    if(navigator.share){navigator.share({title:t,text:txt,url:url}).catch(function(){});return}
-    var ok=function(){toast('Link copiado. É só colar na conversa.')};
-    try{navigator.clipboard.writeText(url).then(ok,function(){prompt('Copie o link:',url)})}catch(e){prompt('Copie o link:',url)}
+    var r=rota(),url=r?BASE+'#'+r:BASE,t=titulo().replace(/\s*·\s*(IPT|Igreja Presbiteriana do Tabuleiro.*)$/,'');
+    var corpo=/^(IPT|Igreja Presbiteriana do Tabuleiro|In[ií]cio)?$/i.test(t.trim())?'':t;
+    if(window.IPT_PARTILHAR){IPT_PARTILHAR(t||'IPT',corpo,url,'Link copiado. É só colar na conversa.');return}
+    if(navigator.share){navigator.share({title:t,text:t+'\n\nIgreja Presbiteriana do Tabuleiro · IPT\n'+url}).catch(function(){});return}
   }
   window.IPT_COMPARTILHAR=compartilhar;
   // outras partes do app registram links próprios (ex.: #pregacao/ID, #album/ID)

@@ -85,7 +85,7 @@
       c.innerHTML='<div class="rf-ler">'+(r.referencia?'<div class="rf-ref">'+e(r.referencia)+'</div>':'')+'<h3>'+e(r.titulo)+'</h3><div class="rf-por">'+e(assinatura(r))+(r.publicado_em?' · '+dataBr(r.publicado_em):'')+'</div><div class="rf-txt">'+paragrafos(r.texto)+'</div></div>'+
         '<button class="bt-s" id="rfComp" style="width:100%;margin-top:6px">Compartilhar</button>';
       $('rfComp').onclick=function(){var url=location.origin+location.pathname+'#reflexao/'+r.id,t=r.titulo+' · '+assinatura(r);
-        if(navigator.share)navigator.share({title:r.titulo,text:t,url:url}).catch(function(){});else{try{navigator.clipboard.writeText(url).then(function(){toast('Link copiado')})}catch(x){prompt('Copie o link:',url)}}};
+        IPT_PARTILHAR(r.titulo,'“'+r.titulo+'”'+(r.referencia?' · '+r.referencia:'')+'\nReflexão de '+assinatura(r),url,'Link copiado')};
       if(window.IPT_LINK)IPT_LINK.marcar('reflexao/'+r.id,r.titulo,'sh-reflexao');
       if(window.IPT_METRICA)IPT_METRICA('leitura','reflexão',{titulo:r.titulo});
       abrirSheet('sh-reflexao')};
