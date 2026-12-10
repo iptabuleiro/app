@@ -516,6 +516,8 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .qs-intro p{font-size:16.5px;line-height:1.6;color:#2E3F36;margin:0 4px 12px}
 .qs-intro p:first-child::first-line{font-weight:600;color:var(--v3)}
 
+.qs-abertura{font-size:15.5px;line-height:1.6;color:var(--v3);margin:0 4px 22px}
+.qs-fonte{font-size:12px;color:var(--t2);text-align:center;margin:6px 0 0;opacity:.8}
 .qs-linha{list-style:none;margin:0 4px;padding:0;position:relative}
 .qs-linha::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--v1),var(--v2));border-radius:2px;opacity:.5}
 .qs-linha li{position:relative;padding:0 0 20px 32px}

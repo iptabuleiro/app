@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
 
-<link rel="stylesheet" href="css/app.css?v=35">
+<link rel="stylesheet" href="css/app.css?v=36">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1B3528">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -424,16 +424,20 @@
     </div>
 
     <section class="qs-painel" id="qs-hist">
+      <p class="qs-abertura">Nossa história começou pequena, com crianças reunidas numa garagem nesta mesma rua. Desde então, o Senhor tem sustentado esta igreja por meio de muitos irmãos, presbíteros, diáconos e pastores.</p>
       <ol class="qs-linha">
-        <li><b>1989 · Numa garagem</b><span>Evangelização de crianças na garagem do presb. Sebastião, nesta mesma rua.</span></li>
-        <li><b>Anos 1990 · Congregação</b><span>O prédio é levantado com ofertas dos irmãos. Somos congregação da IP do Jacintinho.</span></li>
-        <li><b>1993 a 1999 · Evangelismo</b><span>Com o Pr. Marcos Guerra e Lúcia, e depois o Pr. Marquinhos, muitas vidas são alcançadas.</span></li>
-        <li><b>2000 a 2003 · Tempo difícil</b><span>Sem pastor, presbíteros e diáconos sustentam o trabalho. Em 2003, passamos à IP do Farol.</span></li>
-        <li><b>2005 · Somos igreja</b><span>Em fevereiro, com o Pr. Pedro Corrêa Cabral, somos organizados como igreja.</span></li>
-        <li><b>2011 a 2019</b><span>Pastoreiam a igreja o Pr. João Paulo e o Pr. Júlio César.</span></li>
-        <li class="agora"><b>Hoje</b><span>Pr. Marcos Vinícius de Amâncio, desde 2020. Tempo de renovação e de reforma.</span><button class="qs-link" onclick="mostrar('obra')">Ver a obra <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></li>
+        <li><b>1989 · Numa garagem</b><span>Na garagem do presb. Sebastião Batista de Souza, aqui na nossa rua, começou um trabalho de evangelização com as crianças do bairro. Num sábado sim, num sábado não, irmãs do Departamento Infantil da IP do Jacintinho vinham ensinar a Palavra.</span></li>
+        <li><b>Os primeiros anos · Um lugar para as famílias</b><span>O trabalho cresceu, e o presb. Sebastião comprou o terreno onde estamos hoje, para alcançar também os pais das crianças. O prédio foi levantado com ofertas dos irmãos e entregue à IP do Jacintinho, e nos tornamos congregação dela.</span></li>
+        <li><b>1993 a 1995 · 80 dias de evangelismo</b><span>O Pr. Marcos Guerra Batista e sua esposa, Lúcia, chegaram ao bairro. Em cerca de 80 dias de evangelismo intenso, mais de 80 pessoas se converteram a Cristo.</span></li>
+        <li><b>1996 a 1999 · Os jovens</b><span>O Pr. Marcos de Oliveira, o Pr. Marquinhos, deu continuidade ao trabalho, com atenção especial aos jovens. A congregação cresceu muito.</span></li>
+        <li><b>2000 a 2003 · Tempo de prova</b><span>Sem pastor residente, contamos com o saudoso Pr. Luiz Honorato para os atos pastorais. Os presbíteros Sebastião e Cícero Alves e os diáconos José Hamilton e Milton Alves de Souza cuidaram do trabalho. Muitos irmãos saíram, e chegamos a ficar quatro meses sem a Santa Ceia. No início de 2003, a pedido do presb. Sebastião, passamos a ser congregação da IP do Farol.</span></li>
+        <li><b>2003 a 2005 · Somos igreja</b><span>Serviram entre nós o missionário Roberto Diamanso, o seminarista Philipe Henrique e o Pr. Pedro Corrêa Cabral com sua família. Depois de cerca de um ano de trabalho intenso, fomos organizados como Primeira Igreja Presbiteriana do Tabuleiro em fevereiro de 2005.</span></li>
+        <li><b>2005 a 2014 · Cuidados pelo Presbitério</b><span>O Pr. Pedro ficou até o fim de 2010. Em 2011, o Pr. João Paulo (JP) e sua esposa serviram entre nós. De 2012 a 2014, o Pr. Pedro voltou para os atos pastorais, e o seminarista Júlio César dos Santos conduziu o pastoreio.</span></li>
+        <li><b>2015 a 2019 · Pr. Júlio César</b><span>Foi ordenado em janeiro de 2015 e foi nosso pastor até dezembro de 2019, quando seguiu para o Presbitério de Ilhéus (BA).</span></li>
+        <li class="agora"><b>Hoje · Renovação</b><span>Desde 2020, o Pr. Marcos Vinícius de Amâncio pastoreia a igreja, designado pelo Presbitério de Alagoas. Tem sido um tempo de crescimento em número de membros e no conhecimento da Palavra, e agora também de reforma do nosso espaço.</span><button class="qs-link" onclick="mostrar('obra')">Ver a obra <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></li>
       </ol>
       <p class="qs-ebenezer">“Até aqui nos ajudou o SENHOR.” <span>1Sm 7.12</span></p>
+      <p class="qs-fonte">Fonte: Dados históricos, Presb. Cícero Alves, junho de 2026.</p>
     </section>
 
     <section class="qs-painel" id="qs-crer" hidden>
@@ -1080,29 +1084,29 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=35"></script>
-<script src="js/app.js?v=35"></script>
-<script src="js/api.js?v=35"></script>
-<script src="js/auth.js?v=35"></script>
-<script src="js/painel.js?v=35"></script>
-<script src="js/pdf.js?v=35"></script>
-<script src="js/conselho.js?v=35"></script>
-<script src="js/presbiterio.js?v=35"></script>
-<script src="js/ofertas.js?v=35"></script>
-<script src="js/album.js?v=35"></script>
-<script src="js/reflexoes.js?v=35"></script>
-<script src="js/servir-dados.js?v=35"></script>
-<script src="js/calendario.js?v=35"></script>
-<script src="js/push.js?v=35"></script>
-<script src="js/chegar.js?v=35"></script>
-<script src="js/pregacoes.js?v=35"></script>
-<script src="js/player.js?v=35"></script>
-<script src="js/lancar.js?v=35"></script>
-<script src="js/metricas.js?v=35"></script>
-<script src="js/metricas-painel.js?v=35"></script>
-<script src="js/admin.js?v=35"></script>
-<script src="js/compartilhar.js?v=35"></script>
-<script src="js/areas.js?v=35"></script>
-<script src="js/escolhas.js?v=35"></script>
+<script src="js/config.js?v=36"></script>
+<script src="js/app.js?v=36"></script>
+<script src="js/api.js?v=36"></script>
+<script src="js/auth.js?v=36"></script>
+<script src="js/painel.js?v=36"></script>
+<script src="js/pdf.js?v=36"></script>
+<script src="js/conselho.js?v=36"></script>
+<script src="js/presbiterio.js?v=36"></script>
+<script src="js/ofertas.js?v=36"></script>
+<script src="js/album.js?v=36"></script>
+<script src="js/reflexoes.js?v=36"></script>
+<script src="js/servir-dados.js?v=36"></script>
+<script src="js/calendario.js?v=36"></script>
+<script src="js/push.js?v=36"></script>
+<script src="js/chegar.js?v=36"></script>
+<script src="js/pregacoes.js?v=36"></script>
+<script src="js/player.js?v=36"></script>
+<script src="js/lancar.js?v=36"></script>
+<script src="js/metricas.js?v=36"></script>
+<script src="js/metricas-painel.js?v=36"></script>
+<script src="js/admin.js?v=36"></script>
+<script src="js/compartilhar.js?v=36"></script>
+<script src="js/areas.js?v=36"></script>
+<script src="js/escolhas.js?v=36"></script>
 </body>
 </html>
