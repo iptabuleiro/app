@@ -6,7 +6,7 @@ import nodemailer from "npm:nodemailer@6.9.16";
 
 const TABELAS = ["motivos_oracao", "pedidos_visita", "inscricoes", "servir", "membros"];
 const APP = "https://iptabuleiro.github.io/app/";
-const ZAP = "(82) 99621-0019";
+const ZAP = "https://wa.me/5582996210019";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -43,9 +43,28 @@ function conteudo(tabela: string, r: Record<string, any>) {
     corpo: `<p>${ola}</p><p>Que alegria! Recebemos o seu cadastro para servir${r.frente ? ` (<b>${esc(r.frente)}</b>)` : ""}. A equipe vai falar com você pelo WhatsApp. Antes de qualquer escala vem uma conversa: queremos te conhecer.</p>`,
     verso: ["Pois o próprio Filho do Homem não veio para ser servido, mas para servir e dar a sua vida em resgate por muitos.", "Mc 10.45"],
   };
+  // cadastro de membro: e-mail de boas-vindas, apresentando o app e o Servir
+  const bv = r.sexo === "F" ? "bem-vinda" : r.sexo === "M" ? "bem-vindo" : "bem-vindo(a)";
+  const li = (t: string, d: string) => `<tr><td style="padding:7px 0;vertical-align:top;width:22px;color:#2C8563;font-weight:bold">›</td><td style="padding:7px 0"><b style="color:#1B3528">${t}</b><br><span style="color:#5B6B62;font-size:14px">${d}</span></td></tr>`;
   return {
-    assunto: "Recebemos seu cadastro no rol de membros",
-    corpo: `<p>${ola}</p><p>Recebemos o seu cadastro no rol de membros da IPT. O Conselho vai conferir os dados com os livros da igreja e liberar as áreas do app de acordo com a sua função.</p><p>Você pode voltar ao app e atualizar seus dados quando quiser, em Minha área › Meu cadastro.</p>`,
+    assunto: `Seja ${bv} à IPT`,
+    corpo: `<p>${ola}</p>
+<p>Que alegria ter você com a gente! Recebemos o seu cadastro como membro da Igreja Presbiteriana do Tabuleiro. O Conselho vai conferir seus dados com o livro de rol e, depois, liberar no app as áreas da sua função.</p>
+<p>O app da IPT é um jeito de caminharmos juntos também durante a semana. Nele você pode:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:15px;line-height:1.45;margin:4px 0 8px">
+${li("Ouvir as pregações", "Organizadas por série, com as músicas que cantamos na igreja.")}
+${li("Fazer o culto em família", "Em “Hoje em casa” há um roteiro para o culto em família, ligado à pregação.")}
+${li("Acompanhar o Mural", "Avisos, agenda, programações, fotos e as reflexões escritas pela igreja.")}
+${li("Pedir oração ou uma visita", "Seu pedido chega só ao pastor e aos presbíteros.")}
+${li("Receber os avisos no celular", "Em Minha área › Notificações. No iPhone, adicione o app à Tela de Início antes.")}
+</table>
+<div style="margin:18px 0 4px;padding:16px 18px;background:#EAF3EE;border-radius:14px">
+<p style="margin:0 0 6px;font-weight:bold;color:#1B3528">Em 2027, a igreja de portas abertas</p>
+<p style="margin:0;color:#1B3528">No ano que vem vamos receber o bairro com oficinas durante a semana e com o De Graça, uma manhã de sábado de cuidado com a comunidade. Entre na aba <b>Servir</b> do app e veja como você pode se colocar à disposição: com a sua profissão, com um dom ou ajudando a receber quem chega.</p>
+<p style="margin:12px 0 0"><a href="${APP}#servir" style="color:#2C8563;font-weight:bold;text-decoration:none">Quero servir ›</a></p>
+</div>
+<p>Você pode atualizar seus dados quando quiser, em Minha área › Meu cadastro.</p>`,
+    verso: ["Sirvam uns aos outros, cada um conforme o dom que recebeu, como bons despenseiros da multiforme graça de Deus.", "1Pe 4.10"],
   };
 }
 
@@ -60,7 +79,7 @@ ${c.verso ? `<p style="margin:20px 0 0;padding:14px 16px;background:#F4EFE6;bord
 </td></tr>
 <tr><td style="padding:18px 26px 26px;font-size:13px;line-height:1.6;color:#5B6B62">
 <a href="${APP}" style="display:inline-block;background:#2C8563;color:#fff;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:bold">Abrir o app da IPT</a>
-<p style="margin:16px 0 0">Fale conosco pelo WhatsApp ${ZAP}.<br>R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo · Maceió-AL<br>
+<p style="margin:16px 0 0">Qualquer dúvida, fale conosco no <a href="${ZAP}" style="color:#2C8563;font-weight:bold">WhatsApp</a>.<br>R. Mensageiro José Raimundo dos Santos, 205A · Tabuleiro Novo · Maceió-AL<br>
 Domingo: 9h30 culto · 10h50 EBD · 18h culto</p>
 <p style="margin:12px 0 0;font-size:12px">Você recebeu este e-mail porque fez um cadastro no app da IPT. <a href="${APP}privacidade.html" style="color:#5B6B62">Política de Privacidade</a></p>
 </td></tr></table>

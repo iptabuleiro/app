@@ -36,7 +36,7 @@
     '<div class="pix"><div><small>Chave Pix · CNPJ da igreja</small><b>'+CFG.chaveVer+'</b></div><button class="copiar" id="ofChave">Copiar chave</button></div>'+
     '<ol class="of-passos"><li>No app do seu banco, escolha <b>Pix › Ler QR Code</b> ou <b>Pix copia e cola</b>.</li><li>Confira o nome da igreja antes de confirmar.</li><li>Para a obra, escolha <b>Obra</b> aqui: a mensagem já vai no Pix.</li></ol></div>'+
     '<p class="of-verso">“Cada um contribua segundo tiver proposto no coração, não com tristeza ou por necessidade, porque Deus ama quem dá com alegria.”<small>2Coríntios 9.7</small></p>'+
-    '<p class="ld-obs" style="margin:10px 20px 30px;text-align:center">Dúvidas sobre contribuições: fale com a tesouraria pelo WhatsApp (82) 99621-0019.</p>';
+    '<p class="ld-obs" style="margin:10px 20px 30px;text-align:center">Dúvidas sobre contribuições: fale com a tesouraria pelo <a href="https://wa.me/5582996210019" target="_blank" rel="noopener">WhatsApp</a>.</p>';
   ob.insertAdjacentElement('afterend',v);
 
   var msg='DIZIMO';

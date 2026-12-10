@@ -182,7 +182,7 @@ document.getElementById('listaCoordBairro').innerHTML=coordBairro.map(function(m
 var cvAtual=null;
 function abrirConversa(tipo,i){var m=(tipo==='igreja'?ministerios:coordBairro)[i];cvAtual={tipo:tipo,i:i,m:m};
   document.getElementById('cvTit').textContent=m[3];
-  document.getElementById('cvCoord').textContent='WhatsApp: (82) 99621-0019';
+  document.getElementById('cvCoord').textContent='';
   document.getElementById('cvDispGrupo').hidden=!(tipo==='bairro'&&i>0);
   validarInteresse();abrirSheet('sh-conversa')}
 document.querySelectorAll('#cvDisp button,#cvTurno button').forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
