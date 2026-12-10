@@ -34,8 +34,29 @@
   }
   function abrirPainel(){if(typeof mostrar==='function')mostrar('lider')}
   function visto(){ls('ipt_lid_visto',new Date().toISOString());marcar(0);var f=document.getElementById('lidFaixa');if(f)f.remove()}
+  // no Painel: lista "Novidades" no topo; cada item leva à aba certa
+  var ROT={rol:'Membros e acessos › Rol',acessos:'Membros e acessos › Acessos',cuidado:'Acompanhamento › Oração e visitas',servir:'Acompanhamento › Servir',reflexoes:'Acompanhamento › Reflexões'};
+  function quando(d){var t=new Date(d),h=new Date();var dd=('0'+t.getDate()).slice(-2)+'/'+('0'+(t.getMonth()+1)).slice(-2),hh=('0'+t.getHours()).slice(-2)+'h'+('0'+t.getMinutes()).slice(-2);return (t.toDateString()===h.toDateString()?'hoje':dd)+', '+hh}
+  function novidades(){
+    var g=document.getElementById('paGrade');if(!g)return;var antes=ls('ipt_lid_visto')||'';
+    sb.from('notificacoes').select('titulo,url,criado_em').not('para','is',null).not('chave','like','lid:teste:%').gt('criado_em',new Date(Date.now()-14*864e5).toISOString()).order('criado_em',{ascending:false}).limit(8).then(function(r){
+      var l=r.data||[],box=document.getElementById('lidNov');
+      if(!l.length){if(box)box.remove();visto();return}
+      if(!box){box=document.createElement('div');box.id='lidNov';box.className='lid-nov';g.parentNode.insertBefore(box,g)}
+      box.innerHTML='<h3>Novidades</h3>'+l.map(function(n,i){var k=((n.url||'').split('#painel/')[1]||'').split('/')[0],novo=antes&&n.criado_em>antes||!antes;
+        return '<button type="button" data-k="'+k+'" class="'+(novo?'novo':'')+'"><i></i><span><b></b><small></small></span><em>›</em></button>'}).join('');
+      box.querySelectorAll('button').forEach(function(b,i){var n=l[i];b.querySelector('b').textContent=n.titulo;b.querySelector('small').textContent=quando(n.criado_em)+(ROT[b.dataset.k]?' · '+ROT[b.dataset.k]:'');
+        b.onclick=function(){if(window.IPT_PAINEL&&b.dataset.k)IPT_PAINEL.abrir(b.dataset.k)}});
+      visto();
+    });
+  }
+  css.textContent+='.lid-nov{background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:12px 12px 6px;margin:6px 0 12px}.lid-nov h3{margin:2px 6px 6px;font-family:var(--t-marca);font-weight:500;font-size:17px;color:var(--v3)}.lid-nov[hidden]{display:none}'+
+    '.lid-nov button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 6px;border-top:1px solid var(--linha,#E3EAE5)}.lid-nov button:first-of-type{border-top:0}.lid-nov i{flex:none;width:8px;height:8px;border-radius:50%;background:transparent}.lid-nov .novo i{background:var(--tijolo,#B5653F)}'+
+    '.lid-nov span{flex:1;min-width:0}.lid-nov b{display:block;color:var(--v3);font-size:15px}.lid-nov small{display:block;color:var(--t2);font-size:12.5px}.lid-nov em{font-style:normal;color:var(--v2);font-size:20px}';
   var vl=document.getElementById('v-lider');
-  if(vl)new MutationObserver(function(){if(!vl.hidden&&lider())visto()}).observe(vl,{attributes:true,attributeFilter:['hidden']});
+  if(vl)new MutationObserver(function(){if(!vl.hidden&&lider())setTimeout(novidades,250)}).observe(vl,{attributes:true,attributeFilter:['hidden']});
+  // some quando entra numa área; volta na tela inicial do Painel
+  setInterval(function(){var b=document.getElementById('lidNov'),g=document.getElementById('paGrade');if(b&&g)b.hidden=g.hidden},400);
   window.IPT_LIDAVISOS=verificar;
   setTimeout(verificar,4000);
 })();

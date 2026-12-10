@@ -12,7 +12,7 @@
     fin:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>'
   };
   var AREAS=[
-    {k:'acomp',t:'Acompanhamento',s:'Oração, visitas, pessoas, Servir e avisos',ic:IC.acomp,abas:[['cuidado','Oração e visitas'],['acomp','Pessoas'],['servir','Servir'],['avisos','Avisos']],resumo:true},
+    {k:'acomp',t:'Acompanhamento',s:'Oração, visitas, pessoas, Servir e avisos',ic:IC.acomp,abas:[['cuidado','Oração e visitas'],['acomp','Pessoas'],['servir','Servir'],['reflexoes','Reflexões'],['avisos','Avisos']],resumo:true},
     {k:'membros',t:'Membros e acessos',s:'Rol de membros, PDF e funções no app',ic:IC.membros,abas:[['rol','Rol de membros'],['acessos','Acessos e funções']]},
     {k:'conselho',t:'Conselho',s:'Reuniões, atas e documentos ao Presbitério',ic:IC.conselho,abas:[['conselho','Reuniões e documentos']]},
     {k:'fin',t:'Financeiro',s:'Lançamentos, dízimos e relatórios',ic:IC.fin,abas:[['financeiro','Financeiro']]},
@@ -54,11 +54,23 @@
     sub.querySelectorAll('button').forEach(function(b){b.onclick=function(){ir(b.dataset.ld)}});
     ir(d.abas[0][0]);window.scrollTo(0,0);
   }
-  function ir(chave){if(window.ldAba)ldAba(chave);var sub=$('paSub');sub.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.ld===chave)})}
+  function ir(chave){var ob=abas&&abas.querySelector('[data-ld="'+chave+'"]');if(ob&&ob.onclick)ob.onclick();else if(window.ldAba)ldAba(chave);var sub=$('paSub');sub.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.ld===chave)})}
   $('paVolta').onclick=inicio;
   // os números do resumo levam para a aba certa dentro do Acompanhamento
   if(resumo)resumo.querySelectorAll('button').forEach(function(b){var m=/ldAba\('(\w+)'\)/.exec(b.getAttribute('onclick')||'');if(m){b.removeAttribute('onclick');b.onclick=function(){ir(m[1])}}});
   // ao abrir o Painel, espera as outras partes decidirem o que a função pode ver
   new MutationObserver(function(){if(!vl.hidden)setTimeout(inicio,150)}).observe(vl,{attributes:true,attributeFilter:['hidden']});
-  window.IPT_PAINEL={inicio:inicio,ir:ir};
+  // abrir direto numa aba (usado pelos links das notificações: #painel/rol, #painel/cuidado…)
+  function abrir(chave){var d=disponiveis().filter(function(x){return x.abas.some(function(y){return y[0]===chave})})[0];
+    if(!d)return false;entrar(d,disponiveis().length===1);ir(chave);return true}
+  window.IPT_PAINEL={inicio:inicio,ir:ir,abrir:abrir};
+  function rota(p){var chave=p&&p[0],t=0;
+    (function tenta(){
+      var pronto=window.IPT_TEM&&IPT_TEM('diacono','presbitero','pastor','admin','tesoureiro','lider');
+      if(!pronto){if((t+=1)<40){setTimeout(tenta,300);return}if(window.mostrar)mostrar('lider');return}
+      if(window.mostrar)mostrar('lider');
+      setTimeout(function(){if(!chave||!abrir(chave))inicio();setTimeout(function(){var el=document.getElementById('ld-'+chave);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},200)},450);
+    })()}
+  function reg(){if(window.IPT_LINK)IPT_LINK.registrar('painel',rota)}
+  if(window.IPT_LINK)reg();else document.addEventListener('DOMContentLoaded',reg);
 })();
