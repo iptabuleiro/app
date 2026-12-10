@@ -61,7 +61,8 @@
   css.textContent='#sh-partilha .pt-img{display:block;width:100%;max-width:340px;margin:4px auto 12px;border-radius:16px;box-shadow:var(--sombra);aspect-ratio:9/16;max-width:260px;background:var(--papel);object-fit:cover}'+
     '#sh-partilha .pt-link{display:block;text-align:center;color:var(--v2);font-weight:600;word-break:break-all;margin:0 0 14px;font-size:14px}'+
     '#sh-partilha .pt-bts{display:grid;gap:8px}#sh-partilha .pt-bts button,#sh-partilha .pt-bts a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:600;text-decoration:none}'+
-    '#sh-partilha .pt-bts svg{width:20px;height:20px}#sh-partilha .pt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}';
+    '#sh-partilha .pt-bts svg{width:20px;height:20px}#sh-partilha .pt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+    '#sh-partilha .pt-dica{background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--v3);box-shadow:var(--sombra)}#sh-partilha .pt-dica ol{margin:6px 0 0;padding-left:20px}#sh-partilha .pt-dica li{margin:3px 0}#sh-partilha .pt-img{max-height:46vh;width:auto}';
   document.head.appendChild(css);
   var SV=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
   var I_IMG=SV('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),
@@ -79,19 +80,20 @@
     arte=arte||{tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:titulo||'Uma comunidade que ama a Cristo'};
     var s=sheet(),c=s.querySelector('.cs-corpo'),blob=null,arq=null;
     c.innerHTML='<img class="pt-img" alt="Imagem para compartilhar"><a class="pt-link" target="_blank" rel="noopener"></a>'+
-      '<div class="pt-bts"><button class="bt-p" id="ptImg">'+I_IMG+'Compartilhar com a imagem</button>'+
-      '<div class="pt-2"><button class="bt-s" id="ptLink">'+I_LINK+'Só o link</button><button class="bt-s" id="ptCop">'+I_COP+'Copiar texto</button></div>'+
+      '<div class="pt-dica"><b>Para postar nos stories</b><ol><li>Toque em <b>Copiar link</b>.</li><li>Toque em <b>Compartilhar com a imagem</b> e escolha o Instagram.</li><li>No story, toque no adesivo <b>Link</b>, cole e posicione logo abaixo da marca IPT.</li></ol></div>'+
+      '<div class="pt-bts"><div class="pt-2"><button class="bt-s" id="ptCopL">'+I_COP+'Copiar link</button><button class="bt-s" id="ptLink">'+I_LINK+'Enviar o link</button></div>'+
+      '<button class="bt-p" id="ptImg">'+I_IMG+'Compartilhar com a imagem</button>'+
       '<a class="bt-s" id="ptBx" download="IPT.png">'+I_BX+'Baixar a imagem</a></div>';
     var a=c.querySelector('.pt-link');a.href=link;a.textContent=link.replace(/^https?:\/\//,'');
     abrirSheet('sh-partilha');
     gerar(arte).then(function(b){blob=b;if(!b)return;var u=URL.createObjectURL(b);c.querySelector('.pt-img').src=u;$('ptBx').href=u;
       try{arq=new File([b],'IPT.png',{type:'image/png'})}catch(e){arq=null}});
-    $('ptImg').onclick=function(){
+    $('ptImg').onclick=function(){try{navigator.clipboard.writeText(link).catch(function(){})}catch(e){}
       if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){navigator.share({files:[arq],title:titulo||'IPT',text:txt}).catch(function(){});return}
       if(navigator.share){navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});toast('Para mandar a imagem, use Baixar a imagem');return}
       copiarTxt(txt,msg||'Texto copiado. Baixe a imagem para enviar junto.')};
     $('ptLink').onclick=function(){if(navigator.share)navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});else copiarTxt(txt,msg||'Copiado. É só colar na conversa.')};
-    $('ptCop').onclick=function(){copiarTxt(txt,msg||'Copiado. É só colar na conversa.')};
+    $('ptCopL').onclick=function(){copiarTxt(link,'Link copiado. No story, cole no adesivo Link.')};
     if(window.IPT_METRICA)IPT_METRICA('clique','compartilhar',{titulo:titulo||''});
   };
   window.IPT_ARTE=gerar;

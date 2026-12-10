@@ -7,6 +7,10 @@
   var $=function(id){return document.getElementById(id)};
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function admin(){return (window.IPT_TEM||function(){return false})('admin')}
+  function tem(){return (window.IPT_TEM||function(){return false}).apply(null,arguments)}
+  /* o que cada função vê na engrenagem (o admin vê tudo) */
+  var PERM={admTxt:[],admAg:['comunicacao'],admPr:['comunicacao'],admAv:['comunicacao'],admSv:['pastor','presbitero'],admAtv:['dep_infantil','pastor','presbitero'],admSr:['comunicacao'],admPl:[],admProg:['comunicacao'],admMt:[],admVs:['comunicacao'],admRv:[],admMud:[]};
+  function gearPode(){return admin()||tem('comunicacao','dep_infantil')}
   function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
   function norm(t){return String(t||'').replace(/\s+/g,' ').trim()}
   var C={};try{C=JSON.parse(localStorage.getItem('ipt_conteudo')||'{}')}catch(x){}
@@ -54,16 +58,16 @@
     'body.adm-editando .vista *:not(.adm-ui *),body.adm-editando .sheet *:not(.adm-ui *){cursor:text}body.adm-editando .adm-alvo{outline:2px dashed var(--v1);outline-offset:2px;border-radius:4px}'+
     '.adm-menu{display:flex;flex-direction:column;gap:8px}.adm-menu button{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sombra);width:100%}.adm-menu b{display:block;color:var(--v3)}.adm-menu small{color:var(--t2);font-size:13px}.adm-menu .ic{flex:0 0 40px;height:40px;border-radius:12px;background:#E4ECE2;color:var(--v2);display:grid;place-items:center;font-size:18px}'+
     '.adm-dia{background:#fff;border-radius:16px;padding:12px;margin-top:8px;box-shadow:var(--sombra)}.adm-dia h4{margin:0 0 6px;color:var(--v3)}.adm-it{display:grid;grid-template-columns:70px 1fr 28px;gap:6px;margin-top:6px}.adm-it input{min-height:40px;border-radius:10px;background:var(--papel);border:0;padding:0 10px;font:inherit;min-width:0}.adm-it .det{grid-column:2/3}.adm-it .x{color:var(--tijolo);font-weight:700}'+
-    '.adm-mud{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}.adm-mud span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mud button{color:var(--tijolo);font-weight:600;font-size:13px}';
+    '.adm-menu button[hidden]{display:none}.adm-mud{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}.adm-mud span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mud button{color:var(--tijolo);font-weight:600;font-size:13px}';
   document.head.appendChild(css);
   function sheet(id,t){var s=$(id);if(!s){s=document.createElement('div');s.className='sheet adm-ui';s.id=id;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.innerHTML='<div class="alca"></div><h2></h2><div class="cs-corpo"></div>';document.body.appendChild(s)}s.querySelector('h2').textContent=t;return s}
 
   // engrenagem no topo (só admin)
   var ic=document.querySelector('.topo .icones'),gear=null;
-  function poeGear(){if(!ic)return;if(admin()&&!gear){gear=document.createElement('button');gear.className='ib adm-gear adm-ui';gear.setAttribute('aria-label','Editar o app');
+  function poeGear(){if(!ic)return;if(gearPode()&&!gear){gear=document.createElement('button');gear.className='ib adm-gear adm-ui';gear.setAttribute('aria-label','Editar o app');
       gear.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
       gear.onclick=menu;ic.insertBefore(gear,ic.firstChild)}
-    if(gear)gear.hidden=!admin()}
+    if(gear)gear.hidden=!gearPode()}
   setInterval(poeGear,1500);setTimeout(poeGear,400);
 
   function menu(){
@@ -82,6 +86,7 @@
       '<button id="admVs"><span class="ic">❝</span><span><b>Versículos da semana</b><small>O versículo do dia de domingo a sábado</small></span></button>'+
       '<button id="admRv"><span class="ic">✓</span><span><b>Revisar versículos</b><small>Ver e corrigir todos os textos bíblicos do app (NAA)</small></span></button>'+
       '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
+    if(!admin())Object.keys(PERM).forEach(function(id){var b=$(id);if(b)b.hidden=!PERM[id].some(function(k){return tem(k)})});
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
     $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admRv').onclick=depois(revisarVersos);

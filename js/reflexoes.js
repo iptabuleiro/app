@@ -175,7 +175,7 @@
   // Interno: aparece na Minha área para líderes (departamento infantil, diáconos, presbíteros, pastor, admin)
   function proximas(){var h=new Date();h.setHours(0,0,0,0);var hi=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2)+'-'+('0'+h.getDate()).slice(-2);
     return semanas().filter(function(x){return x.domingo&&x.domingo>=hi}).sort(function(a,b){return a.domingo<b.domingo?-1:1}).slice(0,3)}
-  function podeVer(){return (window.IPT_NIVEL?IPT_NIVEL():0)>=2}
+  function podeVer(){return (window.IPT_NIVEL?IPT_NIVEL():0)>=2||!!(window.IPT_TEM&&IPT_TEM('dep_infantil'))}
   function ddmm(iso){var d=new Date(iso+'T12:00:00');return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
   function montarAtv(){
     var sh=$('sh-perfil');if(!sh)return;

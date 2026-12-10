@@ -8,8 +8,9 @@
   function papel(){return (A().perfil||{}).papel||null}
   function eu(){return ((A().sessao||{}).user||{}).id||null}
   function membro(){var p=papel();return !!p&&p!=='pendente'}
-  function marca(){return (window.IPT_TEM||function(){return false})('lider','diacono','presbitero','pastor','admin')}
-  function apaga(){return (window.IPT_TEM||function(){return false})('presbitero','pastor','admin')}
+  function marca(){return membro()}
+  function editaTodas(){return (window.IPT_TEM||function(){return false})('lider','diacono','presbitero','pastor','admin','comunicacao')}
+  function apaga(){return (window.IPT_TEM||function(){return false})('presbitero','pastor','admin','comunicacao')}
   function meuNome(){var p=A().perfil||{},u=(A().sessao||{}).user||{};return p.nome||(u.email||'').split('@')[0]}
   var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],SEM=['dom','seg','ter','qua','qui','sex','sáb'];
   function hojeIso(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -88,7 +89,7 @@
     AL.p=p;var s=sheet('sh-album','Álbum');s.querySelector('h2').textContent=p.titulo;
     var d=dia(p.data);
     s.querySelector('.cs-corpo').innerHTML='<p class="sub" style="color:var(--t2)">'+d.s+', '+d.d+' de '+d.m+[p.hora,p.local].filter(Boolean).map(function(x){return ' · '+e(x)}).join('')+'</p>'+(p.descricao?'<p style="margin-top:8px">'+e(p.descricao)+'</p>':'')+
-      (marca()?'<button class="link-termo" id="alEditar" style="margin-top:6px">Editar programação</button>':'')+'<div id="alCorpo"></div>';
+      ((p.criado_por&&p.criado_por===eu())||editaTodas()?'<button class="link-termo" id="alEditar" style="margin-top:6px">Editar programação</button>':'')+'<div id="alCorpo"></div>';
     if($('alEditar'))$('alEditar').onclick=function(){editar(p)};
     abrirSheet('sh-album');
     if(window.IPT_LINK)IPT_LINK.marcar('album/'+p.id,'Álbum · '+p.titulo,'sh-album');
