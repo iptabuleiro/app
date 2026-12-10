@@ -858,3 +858,4 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .proj-nota{font-size:14px;color:var(--t2);margin:0 2px 10px;line-height:1.5}
 .ob-editar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:14px 0 0;border-radius:14px;background:#fff;color:var(--v2);font-weight:600;box-shadow:var(--sombra)}
 .cd-fotobts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.cd-fotobts .cd-bt2{margin:0}
+.ob-editar[hidden]{display:none}
