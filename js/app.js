@@ -16,7 +16,8 @@ window.IPT_PARTILHAR=partilhar;
 function compartilhar(){
   var q=document.querySelector('#v-inicio .verso blockquote'),c=document.querySelector('#v-inicio .verso cite');
   var v=q?q.textContent.trim():'',r=c?c.textContent.trim():'';
-  partilhar('Versículo do dia',(v?'“'+v.replace(/^“|”$/g,'')+'”':'')+(r?' '+r+' (NAA)':''),APP_URL,'Versículo copiado para compartilhar')}
+  v=v.replace(/^“|”$/g,'');
+  (window.IPT_PARTILHAR||partilhar)('Versículo do dia',(v?'“'+v+'”':'')+(r?' '+r+' (NAA)':''),APP_URL,'Versículo copiado para compartilhar',{tipo:'versiculo',rotulo:'Versículo do dia',texto:v,ref:r?r+' · NAA':''})}
 function copiarPix(){copiar(document.getElementById('pix').textContent.replace(/\D/g,''),'Chave Pix copiada')}
 /* música */
 var faixas=[['Soli Deo Gloria','Coletânea IPT'],['Cantamos no culto','Playlist da IPT'],['Para o dia a dia','Playlist da IPT']],f=0,tocando=false;

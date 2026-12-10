@@ -50,10 +50,23 @@
     if(cur.sub&&b&&!document.getElementById('v-'+cur.v).hidden&&document.getElementById('v-'+cur.v).contains(b))t+=' · '+b.textContent.trim();
     return t;
   }
+  // a arte de cada página: foto do topo quando tem, senão um cartão verde com o título
+  var LEMA='Uma comunidade que ama a Cristo';
+  var QS={hist:['Nossa história','Desde 1989, nesta mesma rua, pela graça de Deus'],crer:['Nossa fé','Igreja reformada, da Igreja Presbiteriana do Brasil'],lid:['Nossa liderança','Uma liderança que serve, como Cristo serviu'],vis:['Venha nos visitar','Domingo · 9h30 culto · 10h50 EBD · 18h culto']};
+  function arte(t){
+    if(cur.folha||cur.extra)return {tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:t,sub:LEMA};
+    var v=cur.v;
+    if(v==='inicio')return {tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:LEMA,sub:'Domingo · 9h30 culto · 10h50 EBD · 18h culto'};
+    if(v==='obra')return {tipo:'foto',foto:'assets/render-grande.jpg',rotulo:'Reforma do nosso espaço',texto:'Nossa igreja em obra',sub:'Acompanhe, ore conosco e participe'};
+    if(v==='quem'){var k=cur.sub||'hist',q=QS[k]||QS.hist,im=document.querySelector('#v-quem .qs-hi[data-qs="'+k+'"]');
+      return {tipo:'foto',foto:im?im.getAttribute('src'):'assets/hero-crer.jpg',rotulo:'Quem somos',texto:q[0],sub:q[1]}}
+    var vi=document.getElementById('v-'+v),h=vi&&vi.querySelector('.qs-hero img,.ob-hero img,[class*="hero"] img');
+    return h?{tipo:'foto',foto:h.getAttribute('src'),rotulo:'Igreja Presbiteriana do Tabuleiro',texto:t,sub:LEMA}:{tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:t,sub:LEMA};
+  }
   function compartilhar(){
     var r=rota(),url=r?BASE+'#'+r:BASE,t=titulo().replace(/\s*·\s*(IPT|Igreja Presbiteriana do Tabuleiro.*)$/,'');
     var corpo=/^(IPT|Igreja Presbiteriana do Tabuleiro|In[ií]cio)?$/i.test(t.trim())?'':t;
-    if(window.IPT_PARTILHAR){IPT_PARTILHAR(t||'IPT',corpo,url,'Link copiado. É só colar na conversa.');return}
+    if(window.IPT_PARTILHAR){IPT_PARTILHAR(t||'IPT',corpo,url,'Link copiado. É só colar na conversa.',arte(t));return}
     if(navigator.share){navigator.share({title:t,text:t+'\n\nIgreja Presbiteriana do Tabuleiro · IPT\n'+url}).catch(function(){});return}
   }
   window.IPT_COMPARTILHAR=compartilhar;

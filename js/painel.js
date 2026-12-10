@@ -132,13 +132,13 @@
 
   var NIV=['membro','lider','tesoureiro','diacono','presbitero','pastor','admin'];
   /* várias funções por pessoa: a principal (papel) é a de maior nível; todas ficam em funcoes */
-  var FUNC=['membro','lider','lider_pg','recepcao','dep_infantil','coral','ump','saf','tesoureiro','diacono','presbitero','pastor','obra','admin'];
+  var FUNC=['membro','lider','lider_pg','recepcao','dep_infantil','coral','ump','saf','comunicacao','tesoureiro','diacono','presbitero','pastor','obra','admin'];
   var PESO={membro:1,lider:2,tesoureiro:3,diacono:3,presbitero:4,pastor:5,admin:6};
   function funcoesDe(pf){var l=(pf&&pf.funcoes||[]).slice();if(pf&&pf.papel&&pf.papel!=='pendente'&&l.indexOf(pf.papel)<0)l.unshift(pf.papel);return l}
   function principal(l){var m='pendente',w=0;l.forEach(function(k){if((PESO[k]||0)>w){w=PESO[k];m=k}});if(m==='pendente'&&l.length)m='membro';return m}
   function chipsFuncoes(id,l){return '<div class="cs-chk fc-func" id="'+id+'">'+FUNC.map(function(k){return '<label><input type="checkbox" value="'+k+'"'+(l.indexOf(k)>=0?' checked':'')+'> '+(k==='obra'?'Comissão da reforma':NOMES_F[k])+'</label>'}).join('')+'</div>'}
   function lerFuncoes(box){return Array.prototype.map.call(box.querySelectorAll('input:checked'),function(i){return i.value})}
-  var NOMES_F={membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
+  var NOMES_F={membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',comunicacao:'Comunicação',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
   function nomesDe(l){return l.length?l.map(function(k){return k==='obra'?'Comissão da reforma':NOMES_F[k]}).join(', '):'Aguardando liberação'}
   var abF=window.abrirFicha;
   window.abrirFicha=function(i){abF(i);var p=LD.pessoas[i],box=document.getElementById('fcAcesso');
@@ -226,7 +226,7 @@
 
   var css=document.createElement('style');css.textContent='.ld-abas.ld-abas6{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ld-abas.ld-abas6::-webkit-scrollbar{display:none}.ld-abas.ld-abas6 button{flex:0 0 auto;padding-left:16px;padding-right:16px}#ld-acessos .ld-acoes select{margin-top:4px}';document.head.appendChild(css);
   // ---------- Acessos: o Conselho define quem é pastor, presbítero, diácono e líder ----------
-  var NOMES={pendente:'Aguardando liberação',membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador',obra:'Comissão da reforma'};
+  var NOMES={pendente:'Aguardando liberação',membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',comunicacao:'Comunicação',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador',obra:'Comissão da reforma'};
   function acessos(){
     var abas=document.querySelector('.ld-abas');if(!abas)return;
     var bt=abas.querySelector('[data-ld="acessos"]'),sec=document.getElementById('ld-acessos');

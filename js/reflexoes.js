@@ -85,7 +85,7 @@
       c.innerHTML='<div class="rf-ler">'+(r.referencia?'<div class="rf-ref">'+e(r.referencia)+'</div>':'')+'<h3>'+e(r.titulo)+'</h3><div class="rf-por">'+e(assinatura(r))+(r.publicado_em?' · '+dataBr(r.publicado_em):'')+'</div><div class="rf-txt">'+paragrafos(r.texto)+'</div></div>'+
         '<button class="bt-s" id="rfComp" style="width:100%;margin-top:6px">Compartilhar</button>';
       $('rfComp').onclick=function(){var url=location.origin+location.pathname+'#reflexao/'+r.id,t=r.titulo+' · '+assinatura(r);
-        IPT_PARTILHAR(r.titulo,'“'+r.titulo+'”'+(r.referencia?' · '+r.referencia:'')+'\nReflexão de '+assinatura(r),url,'Link copiado')};
+        IPT_PARTILHAR(r.titulo,'“'+r.titulo+'”'+(r.referencia?' · '+r.referencia:'')+'\nReflexão de '+assinatura(r),url,'Link copiado',{tipo:'papel',rotulo:'Reflexão',texto:r.titulo,ref:r.referencia||'',trecho:String(r.texto||'').replace(/\s+/g,' ').slice(0,220),sub:assinatura(r)})};
       if(window.IPT_LINK)IPT_LINK.marcar('reflexao/'+r.id,r.titulo,'sh-reflexao');
       if(window.IPT_METRICA)IPT_METRICA('leitura','reflexão',{titulo:r.titulo});
       abrirSheet('sh-reflexao')};

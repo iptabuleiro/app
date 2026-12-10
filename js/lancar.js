@@ -7,7 +7,7 @@
   var $=function(id){return document.getElementById(id)};
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function perfil(){return (window.IPT_AUTH||{}).perfil||{}}
-  function pode(){var p=perfil();return (window.IPT_TEM||function(){return false})('admin')||(p.papel&&p.papel!=='pendente'&&/comunica|m[uú]sica|louvor/i.test(p.ministerio||''))}
+  function pode(){var p=perfil();return (window.IPT_TEM||function(){return false})('admin','comunicacao')||(p.papel&&p.papel!=='pendente'&&/comunica|m[uú]sica|louvor/i.test(p.ministerio||''))}
   window.IPT_PODE_LANCAR=pode;
   function tempo(s){s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
   function hoje(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}

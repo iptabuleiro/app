@@ -29,7 +29,14 @@
     }catch(x){console.error(x)}
     aplicando=false;
   }
-  function listas(){
+  // versículo do dia: o admin cadastra os 7 dias da semana (Configurações › Versículos da semana)
+  function versoDoDia(){
+    var vs=C.versiculos&&C.versiculos.dias,d=vs&&vs[new Date().getDay()];if(!d||!norm(d.texto))return;
+    var q=document.querySelector('#v-inicio .verso blockquote'),ci=document.querySelector('#v-inicio .verso cite');
+    if(q){var t=norm(d.texto).replace(/^[“"]|[”"]$/g,'');if(q.textContent!==t){q.textContent=t;q.dataset.o=t}}
+    if(ci&&norm(d.ref)){var r=norm(d.ref);if(ci.textContent!==r){ci.textContent=r;ci.dataset.o=r}}
+  }
+  function listas(){versoDoDia();
     if(C.agenda&&C.agenda.dias&&window.agenda&&window.montarAgenda){window.agenda.length=0;C.agenda.dias.forEach(function(d){window.agenda.push(d)});try{montarAgenda()}catch(x){}}
     if(C.pregacoes&&C.pregacoes.novas&&window.SERVO&&!window.__pregNovas){window.__pregNovas=1;C.pregacoes.novas.slice().reverse().forEach(function(m){if(!SERVO.some(function(x){return x[4]===m[4]}))SERVO.unshift(m)});try{listarServo()}catch(x){}}
   }
@@ -72,10 +79,12 @@
       '<button id="admPl"><span class="ic">♫</span><span><b>Player e músicas</b><small>Podcast do Spotify e playlist do YouTube</small></span></button>'+
       '<button id="admProg"><span class="ic">▦</span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
       '<button id="admMt"><span class="ic">▥</span><span><b>Métricas de acesso</b><small>Quem usa, o que vê, lê e toca</small></span></button>'+
+      '<button id="admVs"><span class="ic">❝</span><span><b>Versículos da semana</b><small>O versículo do dia de domingo a sábado</small></span></button>'+
+      '<button id="admRv"><span class="ic">✓</span><span><b>Revisar versículos</b><small>Ver e corrigir todos os textos bíblicos do app (NAA)</small></span></button>'+
       '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
-    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admRv').onclick=depois(revisarVersos);
     $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
     $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
     abrirSheet('sh-adm');
@@ -185,6 +194,44 @@
   window.IPT_ADM_SERVIR=function(pre){if(!admin()&&!(window.IPT_TEM||function(){return false})('pastor','presbitero')){toast('Só o pastor, os presbíteros e os admins abrem oficinas');return}servirEd(pre)};
 
   // ---------- aviso manual ----------
+  // ---------- versículos da semana ----------
+  var DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  function versSemana(){
+    var s=sheet('sh-adm-vs','Versículos da semana'),c=s.querySelector('.cs-corpo');
+    var vs=(C.versiculos&&C.versiculos.dias)||[],hoje=new Date().getDay();
+    var q=document.querySelector('#v-inicio .verso blockquote'),ci=document.querySelector('#v-inicio .verso cite');
+    c.innerHTML='<p class="ld-obs">Escreva o texto na NAA e a referência. O app mostra o do dia, e o compartilhamento usa o mesmo texto. Dia vazio mantém o versículo de sempre.</p>'+
+      DIAS.map(function(d,i){var v=vs[i]||{};return '<div class="adm-dia"><h4>'+d+(i===hoje?' · hoje':'')+'</h4>'+
+        '<textarea class="msg" data-vt="'+i+'" style="min-height:90px;width:100%" placeholder="'+(i===hoje&&q?e(q.textContent):'Texto do versículo')+'">'+e(v.texto||'')+'</textarea>'+
+        '<input class="campo" data-vr="'+i+'" style="margin-top:6px;width:100%" placeholder="Referência (ex.: Romanos 11.36)" value="'+e(v.ref||'')+'"></div>'}).join('')+
+      '<div class="cs-bar" style="position:sticky;bottom:0;background:var(--papel);padding:10px 0"><button class="bt-p" id="vsS" style="width:100%">Salvar a semana</button></div>';
+    $('vsS').onclick=function(){
+      var dias=DIAS.map(function(d,i){return {texto:norm(c.querySelector('[data-vt="'+i+'"]').value),ref:norm(c.querySelector('[data-vr="'+i+'"]').value)}});
+      var falta=dias.filter(function(x){return x.texto&&!x.ref}).length;if(falta){toast('Falta a referência em '+falta+' dia(s)');return}
+      gravar('versiculos',{dias:dias}).then(function(ok){if(ok){versoDoDia();toast('Versículos da semana salvos');fecharSheet()}})};
+    abrirSheet('sh-adm-vs');
+  }
+  // ---------- revisar todos os versículos do app ----------
+  var ONDE={'v-inicio':'Início','v-obra':'Obra','v-quem':'Quem somos','v-ofertas':'Dízimos e ofertas','v-mural':'Mural','v-servir':'Servir','v-culto':'Culto em família','v-ouvir':'Ouvir','v-cad':'Cadastro'};
+  var REF=/\b([1-3]\s?)?[A-ZÁÉÍÓÚ][a-zçãõáéêíóú]{0,10}\.?\s\d{1,3}[.:]\d{1,3}/;
+  function revisarVersos(){
+    var s=sheet('sh-adm-rv','Revisar versículos'),c=s.querySelector('.cs-corpo'),lista=[];
+    document.querySelectorAll('body *').forEach(function(el){
+      if(el.closest('.adm-ui')||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|svg|path)$/i.test(el.tagName))return;
+      var t=norm(textosDiretos(el).map(function(n){return n.nodeValue}).join(' '));if(!t)return;
+      var aspas=/“/.test(t)&&t.length>=20,ref=REF.test(t)&&t.length<=32&&!/\d+\s?h\d*|\bmin\b|Preparação|Leitura/i.test(t);
+      if(aspas||ref){if(el.closest('#v-inicio .verso'))return;lista.push(el)}
+    });
+    c.innerHTML='<p class="ld-obs">Aqui estão os textos bíblicos e as referências que aparecem no app. Corrija para a NAA e toque em Salvar no item. O versículo do dia fica em Versículos da semana.</p>'+
+      (lista.length?lista.map(function(el,i){var esc0=escopo(el),t=norm(textosDiretos(el).map(function(n){return n.nodeValue}).join(' '));
+        return '<div class="adm-dia"><h4 style="font-size:13px;color:var(--t2)">'+e(ONDE[esc0]||esc0)+'</h4><textarea class="msg" data-rv="'+i+'" style="width:100%;min-height:'+(t.length>70?110:52)+'px">'+e(t)+'</textarea>'+
+          '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="bt-s" data-rs="'+i+'" style="min-height:38px;padding:0 16px">Salvar</button></div></div>'}).join(''):'<p class="ld-vazio">Nenhum versículo encontrado.</p>');
+    c.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var el=lista[+b.dataset.rs],n=norm(c.querySelector('[data-rv="'+b.dataset.rs+'"]').value),k=chaveTexto(el);
+      if(!k||!n){toast('Não dá para salvar este item');return}
+      if(n===el.dataset.o){if(C[k])apagar(k).then(function(){porTexto(el,n);toast('Original de volta')});else toast('Nada mudou');return}
+      gravar(k,{txt:n,orig:el.dataset.o,onde:escopo(el)}).then(function(ok){if(ok){porTexto(el,n);toast('Salvo para todos');b.textContent='Salvo'}})}});
+    abrirSheet('sh-adm-rv');
+  }
   function avisoEd(){
     var s=sheet('sh-adm-av','Enviar aviso'),c=s.querySelector('.cs-corpo');
     c.innerHTML='<div class="ld-form"><p class="ld-obs">Pregações, reflexões, programações, oficinas, De Graça e datas do calendário já avisam sozinhas. Use aqui para um recado avulso.</p>'+
