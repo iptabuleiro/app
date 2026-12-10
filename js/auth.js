@@ -99,8 +99,12 @@
   // ---------- menu "Minha área" ----------
   var abS=window.abrirSheet;window.abrirSheet=function(id){abS(id);if(id==='sh-perfil'){atualizarMenu();if(sessao)carregarPerfil()}};
   var NIVEL={pendente:0,membro:1,lider:2,tesoureiro:3,diacono:3,presbitero:4,pastor:4,admin:4};
-  function nivel(){return sessao&&perfil?(NIVEL[perfil.papel]||0):0}
+  function papeis(){if(!sessao||!perfil)return [];return [perfil.papel].concat(perfil.funcoes||[]).filter(Boolean)}
+  function nivel(){return papeis().reduce(function(m,k){return Math.max(m,NIVEL[k]||0)},0)}
   window.IPT_NIVEL=nivel;
+  window.IPT_PAPEIS=papeis;
+  /* IPT_TEM('presbitero','pastor') ou IPT_TEM(['a','b']): a pessoa tem alguma dessas funções? */
+  window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0})};
   function atualizarMenu(){
     var itens=document.querySelectorAll('#sh-perfil .mu-item'),nota=document.querySelector('#sh-perfil .ov-nota');
     var n=nivel();
@@ -146,7 +150,7 @@
       setv('cBat',deIso(d.batismo_data));setv('cPf',deIso(d.profissao_fe_data));setv('cBatIg',d.batismo_igreja);setv('cConj',d.conjuge);setv('cCas',deIso(d.casamento_data));
       setChip('cSexo',d.sexo);setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);
       sb.from('filhos').select('*').eq('responsavel_id',d.id).order('nome').then(function(f){var box=$('cFilhos');if(!box||!(f.data||[]).length)return;box.innerHTML='';f.data.forEach(function(x){addFilho(x)})});
-      if(d.foto_path)sb.storage.from('fotos').createSignedUrl(d.foto_path,3600).then(function(u){if(u.data){window.cadFoto=u.data.signedUrl;var a=$('cAv');a.innerHTML='<img alt="Sua foto" src="'+u.data.signedUrl+'">';$('cFotoBt').textContent='Trocar foto'}});
+      if(d.foto_path)sb.storage.from('fotos').createSignedUrl(d.foto_path,3600).then(function(u){if(u.data){window.cadFoto=u.data.signedUrl;var a=$('cAv');a.innerHTML='<img alt="Sua foto" src="'+u.data.signedUrl+'">';$('cFotoBt').textContent='Tirar outra'}});
     });
   }
   function nul(v){return v===''?null:v}

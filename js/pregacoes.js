@@ -6,7 +6,7 @@
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function A(){return window.IPT_AUTH||{}}
   function eu(){return ((A().sessao||{}).user||{}).id||null}
-  function admin(){return (A().perfil||{}).papel==='admin'}
+  function admin(){return (window.IPT_TEM||function(){return false})('admin')}
   function meuNome(){var p=A().perfil||{},u=(A().sessao||{}).user||{};return p.nome||(u.email||'').split('@')[0]||'Irmão(ã)'}
   function quando(t){var d=(Date.now()-new Date(t))/6e4;if(d<1)return 'agora';if(d<60)return Math.round(d)+' min';if(d<1440)return Math.round(d/60)+' h';var x=new Date(t);return ('0'+x.getDate()).slice(-2)+'/'+('0'+(x.getMonth()+1)).slice(-2)}
 

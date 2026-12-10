@@ -5,8 +5,8 @@
   var sb=window.IPT_DB;if(!sb)return;
   var $=function(id){return document.getElementById(id)};
   function papel(){var p=(window.IPT_AUTH||{}).perfil;return p&&p.papel}
-  function eConselho(){return ['presbitero','pastor','admin'].indexOf(papel())>=0}
-  function eFin(){return ['tesoureiro','presbitero','pastor','admin'].indexOf(papel())>=0}
+  function eConselho(){return (window.IPT_TEM||function(){return false})('presbitero','pastor','admin')}
+  function eFin(){return (window.IPT_TEM||function(){return false})('tesoureiro','presbitero','pastor','admin')}
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ok(r,msg){if(r&&r.error){console.error(r.error);toast(msg||'Não conseguimos salvar. Tente de novo.');return false}return true}
   function iso(v){return window.isoDe?isoDe(v):null}
@@ -266,7 +266,7 @@
   function aoAbrir(){
     var p=papel();if(!p)return;
     montarConselho();montarFin();if(eConselho())botoesRol();
-    if(p==='tesoureiro'){document.querySelectorAll('.ld-abas button').forEach(function(b){b.hidden=b.dataset.ld!=='financeiro'});ldAba('financeiro');
+    if(window.IPT_TEM&&IPT_TEM('tesoureiro')&&!IPT_TEM('diacono','presbitero','pastor','admin')){document.querySelectorAll('.ld-abas button').forEach(function(b){b.hidden=b.dataset.ld!=='financeiro'});ldAba('financeiro');
       var st=document.querySelector('#v-lider .ld-resumo');if(st)st.hidden=true;var tg=document.querySelector('#v-lider .ld-tag');if(tg)tg.textContent='Acesso restrito · Tesouraria'}
   }
   var vl=$('v-lider');

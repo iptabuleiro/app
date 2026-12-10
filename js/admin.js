@@ -6,7 +6,7 @@
   var sb=window.IPT_DB;
   var $=function(id){return document.getElementById(id)};
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function admin(){return ((window.IPT_AUTH||{}).perfil||{}).papel==='admin'}
+  function admin(){return (window.IPT_TEM||function(){return false})('admin')}
   function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
   function norm(t){return String(t||'').replace(/\s+/g,' ').trim()}
   var C={};try{C=JSON.parse(localStorage.getItem('ipt_conteudo')||'{}')}catch(x){}
@@ -182,7 +182,7 @@
     abrirSheet('sh-adm-pl');
   }
 
-  window.IPT_ADM_SERVIR=function(pre){if(!admin()&&!((window.IPT_AUTH||{}).perfil&&['pastor','presbitero'].indexOf(IPT_AUTH.perfil.papel)>=0)){toast('Só o pastor, os presbíteros e os admins abrem oficinas');return}servirEd(pre)};
+  window.IPT_ADM_SERVIR=function(pre){if(!admin()&&!(window.IPT_TEM||function(){return false})('pastor','presbitero')){toast('Só o pastor, os presbíteros e os admins abrem oficinas');return}servirEd(pre)};
 
   // ---------- aviso manual ----------
   function avisoEd(){

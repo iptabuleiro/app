@@ -7,7 +7,7 @@
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ok(r,msg){if(r&&r.error){console.error(r.error);toast(msg||'Não conseguimos salvar. Tente de novo.');return false}return true}
   function papel(){var p=(window.IPT_AUTH||{}).perfil;return p&&p.papel}
-  function eConselho(){return ['presbitero','pastor','admin'].indexOf(papel())>=0}
+  function eConselho(){return (window.IPT_TEM||function(){return false})('presbitero','pastor','admin')}
 
   var PADRAO={nome:'Primeira Igreja Presbiteriana do Tabuleiro',endereco:'R. Mensageiro José Raimundo dos Santos',numero:'205A',bairro:'Tabuleiro dos Martins',cidade:'Maceió',uf:'AL',cep:'57081-572',
     cnpj:'46.374.276/0001-30',telefone:'(82) 99621-0019',email:'conselho.1ipt@gmail.com',site:'linktr.ee/iptabuleiro',local:'Maceió',est_ed:'1',reforma_andamento:'Reforma do espaço da igreja'};

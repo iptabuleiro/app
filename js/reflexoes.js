@@ -8,8 +8,8 @@
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function perfil(){return (window.IPT_AUTH||{}).perfil||null}
   function papel(){var p=perfil();return p&&p.papel}
-  function eConselho(){return ['presbitero','pastor','admin'].indexOf(papel())>=0}
-  function cargo(){var p=papel();return p==='pastor'?'Pr.':p==='presbitero'?'Presb.':p==='diacono'?'Diác.':null}
+  function eConselho(){return (window.IPT_TEM||function(){return false})('presbitero','pastor','admin')}
+  function cargo(){var t=(window.IPT_TEM||function(){return false});return t('pastor')?'Pr.':t('presbitero')?'Presb.':t('diacono')?'Diác.':null}
   function cont(k){return (window.IPT_CONTEUDO||{})[k]||null}
   var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   function dataBr(iso){if(!iso)return '';var d=new Date(iso);return d.getDate()+' '+MES[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')}

@@ -852,3 +852,9 @@ select.campo{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .d2{background:linear-gradient(180deg,#F6F4EC,#EFF2E9)}
 .d3{background:linear-gradient(180deg,#EFF2E9,#E9EFE4)}
 .d4{background:linear-gradient(180deg,#E6EDE2,#DDE8DA)}
+
+/* projeto: opções e edição da obra */
+.proj-op{margin:0 0 10px}.proj-op:empty{display:none}
+.proj-nota{font-size:14px;color:var(--t2);margin:0 2px 10px;line-height:1.5}
+.ob-editar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:14px 0 0;border-radius:14px;background:#fff;color:var(--v2);font-weight:600;box-shadow:var(--sombra)}
+.cd-fotobts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.cd-fotobts .cd-bt2{margin:0}

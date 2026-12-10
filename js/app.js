@@ -267,20 +267,21 @@ var AREAS=[
   ['falta','Lixamento e polimento do piso'],['falta','Telhado'],['falta','Elétrica'],['falta','Forro'],['falta','Remoção das janelas'],['falta','Remoção da porta da frente'],['falta','Contrapiso do beco'],['falta','Pintura das paredes'],['falta','Estrutura de som'],['falta','Projeção'],['falta','Iluminação']]}
 ];
 function contar(it){var c={ok:0,and:0,falta:0};it.forEach(function(x){c[x[0]]++});return c}
-function barra(c,n){return '<i class="ok" style="width:'+(c.ok/n*100)+'%"></i><i class="and" style="width:'+(c.and/n*100)+'%"></i>'}
-(function(){
+function barra(c,n){n=n||1;return '<i class="ok" style="width:'+(c.ok/n*100)+'%"></i><i class="and" style="width:'+(c.and/n*100)+'%"></i>'}
+function desenharAndamento(){
   var tot={ok:0,and:0,falta:0},N=0;
   document.getElementById('obAreas').innerHTML=AREAS.map(function(a,ai){var c=contar(a.itens),n=a.itens.length;N+=n;tot.ok+=c.ok;tot.and+=c.and;tot.falta+=c.falta;
     var lis='',grp='';
     a.itens.forEach(function(x){var g=x[0]==='ok'?'Concluído':x[0]==='and'?'Em andamento':'A fazer';if(g!==grp){grp=g;lis+='<li class="sub-a">'+g+'</li>'}
-      lis+='<li class="'+x[0]+'"><span class="st">'+(x[0]==='ok'?'✓':x[0]==='and'?'…':'')+'</span><span>'+x[1]+'</span></li>'});
-    if(a.obs)lis+='<li class="obs">'+a.obs+'</li>';
-    return '<div class="area" id="ar-'+a.id+'"><button aria-expanded="false" onclick="abrirArea(this)"><div class="nm"><b>'+a.nome+'</b><span>'+c.ok+' de '+n+' etapas concluídas'+(c.and?' · '+c.and+' em andamento':'')+'</span><div class="mini">'+barra(c,n)+'</div></div><svg class="seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><ul>'+lis+'</ul></div>'}).join('');
+      lis+='<li class="'+x[0]+'"><span class="st">'+(x[0]==='ok'?'✓':x[0]==='and'?'…':'')+'</span><span>'+esc(x[1])+'</span></li>'});
+    if(a.obs)lis+='<li class="obs">'+esc(a.obs)+'</li>';
+    return '<div class="area" id="ar-'+a.id+'"><button aria-expanded="false" onclick="abrirArea(this)"><div class="nm"><b>'+esc(a.nome)+'</b><span>'+c.ok+' de '+n+' etapas concluídas'+(c.and?' · '+c.and+' em andamento':'')+'</span><div class="mini">'+barra(c,n)+'</div></div><svg class="seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><ul>'+lis+'</ul></div>'}).join('');
   document.getElementById('obFeitas').textContent=tot.ok;
   document.getElementById('obTotalTxt').textContent='de '+N+' etapas concluídas · '+tot.and+' em andamento';
   document.getElementById('obBarra').innerHTML=barra(tot,N);
   var pc=Math.round(tot.ok/N*100),el=document.getElementById('obraPct');if(el)el.textContent=tot.ok+' de '+N+' etapas concluídas';var bh=document.getElementById('obBarraHome');if(bh)bh.innerHTML=barra(tot,N);
-})();
+}
+desenharAndamento();
 function abrirArea(b){var a=b.parentNode;a.classList.toggle('aberta');b.setAttribute('aria-expanded',a.classList.contains('aberta'))}
 var FOTOS=[
  ['f04','sal','Contrapiso em concreto pronto','assets/obra/04.jpg'],
@@ -313,23 +314,33 @@ var FOTOS=[
  ['f27','antes','Fachada, antes da reforma','assets/obra/27.jpg'],
  ['f24','antes','Banheiro, antes da reforma','assets/obra/24.jpg'],
  ['f23','antes','Uma das salas, antes da reforma','assets/obra/23.jpg'],
- ['r1','proj','Fachada: vista frontal','assets/render1.jpg'],
- ['r2','proj','Fachada: entrada','assets/render2.jpg'],
- ['r3','proj','Fachada: vista lateral','assets/render3.jpg'],
- ['r4','proj','Lateral com as janelas em arco','assets/render4.jpg'],
- ['pl1','proj','Planta do térreo: salão, anexo, gabinete, berçário, cozinha e banheiros','assets/planta-000.jpg'],
- ['pl2','proj','Planta do piso superior: salas e elevador','assets/planta-001.jpg']
+ ['p1a','proj','Fachada com o muro de tijolo vazado','assets/projeto/op1-frente.jpg'],
+ ['p1b','proj','Fachada sem o muro','assets/projeto/op1-frente-sem-muro.jpg'],
+ ['p1c','proj','Entrada','assets/projeto/op1-entrada.jpg'],
+ ['p1d','proj','Lateral com as janelas em arco','assets/projeto/op1-lateral.jpg'],
+ ['p1e','proj','Planta do térreo: hall na torre, salão, anexo, gabinete, berçário, cozinha e banheiros','assets/projeto/op1-terreo.jpg'],
+ ['p1f','proj','Planta do piso superior: salas e elevador','assets/projeto/op1-superior.jpg'],
 ];
+var PROJ={nota:'Estudo preliminar atualizado. Depois vêm o anteprojeto e o projeto executivo.',grupos:{}};
+var grupoProj=null;
+function gruposProj(){var g=[];FOTOS.forEach(function(f){if(f[1]==='proj'&&f[4]&&g.indexOf(f[4])<0)g.push(f[4])});return g}
+function desenharTrilho(){var t=document.getElementById('projTrilho');if(!t)return;var gs=gruposProj();if(gs.indexOf(grupoProj)<0)grupoProj=gs[0]||null;
+  var op=document.getElementById('projOp');op.innerHTML=gs.length>1?gs.map(function(g){return '<button class="'+(g===grupoProj?'on':'')+'" data-g="'+esc(g)+'">'+esc(g)+'</button>'}).join(''):'';
+  op.querySelectorAll('button').forEach(function(b){b.onclick=function(){grupoProj=b.dataset.g;desenharTrilho()}});
+  var nt=document.getElementById('projNota');nt.textContent=(grupoProj&&PROJ.grupos&&PROJ.grupos[grupoProj])||'';nt.hidden=!nt.textContent;
+  var l=FOTOS.filter(function(f){return f[1]==='proj'&&(!grupoProj||f[4]===grupoProj)});
+  t.innerHTML=l.map(function(f){var pl=/planta/i.test(f[2]);return '<button'+(pl?' class="pl"':'')+' onclick="abrirFoto(\''+f[0]+'\',false,\'proj\')"><img loading="lazy" src="'+esc(f[3])+'" alt="'+esc(f[2])+'">'+(pl?'<span>'+esc(f[2].split(':')[0])+'</span>':'')+'</button>'}).join('');t.scrollLeft=0;
+  var g=document.getElementById('projGeral');if(g)g.textContent=PROJ.nota||''}
 var NOMEAREA={sal:'Salão de culto',sup:'Piso superior',inf:'Piso inferior',ext:'Fachada e áreas externas',antes:'Antes da reforma',proj:'Como vai ficar'};
 var filtroOb='todas',listaVis=[],fIdx=0;
 function desenharGaleria(){listaVis=FOTOS.filter(function(f){return filtroOb==='todas'||f[1]===filtroOb});
-  document.getElementById('obGaleria').innerHTML=listaVis.map(function(f){return '<button onclick="abrirFoto(\''+f[0]+'\',true)" aria-label="'+f[2]+'"><img loading="lazy" src="'+f[3]+'" alt=""></button>'}).join('')}
+  document.getElementById('obGaleria').innerHTML=listaVis.map(function(f){return '<button onclick="abrirFoto(\''+f[0]+'\',true)" aria-label="'+esc(f[2])+'"><img loading="lazy" src="'+esc(f[3])+'" alt=""></button>'}).join('')}
 document.getElementById('obFiltro').innerHTML=[['todas','Todas'],['proj','Como vai ficar'],['sal','Salão de culto'],['sup','Piso superior'],['inf','Piso inferior'],['ext','Fachada e externas'],['antes','Antes']].map(function(x,i){return '<button class="'+(i?'':'on')+'" data-f="'+x[0]+'">'+x[1]+'</button>'}).join('');
 document.querySelectorAll('#obFiltro button').forEach(function(b){b.onclick=function(){filtroOb=b.dataset.f;document.querySelectorAll('#obFiltro button').forEach(function(x){x.classList.toggle('on',x===b)});desenharGaleria()}});
-desenharGaleria();
+desenharGaleria();desenharTrilho();
 var lbLista=[];
-function abrirFoto(id,daGaleria){if(id==='render'){id='r1';lbLista=FOTOS.filter(function(f){return f[1]==='proj'})}else lbLista=daGaleria?listaVis:FOTOS;fIdx=lbLista.findIndex(function(f){return f[0]===id});if(fIdx<0){lbLista=FOTOS;fIdx=FOTOS.findIndex(function(f){return f[0]===id})}mostrarFoto();document.getElementById('lb').hidden=false;document.body.style.overflow='hidden'}
-function mostrarFoto(){var f=lbLista[fIdx];document.getElementById('lbImg').src=f[3];document.getElementById('lbImg').alt=f[2];document.getElementById('lbLeg').textContent=f[2];document.getElementById('lbArea').textContent=NOMEAREA[f[1]]+' · '+(fIdx+1)+' de '+lbLista.length}
+function abrirFoto(id,daGaleria,soProj){if(id==='render'){var p0=FOTOS.filter(function(f){return f[1]==='proj'});lbLista=p0;id=p0.length?p0[0][0]:''}else if(soProj){lbLista=FOTOS.filter(function(f){return f[1]==='proj'&&(!grupoProj||f[4]===grupoProj)})}else lbLista=daGaleria?listaVis:FOTOS;fIdx=lbLista.findIndex(function(f){return f[0]===id});if(fIdx<0){lbLista=FOTOS;fIdx=FOTOS.findIndex(function(f){return f[0]===id})}mostrarFoto();document.getElementById('lb').hidden=false;document.body.style.overflow='hidden'}
+function mostrarFoto(){var f=lbLista[fIdx];document.getElementById('lbImg').src=f[3];document.getElementById('lbImg').alt=f[2];document.getElementById('lbLeg').textContent=f[2];document.getElementById('lbArea').textContent=(NOMEAREA[f[1]]||'')+(f[4]?' · '+f[4]:'')+' · '+(fIdx+1)+' de '+lbLista.length}
 function passoFoto(d){fIdx=(fIdx+d+lbLista.length)%lbLista.length;mostrarFoto()}
 function fecharFoto(){document.getElementById('lb').hidden=true;document.body.style.overflow=''}
 document.addEventListener('keydown',function(e){if(document.getElementById('lb').hidden)return;if(e.key==='Escape')fecharFoto();if(e.key==='ArrowRight')passoFoto(1);if(e.key==='ArrowLeft')passoFoto(-1)});
@@ -626,4 +637,5 @@ function abrirCadastro(){cadE=0;document.getElementById('cadForm').hidden=false;
 document.getElementById('cadVoltar').style.visibility='hidden';
 function cpfOk(v){var c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=+c[i]*(t+1-i);var d=(s*10)%11%10;if(d!==+c[t])return false}return true}
 var cadFoto=null;
-document.getElementById('cFoto').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(cadFoto)URL.revokeObjectURL(cadFoto);cadFoto=URL.createObjectURL(f);var a=document.getElementById('cAv');a.innerHTML='';var im=document.createElement('img');im.src=cadFoto;im.alt='Sua foto';a.appendChild(im);document.getElementById('cFotoBt').textContent='Trocar foto'});
+function escolherFoto(cam){var i=document.getElementById('cFoto');if(cam)i.setAttribute('capture','user');else i.removeAttribute('capture');i.value='';i.click()}
+document.getElementById('cFoto').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(cadFoto)URL.revokeObjectURL(cadFoto);cadFoto=URL.createObjectURL(f);var a=document.getElementById('cAv');a.innerHTML='';var im=document.createElement('img');im.src=cadFoto;im.alt='Sua foto';a.appendChild(im);document.getElementById('cFotoBt').textContent='Tirar outra'});

@@ -8,8 +8,8 @@
   function papel(){return (A().perfil||{}).papel||null}
   function eu(){return ((A().sessao||{}).user||{}).id||null}
   function membro(){var p=papel();return !!p&&p!=='pendente'}
-  function marca(){return ['lider','diacono','presbitero','pastor','admin'].indexOf(papel())>=0}
-  function apaga(){return ['presbitero','pastor','admin'].indexOf(papel())>=0}
+  function marca(){return (window.IPT_TEM||function(){return false})('lider','diacono','presbitero','pastor','admin')}
+  function apaga(){return (window.IPT_TEM||function(){return false})('presbitero','pastor','admin')}
   function meuNome(){var p=A().perfil||{},u=(A().sessao||{}).user||{};return p.nome||(u.email||'').split('@')[0]}
   var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],SEM=['dom','seg','ter','qua','qui','sex','sáb'];
   function hojeIso(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}

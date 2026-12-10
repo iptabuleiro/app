@@ -3,7 +3,7 @@
   var sb=window.IPT_DB;if(!sb)return;
   var $=function(id){return document.getElementById(id)};
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function admin(){return ((window.IPT_AUTH||{}).perfil||{}).papel==='admin'}
+  function admin(){return (window.IPT_TEM||function(){return false})('admin')}
   var NOMES={inicio:'Início',entrada:'Tela de entrada',servir:'Servir',obra:'Reforma',quem:'Quem somos',mural:'Mural',culto:'Culto em família',ouvir:'Ouvir',membros:'Área do membro',lider:'Painel',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',oracao:'Pedido de oração',visita:'Pedir visita','quero-servir':'Quero servir'};
   function nomePag(p){if(!p)return '?';var a=p.split('/');if(a[0]==='pregacao'){var m=(window.SERVO||[]).filter(function(x){return x[4]===a[1]})[0];return 'Pregação · '+(m?m[1]:a[1])}
     if(a[0]==='album')return 'Álbum de programação';var sub={hist:'História',vis:'Visão',lid:'Liderança',crer:'Em que cremos',preg:'Pregações',mus:'Músicas',avisos:'Avisos',agenda:'Agenda',prog:'Programações',semana:'Oficinas',graca:'De Graça'};
