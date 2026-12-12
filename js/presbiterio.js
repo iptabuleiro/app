@@ -58,7 +58,7 @@
     var semSexo=[],semData=[];
     function ativo(admAno,demAno){return (admAno==null||admAno<=Y)&&(demAno==null||demAno>Y)}
     membros.forEach(function(m){
-      if(m.situacao==='frequentador'||m.situacao==='visitante')return;
+      if(m.situacao==='frequentador'||m.situacao==='visitante'||m.fora_do_rol)return;
       var nc=m.situacao==='nao_comungante',admA=ano4(m.admissao_data)||(m.admissao_ano?+m.admissao_ano:null),demA=ano4(m.demissao_data),sx=m.sexo;
       var G=nc?N:C,AM=nc?ADM_N:ADM_C,DM=nc?DEM_N:DEM_C;
       if(admA===Y&&AM[m.admissao_tipo])soma(G.adm,AM[m.admissao_tipo],sx);

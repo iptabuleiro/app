@@ -222,7 +222,7 @@ function confirmarCriancas(e){e.preventDefault();if(document.getElementById('crB
   document.getElementById('cr-form').hidden=true;document.getElementById('cr-ok').hidden=false;sheetAberta.scrollTop=0}
 
 /* ===== Cadastro para servir ===== */
-document.querySelectorAll('.sugest').forEach(function(s){var c=document.getElementById(s.dataset.alvo);s.querySelectorAll('button').forEach(function(b){b.onclick=function(){var v=c.value.trim();if(v.toLowerCase().indexOf(b.textContent)>-1)return;c.value=v?v+', '+b.textContent:b.textContent.charAt(0).toUpperCase()+b.textContent.slice(1);validarServir()}})});
+document.querySelectorAll('.sugest').forEach(function(s){var c=document.getElementById(s.dataset.alvo);s.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.dataset.outro){c.placeholder='Escreva aqui como você gostaria de servir';c.focus();return}var v=c.value.trim();if(v.toLowerCase().indexOf(b.textContent)>-1)return;c.value=v?v+', '+b.textContent:b.textContent.charAt(0).toUpperCase()+b.textContent.slice(1);validarServir()}})});
 document.querySelectorAll('#chipsIgreja button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#chipsIgreja button').forEach(function(x){x.classList.toggle('on',x===b)});document.getElementById('grupoOutraIgreja').hidden=b.textContent!=='de outra igreja';validarServir()}});
 var DIAS=['S','T','Q','Q','S','S'],NOMESD=['Seg','Ter','Qua','Qui','Sex','Sáb'],TURNOS=['Manhã','Tarde','Noite'];
 (function(){var g=document.getElementById('gradeDisp'),h='<span></span>'+DIAS.map(function(d){return '<span class="h">'+d+'</span>'}).join('');
@@ -428,6 +428,11 @@ function cdDados(d){var w=cdSemana(),fix=d<=3,P=fix?CD_PER[w]:CD_PER[w+1];
   if(!fix&&!P){var u=CD_PER[w].fix[2];return {fase:'prep',ref:u[0],cap:6,ideia:'A série terminou. Revisem juntos o que Deus ensinou em 1 Timóteo e orem pela próxima série.',adulto:u[2],crianca:u[3],oracao:'Ore pela próxima série da IPT.',per:'1 Timóteo'}}
   var x=(fix?P.fix:P.prep)[(d-1)%3];return {fase:fix?'fix':'prep',ref:x[0],cap:P.cap,ideia:x[1],adulto:x[2],crianca:x[3],oracao:x[4],per:P.ref}}
 function cdMusica(fix){var m=CD_MUS[cdSemana()];var n=m?(fix?m[0]:m[1]):'';return n||(fix?'Música do último domingo':'Música do próximo domingo')}
+var CD_MUS_LINK=['',''];
+function cdMusLink(fix){var l=(window.CD_MUS_LINK||[])[fix?0:1];return l&&/^https?:\/\//.test(l)?l:''}
+/* põe o link de ouvir nas músicas da semana (Ouvir e culto em família) */
+function musLinks(){[['ovMusFix',1],['ovMusPrep',0]].forEach(function(x){var el=document.getElementById(x[0]);if(!el)return;var l=cdMusLink(x[1]);var a=el.parentNode.querySelector('.mus-ouvir');
+  if(l){if(!a){a=document.createElement('a');a.className='mus-ouvir';a.target='_blank';a.rel='noopener';a.textContent='Ouvir';el.parentNode.appendChild(a)}a.href=l}else if(a)a.remove()})}
 function diaCulto(){var d=new Date().getDay();return d===0?1:d}
 function abrirCulto(d){cdDia=d||diaCulto();cdPasso=0;mostrar('culto');montarCulto()}
 function montarCulto(){
@@ -439,7 +444,7 @@ function montarCulto(){
   var passos=[
     ['Convocação','Comecem lendo juntos:','<p class="cd-verso">“'+conv[0]+'”</p><span class="cd-ref">'+conv[1]+'</span>'],
     ['Confissão','Alguém da família ora, em poucas palavras:','<p class="cd-txt">Senhor, perdoa nossos pecados de hoje. Obrigado porque Jesus morreu e ressuscitou por nós.</p><span class="cd-dica">Pode ser uma criança.</span>'],
-    ['Louvor','Cantem juntos a música da semana:','<p class="cd-mus">'+cdMusica(fix)+'</p><p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p><button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>'],
+    ['Louvor','Cantem juntos a música da semana:','<p class="cd-mus">'+cdMusica(fix)+(cdMusLink(fix)?' <a class="mus-ouvir" href="'+cdMusLink(fix)+'" target="_blank" rel="noopener">Ouvir</a>':'')+'</p><p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p><button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>'],
     ['Edificação','Leiam '+dd.ref+' e conversem:','<a class="cd-bt2" href="'+bib+'" target="_blank" rel="noopener">Ler '+dd.ref+' na Bíblia</a><p class="cd-txt">'+dd.ideia+'</p><div class="cd-perg"><small>Para os adultos</small><p>'+dd.adulto+'</p></div><div class="cd-perg kids"><small>Para as crianças</small><p>'+dd.crianca+'</p></div>'],
     ['Despedida','Orem e terminem com a bênção:','<p class="cd-txt">'+dd.oracao+'</p><p class="cd-verso">“O SENHOR os abençoe e os guarde; o SENHOR faça resplandecer o seu rosto sobre vocês e tenha misericórdia de vocês; o SENHOR sobre vocês levante o seu rosto e lhes dê a paz.”</p><span class="cd-ref">Nm 6.24-26</span>']
   ];
@@ -513,6 +518,8 @@ var ZAPIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function ldVirar(i,tipo){var s=LD.servir[i];if(!s||!window.IPT_ADM_SERVIR)return;var m=new RegExp((tipo==='oficina'?'Oficina':'De Graça')+': ([^·]+)').exec(s.f||'');IPT_ADM_SERVIR({tipo:tipo,nome:m?m[1].trim().replace(/^./,function(c){return c.toUpperCase()}):'',resp:s.n,servirId:s.id})}
 function setOracao(i,v){LD.oracao[i].ok=v==='orado';ldMontar()}
 function setVisita(i,v){LD.visitas[i].st=v;ldMontar()}
+function mapa(end){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(end+', Maceió - AL')}
+function marcarVisita(i,val){var v=LD.visitas[i];if(!v)return;v.marcada=val;if(window.IPT_DB&&v.id)IPT_DB.from('pedidos_visita').update({marcada_em:val?new Date(val).toISOString():null}).eq('id',v.id).then(function(r){if(r.error)toast('Não conseguimos salvar a data');else toast('Visita marcada')})}
 function ldCuid(a){document.querySelectorAll('.ld-sub button').forEach(function(b){var on=b.dataset.c===a;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});document.getElementById('ldBO').hidden=a!=='oracao';document.getElementById('ldBV').hidden=a!=='visitas'}
 function ldCards(){
  var os=LD.oracao.map(function(o,i){o.i=i;return o});
@@ -523,7 +530,8 @@ function ldCards(){
  var vs=LD.visitas.map(function(v,i){v.i=i;return v});
  document.getElementById('ldVisitas').innerHTML=LD.restrito?'<p class="ld-vazio">Só pastores e presbíteros veem os pedidos de visita.</p>':vs.length?vs.map(function(v){
   return '<article class="ld-card ld-c'+(v.st==='feita'?' feito':'')+'"><div class="top"><b>'+esc(v.n)+'</b></div><small>'+esc([v.b,v.dias].filter(Boolean).join(' · '))+'</small>'+(v.m?'<p>'+esc(v.m)+'</p>':'')+
-   '<div class="ld-linha"><span class="ld-info">Andamento da visita</span>'+(v.z?'<a class="ld-zap" href="'+zap(v.z)+'" target="_blank" rel="noopener">'+ZAPIC+'Combinar</a>':'')+'</div>'+
+   '<div class="ld-linha"><span class="ld-info">Andamento da visita</span>'+(v.b?'<a class="ld-zap ld-mapa" href="'+mapa(v.b)+'" target="_blank" rel="noopener">Ir até lá</a>':'')+(v.z?'<a class="ld-zap" href="'+zap(v.z)+'" target="_blank" rel="noopener">'+ZAPIC+'Combinar</a>':'')+'</div>'+
+   (v.st==='combinada'?'<div class="ld-marca"><label>Dia e hora combinados</label><input type="datetime-local" class="campo" value="'+(v.marcada||'')+'" onchange="marcarVisita('+v.i+',this.value)"></div>':'')+
    ldSeg([['novo','A combinar'],['combinada','Combinada'],['feita','Feita']],v.st,'setVisita',v.i)+(v.por?'<p class="ld-por">'+({novo:'Voltou para a combinar',combinada:'Combinada',feita:'Visita feita'})[v.st]+' por '+esc(v.por)+(v.quando?', '+esc(v.quando):'')+'</p>':'')+'</article>'}).join(''):'<p class="ld-vazio">Nenhum pedido de visita por enquanto.</p>';
  var co=document.getElementById('ldCO'),cv=document.getElementById('ldCV');if(co)co.textContent=LD.oracao.filter(function(o){return !jaOrei(o)}).length;if(cv)cv.textContent=LD.visitas.filter(function(v){return v.st!=='feita'}).length;
 }
@@ -534,9 +542,9 @@ function ldMontar(){
  var ps=LD.pessoas.map(function(p,i){p.i=i;return p}).filter(function(p){return p.t!=='nao-comungante'&&(f==='todos'||(f==='atraso'&&p.dias>limite(p))||(f==='visitante'&&p.t==='visitante')||(f==='lider'&&p.lid))}).sort(function(a,b){return (b.dias-limite(b))-(a.dias-limite(a))});
  document.getElementById('ldPessoas').innerHTML=ps.length?ps.map(linhaPessoa).join(''):'<p class="ld-obs">Ninguém nesta lista. Que bom!</p>';
  var r=(document.querySelector('#rlFiltro .on')||{}).dataset;r=r?r.f:'todos';
- var rol=LD.pessoas.map(function(p,i){p.i=i;return p}).filter(function(p){return p.t!=='visitante'&&(r==='todos'||(r==='atualizar'&&!p.ok)||r===p.t)}).sort(function(a,b){return a.n.localeCompare(b.n)});
+ var rol=LD.pessoas.map(function(p,i){p.i=i;return p}).filter(function(p){return p.t!=='visitante'&&(r==='fora'?p.fora:!p.fora)&&(r==='todos'||r==='fora'||(r==='atualizar'&&!p.ok)||r===p.t)}).sort(function(a,b){return a.n.localeCompare(b.n)});
  document.getElementById('rlLista').innerHTML=rol.map(function(p){return '<button class="ld-pess" onclick="abrirFicha('+p.i+')"><span class="av">'+iniciais(p.n)+'</span><div><b>'+esc(p.n)+'</b><span>'+(p.t==='comungante'?'Comungante':'Não comungante')+(p.adm?' · '+esc(p.adm):'')+(p.dt?' ('+p.dt+')':'')+'</span></div>'+(p.ok?'':'<span class="ld-sel novo">Atualizar</span>')+'</button>'}).join('');
- var rv=LD.pessoas.filter(function(p){return p.t!=='visitante'});
+ var rv=LD.pessoas.filter(function(p){return p.t!=='visitante'&&!p.fora});
  document.getElementById('rlC').textContent=rv.filter(function(p){return p.t==='comungante'}).length;
  document.getElementById('rlN').textContent=rv.filter(function(p){return p.t==='nao-comungante'}).length;
  document.getElementById('rlA').textContent=rv.filter(function(p){return !p.ok}).length;

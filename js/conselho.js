@@ -46,7 +46,7 @@
   // ======================= CONSELHO =======================
   var C={reunioes:[],docs:[],oficiais:[],sub:'reunioes'};
   function montarConselho(){
-    var a=aba('conselho','Conselho');if(!a)return;a.bt.hidden=!eConselho();if(!eConselho())return;
+    var a=aba('conselho','Conselho');if(!a)return;var ok=(window.IPT_PODE||function(){return false})('conselho');a.bt.hidden=!ok;if(!ok)return;
     a.sec.innerHTML='<div class="cs-sub"><button data-c="reunioes" class="on">Reuniões e atas</button><button data-c="docs">Presbitério e ofícios</button></div><div id="csCorpo"></div>';
     a.sec.querySelectorAll('.cs-sub button').forEach(function(b){b.onclick=function(){C.sub=b.dataset.c;a.sec.querySelectorAll('.cs-sub button').forEach(function(x){x.classList.toggle('on',x===b)});desenharConselho()}});
     Promise.all([sb.from('reunioes').select('*').order('data',{ascending:false}),sb.from('documentos').select('*').order('data',{ascending:false}),sb.from('perfis').select('nome,email,papel').in('papel',['pastor','presbitero','admin'])]).then(function(r){
@@ -168,7 +168,7 @@
   // categorias do relatório estatístico da IPB (Informações Cadastrais e Estatísticas, item IV)
   var CAT={entrada:IPT_PDF.CATS.entrada.map(function(c){return c[0]}),saida:IPT_PDF.CATS.saida.map(function(c){return c[0]})};
   function montarFin(){
-    var a=aba('financeiro','Financeiro');if(!a)return;a.bt.hidden=!eFin();if(!eFin())return;
+    var a=aba('financeiro','Financeiro');if(!a)return;var ok=(window.IPT_PODE||function(){return false})('financeiro');a.bt.hidden=!ok;if(!ok)return;
     a.sec.innerHTML='<div class="cs-bar"><input class="campo" type="month" id="fMes" value="'+F.mes+'" style="max-width:170px"><button class="bt-p" id="fNovo">Lançar</button><button class="bt-s" id="fPdfMes">Relatório do mês</button><button class="bt-s" id="fPdfAno">Relatório do ano</button><button class="bt-s" id="fDemo">Demonstrativo</button></div><div id="fCorpo"></div>';
     $('fMes').onchange=function(){F.mes=this.value;carregarFin()};$('fNovo').onclick=function(){lancar(null)};
     function saldoInicial(ano){return sb.from('relatorios_presbiterio').select('dados').eq('ano',+ano).maybeSingle().then(function(r){var v=r.data&&r.data.dados?r.data.dados.saldo_anterior:null;return v===''||v==null?null:Number(String(v).replace(/\./g,'').replace(',','.'))})}
@@ -177,7 +177,7 @@
         return sb.from('lancamentos').select('tipo,valor').gte('data',p[0]+'-01-01').lt('data',F.mes+'-01').then(function(r){var s0=si;(r.data||[]).forEach(function(l){s0+=(l.tipo==='entrada'?1:-1)*Number(l.valor)});IPT_PDF.financeiro('Relatório financeiro',nm,F.lanc,true,s0)})})};
     $('fDemo').onclick=demonstrativo;
     $('fPdfAno').onclick=function(){var ano=F.mes.slice(0,4);Promise.all([sb.from('lancamentos').select('*').gte('data',ano+'-01-01').lte('data',ano+'-12-31'),saldoInicial(ano)]).then(function(r){if(ok(r[0]))IPT_PDF.financeiro('Relatório financeiro anual',ano,r[0].data||[],true,r[1])})};
-    (eConselho()?sb.from('membros').select('id,nome').order('nome'):sb.from('membros_nomes').select('id,nome').order('nome')).then(function(r){F.membros=r.data||[]});
+    ((window.IPT_PODE||function(){return false})('rol')?sb.from('membros').select('id,nome').order('nome'):sb.from('membros_nomes').select('id,nome').order('nome')).then(function(r){F.membros=r.data||[]});
     carregarFin();
   }
 
@@ -258,14 +258,14 @@
     var d=document.createElement('div');d.className='cs-bar';d.id='rolPdf';
     d.innerHTML='<button class="bt-s" id="rolPdfC">Baixar rol completo (PDF)</button><button class="bt-s" id="rolPdfL">Lista de contatos (PDF)</button>';
     sec.insertBefore(d,sec.firstChild);
-    $('rolPdfC').onclick=function(){if(!eConselho())return;if(confirm('O PDF do rol é restrito ao Conselho. Cada página vai sair marcada com o seu nome e a data, e o download fica registrado. Continuar?'))IPT_PDF.rol(LD.pessoas,true)};
-    $('rolPdfL').onclick=function(){if(!eConselho())return;IPT_PDF.rol(LD.pessoas,false)};
+    $('rolPdfC').onclick=function(){if(!(window.IPT_PODE||function(){return false})('rol'))return;if(confirm('O PDF do rol é restrito ao Conselho. Cada página vai sair marcada com o seu nome e a data, e o download fica registrado. Continuar?'))IPT_PDF.rol(LD.pessoas,true)};
+    $('rolPdfL').onclick=function(){if(!(window.IPT_PODE||function(){return false})('rol'))return;IPT_PDF.rol(LD.pessoas,false)};
   }
 
   // ======================= ao abrir o Painel =======================
   function aoAbrir(){
     var p=papel();if(!p)return;
-    montarConselho();montarFin();if(eConselho())botoesRol();
+    montarConselho();montarFin();if((window.IPT_PODE||function(){return false})('rol'))botoesRol();
     if(window.IPT_TEM&&IPT_TEM('tesoureiro')&&!IPT_TEM('diacono','presbitero','pastor','admin')){document.querySelectorAll('.ld-abas button').forEach(function(b){b.hidden=b.dataset.ld!=='financeiro'});ldAba('financeiro');
       var st=document.querySelector('#v-lider .ld-resumo');if(st)st.hidden=true;var tg=document.querySelector('#v-lider .ld-tag');if(tg)tg.textContent='Acesso restrito · Tesouraria'}
   }

@@ -25,26 +25,27 @@
     LD.servir.forEach(function(s){if(s.id)snap[chave('s',s)]=s.st});
     LD.pessoas.forEach(function(p){if(p.id)snap[chave('p',p)]=JSON.stringify([p.pg,!!p.vis,p.ok,p.trilha||null])});
   }
+  function localDT(iso){var d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
   function carregar(){
     if(carregando)return;carregando=true;
-    var c=eConselho();
-    var qO=c?sb.from('motivos_oracao').select('*').order('criado_em',{ascending:false}).limit(100):Promise.resolve({data:[]});
-    var qV=c?sb.from('pedidos_visita').select('*').order('criado_em',{ascending:false}).limit(100):Promise.resolve({data:[]});
-    var qP=c?sb.from('membros').select('*').order('nome'):sb.from('pessoas_cuidado').select('*').order('nome');
-    var qC=sb.from('contatos').select('membro_id,canal,nota,criado_em').order('criado_em',{ascending:false}).limit(1000);
+    var c=eConselho(),pc=(window.IPT_PODE||function(){return false})('cuidado'),pr=(window.IPT_PODE||function(){return false})('rol')||(window.IPT_PODE||function(){return false})('pessoas');
+    var qO=pc?sb.from('motivos_oracao').select('*').order('criado_em',{ascending:false}).limit(100):Promise.resolve({data:[]});
+    var qV=pc?sb.from('pedidos_visita').select('*').order('criado_em',{ascending:false}).limit(100):Promise.resolve({data:[]});
+    var qP=pr?sb.from('membros').select('*').order('nome'):sb.from('pessoas_cuidado').select('*').order('nome');
+    var qC=sb.from('contatos').select('membro_id,canal,nota,criado_em,quando,onde').order('criado_em',{ascending:false}).limit(1000);
     var qS=sb.from('servir').select('*').order('criado_em',{ascending:false}).limit(200);
-    var qF=c?sb.from('filhos').select('*').order('nome'):Promise.resolve({data:[]});
-    var qM=c?sb.from('oracoes_feitas').select('motivo_id,user_id'):Promise.resolve({data:[]});
+    var qF=(window.IPT_PODE||function(){return false})('rol')?sb.from('filhos').select('*').order('nome'):Promise.resolve({data:[]});
+    var qM=pc?sb.from('oracoes_feitas').select('motivo_id,user_id'):Promise.resolve({data:[]});
     var qN=sb.from('perfis').select('id,nome,email,papel,ministerio,funcoes');
     Promise.all([qO,qV,qP,qC,qS,qF,qM,qN]).then(function(r){
       carregando=false;
       r.forEach(function(x){if(x&&x.error)console.error(x.error)});
-      var hist={};(r[3].data||[]).forEach(function(h){(hist[h.membro_id]=hist[h.membro_id]||[]).push([h.canal,quando(h.criado_em),h.nota||''])});
+      var hist={};(r[3].data||[]).forEach(function(h){(hist[h.membro_id]=hist[h.membro_id]||[]).push([h.canal,quando(h.criado_em),[h.quando?'Marcada para '+new Date(h.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',h.onde?'em '+h.onde:'',h.nota||''].filter(Boolean).join(' · ')])});
       var ult={};(r[3].data||[]).forEach(function(h){if(!ult[h.membro_id])ult[h.membro_id]=h});
       NOME={};PERFIL={};(r[7].data||[]).forEach(function(p){NOME[p.id]=p.nome||(p.email||'').split('@')[0];PERFIL[p.id]=p});
       var eu=((A().sessao||{}).user||{}).id,marcas={};(r[6].data||[]).forEach(function(m){(marcas[m.motivo_id]=marcas[m.motivo_id]||[]).push(m.user_id)});
       LD.oracao=(r[0].data||[]).map(function(o){var q=marcas[o.id]||[];return {id:o.id,n:o.nome,d:quando(o.criado_em),t:o.texto,c:o.compartilhar,z:dig(o.whatsapp),ok:o.orado,eu:q.indexOf(eu)>=0,uids:q,quem:q.map(nomeDe)}});
-      LD.visitas=(r[1].data||[]).map(function(v){return {id:v.id,por:v.status_por?nomeDe(v.status_por):'',quando:quando(v.status_em),n:v.nome,b:v.endereco||'',dias:[(v.dias||[]).join(', '),(v.turnos||[]).join(', ').toLowerCase()].filter(Boolean).join(' · '),m:v.motivo||'',st:v.status,z:dig(v.whatsapp)}});
+      LD.visitas=(r[1].data||[]).map(function(v){return {marcada:v.marcada_em?localDT(v.marcada_em):'',id:v.id,por:v.status_por?nomeDe(v.status_por):'',quando:quando(v.status_em),n:v.nome,b:v.endereco||'',dias:[(v.dias||[]).join(', '),(v.turnos||[]).join(', ').toLowerCase()].filter(Boolean).join(' · '),m:v.motivo||'',st:v.status,z:dig(v.whatsapp)}});
       var pais={};(r[2].data||[]).forEach(function(m){pais[m.id]=m});
       var pes=(r[2].data||[]).map(function(m){
         var u=ult[m.id],ref=m.ultimo_contato||m.criado_em;
@@ -54,7 +55,7 @@
           adm:m.admissao_tipo||'',dt:m.admissao_ano||(m.admissao_data?String(m.admissao_data).slice(0,4):''),
           fam:m.familia||(m.conjuge?m.conjuge+' (cônjuge)':''),vis:m.visita_ano||'',pg:!!m.pg,serve:false,ok:!!m.conferido,
           trilha:m.trilha||(t==='visitante'?[false,false,false,false]:null),h:hist[m.id]||[],
-          sexo:m.sexo||'',admTipo:m.admissao_tipo||'',admData:m.admissao_data||'',demTipo:m.demissao_tipo||'',demData:m.demissao_data||'',saiu:!!m.demissao_tipo};
+          sexo:m.sexo||'',admTipo:m.admissao_tipo||'',admData:m.admissao_data||'',demTipo:m.demissao_tipo||'',demData:m.demissao_data||'',saiu:!!m.demissao_tipo,foto:m.foto_path||null,fora:m.fora_do_rol||''};
       });
       (r[5].data||[]).forEach(function(f){var pai=pais[f.responsavel_id];
         pes.push({id:null,fid:f.id,n:f.nome,t:'nao-comungante',dias:0,u:'',z:'',nasc:br(f.nascimento),civil:'',end:'',adm:f.batizado==='sim'?'Batismo infantil':'Batismo infantil (a realizar)',dt:'',fam:pai?'Filho(a) de '+pai.nome:'',vis:'',pg:false,serve:false,ok:true,h:[],
@@ -102,15 +103,17 @@
   function fichaRol(p){
     var box=document.getElementById('fcRol');
     if(!box){box=document.createElement('div');box.id='fcRol';box.className='ld-form';box.style.marginTop='14px';var ref=document.getElementById('fcPasso');ref.insertAdjacentElement('afterend',box)}
-    if(!p||(!p.id&&!p.fid)||!eConselho()||p.t==='visitante'){box.hidden=true;return}
+    if(!p||(!p.id&&!p.fid)||!(window.IPT_PODE||function(){return false})('rol')||p.t==='visitante'){box.hidden=true;return}
     box.hidden=false;var nc=!!p.fid||p.t==='nao-comungante',A=nc?ADM_N:ADM_C,D=nc?DEM_N:DEM_C;
     function op(l,v,vazio){return (vazio?'<option value="">'+vazio+'</option>':'')+l.map(function(k){return '<option'+(k===v?' selected':'')+'>'+k+'</option>'}).join('')+(v&&l.indexOf(v)<0?'<option selected>'+esc(v)+'</option>':'')}
     box.innerHTML='<h3 class="ld-h" style="margin-top:0">Registro no rol</h3><p class="ld-obs">Usado no relatório estatístico ao Presbitério. '+(nc?'Membro não comungante.':'Membro comungante.')+'</p>'+
       '<div class="grupo"><span class="tit">Sexo</span><div class="ld-seg" id="frSexo"><button type="button" data-v="M">Masculino</button><button type="button" data-v="F">Feminino</button></div></div>'+
       '<div class="cad-2"><div class="grupo"><label for="frAdm">Admissão</label><select class="campo" id="frAdm">'+op(A,p.admTipo,'Não informada')+'</select></div>'+
       '<div class="grupo"><label for="frAdmD">'+(nc?'Data do batismo':'Data da admissão')+'</label><input class="campo cdata" id="frAdmD" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" value="'+br(p.admData)+'"></div></div>'+
+      (nc?'':'<div class="grupo"><label for="frFora">Entra no rol de membros?</label><select class="campo" id="frFora"><option value="">Sim</option><option value="ministro"'+(p.fora?' selected':'')+'>Não: pastor ou ministro (membro do Presbitério)</option></select></div>')+
+      '<details class="fr-saida" style="margin:6px 0 8px"><summary style="cursor:pointer;color:var(--tijolo);font-weight:600;padding:8px 0">Saída do rol · só o Conselho</summary>'+
       '<div class="cad-2"><div class="grupo"><label for="frDem">Saída do rol</label><select class="campo" id="frDem">'+op(D,p.demTipo,'Continua no rol')+'</select></div>'+
-      '<div class="grupo"><label for="frDemD">Data da saída</label><input class="campo cdata" id="frDemD" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" value="'+br(p.demData)+'"></div></div>'+
+      '<div class="grupo"><label for="frDemD">Data da saída</label><input class="campo cdata" id="frDemD" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" value="'+br(p.demData)+'"></div></div></details>'+
       '<button class="bt-p" type="button" id="frSalvar" style="width:100%;margin-top:6px">Salvar registro</button>';
     var sx=p.sexo;function seg(){box.querySelectorAll('#frSexo button').forEach(function(b){b.classList.toggle('on',b.dataset.v===sx)})}
     box.querySelectorAll('#frSexo button').forEach(function(b){b.onclick=function(){sx=b.dataset.v;seg()}});seg();
@@ -119,12 +122,15 @@
       var ad=g('frAdmD'),dd=g('frDemD'),adI=ad?isoDe(ad):null,ddI=dd?isoDe(dd):null;
       if(ad&&!adI||dd&&!ddI){toast('Confira a data: dia/mês/ano');return}
       if(g('frDem')&&!ddI){toast('Informe a data da saída');return}
+      var fo=document.getElementById('frFora');
       var d=nc&&p.fid?{sexo:sx||null,admissao_tipo:g('frAdm')||null,batismo_data:adI,demissao_tipo:g('frDem')||null,demissao_data:g('frDem')?ddI:null}
                      :{sexo:sx||null,admissao_tipo:g('frAdm')||null,admissao_data:adI,demissao_tipo:g('frDem')||null,demissao_data:g('frDem')?ddI:null};
       if(adI&&!(nc&&p.fid))d.admissao_ano=null;
+      if(fo&&!p.fid)d.fora_do_rol=fo.value||null;
       if(nc&&p.fid&&adI)d.batizado='sim';
       (p.fid?sb.from('filhos').update(d).eq('id',p.fid):sb.from('membros').update(d).eq('id',p.id)).then(function(r){
         if(!aviso(r,'Não conseguimos salvar o registro.'))return;
+        if(fo&&!p.fid)p.fora=fo.value||'';if(window.ldMontar)ldMontar();
         p.sexo=sx||'';p.admTipo=d.admissao_tipo||'';p.admData=adI||'';p.demTipo=d.demissao_tipo||'';p.demData=d.demissao_data||'';p.saiu=!!d.demissao_tipo;
         if(p.admTipo){p.adm=p.admTipo;if(adI)p.dt=adI.slice(0,4)}
         toast('Registro salvo')})};
@@ -132,19 +138,21 @@
 
   var NIV=['membro','lider','tesoureiro','diacono','presbitero','pastor','admin'];
   /* várias funções por pessoa: a principal (papel) é a de maior nível; todas ficam em funcoes */
-  var FUNC=['membro','lider','lider_pg','recepcao','dep_infantil','coral','ump','saf','comunicacao','tesoureiro','diacono','presbitero','pastor','obra','admin'];
+  var FUNC_FIXAS=['membro','pastor','admin'];
+  function FUNCL(){var cfg=window.IPT_PERMS?IPT_PERMS():{},l=(cfg.funcoes||[]).map(function(f){return f.k});if(!l.length)l=['lider','lider_pg','recepcao','dep_infantil','coral','ump','saf','comunicacao','tesoureiro','diacono','presbitero','obra'];return ['membro'].concat(l.filter(function(k){return FUNC_FIXAS.indexOf(k)<0}),['pastor','admin'])}
+  function nomeF(k){if(k==='membro')return 'Acesso liberado (membro)';if(k==='pastor')return 'Pastor';if(k==='admin')return 'Administrador';var cfg=window.IPT_PERMS?IPT_PERMS():{},f=(cfg.funcoes||[]).filter(function(x){return x.k===k})[0];return f?f.n:(NOMES_F[k]||k)}
   var PESO={membro:1,lider:2,tesoureiro:3,diacono:3,presbitero:4,pastor:5,admin:6};
   function funcoesDe(pf){var l=(pf&&pf.funcoes||[]).slice();if(pf&&pf.papel&&pf.papel!=='pendente'&&l.indexOf(pf.papel)<0)l.unshift(pf.papel);return l}
   function principal(l){var m='pendente',w=0;l.forEach(function(k){if((PESO[k]||0)>w){w=PESO[k];m=k}});if(m==='pendente'&&l.length)m='membro';return m}
-  function chipsFuncoes(id,l){return '<div class="cs-chk fc-func" id="'+id+'">'+FUNC.map(function(k){return '<label><input type="checkbox" value="'+k+'"'+(l.indexOf(k)>=0?' checked':'')+'> '+(k==='obra'?'Comissão da reforma':NOMES_F[k])+'</label>'}).join('')+'</div>'}
-  function lerFuncoes(box){return Array.prototype.map.call(box.querySelectorAll('input:checked'),function(i){return i.value})}
+  function chipsFuncoes(id,l){if(l.length&&l.indexOf('membro')<0)l=['membro'].concat(l);return '<div class="cs-chk fc-func" id="'+id+'">'+FUNCL().map(function(k){return '<label'+(k==='membro'?' style="font-weight:700;width:100%"':'')+'><input type="checkbox" value="'+k+'"'+(l.indexOf(k)>=0?' checked':'')+'> '+nomeF(k)+'</label>'}).join('')+'</div>'}
+  function lerFuncoes(box){var l=Array.prototype.map.call(box.querySelectorAll('input:checked'),function(i){return i.value});if(l.length>1&&l.indexOf('membro')<0)l.unshift('membro');return l}
   var NOMES_F={membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',comunicacao:'Comunicação',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
-  function nomesDe(l){return l.length?l.map(function(k){return k==='obra'?'Comissão da reforma':NOMES_F[k]}).join(', '):'Aguardando liberação'}
+  function nomesDe(l){return l.length?l.map(nomeF).join(', '):'Aguardando liberação'}
   var abF=window.abrirFicha;
   window.abrirFicha=function(i){abF(i);var p=LD.pessoas[i],box=document.getElementById('fcAcesso');
     if(!box){box=document.createElement('div');box.id='fcAcesso';box.className='ld-form';box.style.marginTop='14px';var ref=document.getElementById('fcPasso');ref.insertAdjacentElement('afterend',box)}
     fichaRol(p);
-    if(!p||!p.uid||!eConselho()){box.hidden=true;return}
+    if(!p||!p.uid||!(window.IPT_TEM||function(){return false})('admin','pastor')){box.hidden=true;return}
     box.hidden=false;var pf=PERFIL[p.uid]||{};
     box.innerHTML='<h3 class="ld-h" style="margin-top:0">Acesso no app</h3><p class="ld-obs">'+(p.papel==='pendente'?'Esta pessoa entrou no app e está aguardando liberação. Confira o cadastro e escolha a função.':'Escolha o que esta pessoa pode ver no app.')+'</p>'+
       '<div class="grupo"><label>Funções (pode marcar mais de uma)</label>'+chipsFuncoes('fcFunc',funcoesDe(pf.papel?pf:{papel:p.papel}))+'</div>'+
@@ -169,7 +177,8 @@
     var c=document.querySelector('#fcCanal .on').textContent,n=document.getElementById('fcNota').value.trim();
     var dias=parseInt(document.getElementById('fcProx').value,10)||15;
     var prox=new Date(Date.now()+dias*864e5).toISOString().slice(0,10);
-    sb.from('contatos').insert({membro_id:p.id,canal:c,nota:n||null,proximo_em:prox}).then(function(r){
+    var qd=document.getElementById('fcQuando'),od=document.getElementById('fcOnde'),quandoV=c==='Visita'&&qd&&qd.value?new Date(qd.value).toISOString():null,ondeV=c==='Visita'&&od?od.value.trim()||null:null;
+    sb.from('contatos').insert({membro_id:p.id,canal:c,nota:n||null,proximo_em:prox,quando:quandoV,onde:ondeV}).then(function(r){
       if(!aviso(r,'Não conseguimos registrar o contato.'))return;
       if(c==='Visita'&&eConselho())sb.from('membros').update({visita_ano:String(new Date().getFullYear())}).eq('id',p.id).then(aviso);
       reg();snap[chave('p',p)]=JSON.stringify([p.pg,!!p.vis,p.ok,p.trilha||null]);
@@ -180,7 +189,7 @@
   window.salvarMembro=function(e){
     e.preventDefault();var g=function(id){return document.getElementById(id).value.trim()};
     if(!g('nmNome')){toast('Escreva o nome');return}
-    if(!eConselho()){toast('Só o pastor e os presbíteros adicionam ao rol');return}
+    if(!(window.IPT_PODE||function(){return false})('rol')){toast('Só quem cuida do rol adiciona pessoas');return}
     var tp=document.getElementById('nmTipo').value,ano=g('nmAno'),dt=iso(ano);
     var d={nome:g('nmNome'),situacao:tp==='nao-comungante'?'nao_comungante':'comungante',whatsapp:g('nmZap')||null,nascimento:iso(g('nmNasc')),
       estado_civil:g('nmCivil')||null,endereco:g('nmEnd')||null,admissao_tipo:document.getElementById('nmAdm').value,
@@ -203,7 +212,9 @@
   var sMus=window.salvarMusicas;
   window.salvarMusicas=function(){
     var a=document.getElementById('msFix').value.trim(),b=document.getElementById('msPrep').value.trim();
-    sb.from('musicas_semana').upsert({semana:segunda(),fixacao:a||null,preparacao:b||null}).then(function(r){if(aviso(r,'Não conseguimos salvar as músicas.'))sMus()});
+    var la=document.getElementById('msFixL').value.trim(),lb=document.getElementById('msPrepL').value.trim();
+    if((la&&!/^https?:\/\//.test(la))||(lb&&!/^https?:\/\//.test(lb))){toast('O link precisa começar com https://');return}
+    sb.from('musicas_semana').upsert({semana:segunda(),fixacao:a||null,preparacao:b||null,fixacao_link:la||null,preparacao_link:lb||null}).then(function(r){if(aviso(r,'Não conseguimos salvar as músicas.')){window.CD_MUS_LINK=[la,lb];sMus();if(window.musLinks)musLinks()}});
   };
 
   // ---------- avisos e músicas para todos ----------
@@ -219,7 +230,7 @@
   sb.from('avisos').select('*').eq('ativo',true).order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data&&r.data.length)muralExtras(r.data)});
   sb.from('musicas_semana').select('*').eq('semana',segunda()).maybeSingle().then(function(r){
     var m=r.data;if(!m||!window.CD_MUS||!window.cdSemana)return;
-    CD_MUS[cdSemana()]=[m.fixacao||'',m.preparacao||''];
+    CD_MUS[cdSemana()]=[m.fixacao||'',m.preparacao||''];window.CD_MUS_LINK=[m.fixacao_link||'',m.preparacao_link||''];var la=document.getElementById('msFixL'),lb=document.getElementById('msPrepL');if(la)la.value=m.fixacao_link||'';if(lb)lb.value=m.preparacao_link||'';if(window.musLinks)musLinks();
     var a=document.getElementById('msFix'),b=document.getElementById('msPrep');if(a)a.value=m.fixacao||'';if(b)b.value=m.preparacao||'';
     var x=document.getElementById('ovMusFix');if(x)x.textContent=m.fixacao||'A definir';var y=document.getElementById('ovMusPrep');if(y)y.textContent=m.preparacao||'A definir';
   });
@@ -230,7 +241,7 @@
   function acessos(){
     var abas=document.querySelector('.ld-abas');if(!abas)return;
     var bt=abas.querySelector('[data-ld="acessos"]'),sec=document.getElementById('ld-acessos');
-    if(!eConselho()){if(bt)bt.hidden=true;if(sec)sec.hidden=true;return}
+    if(!(window.IPT_TEM||function(){return false})('admin','pastor')){if(bt)bt.hidden=true;if(sec)sec.hidden=true;return}
     if(!bt){bt=document.createElement('button');bt.dataset.ld='acessos';bt.textContent='Acessos';bt.onclick=function(){ldAba('acessos')};abas.appendChild(bt);abas.classList.add('ld-abas6')}
     bt.hidden=false;
     if(!sec){sec=document.createElement('section');sec.className='ld-painel';sec.id='ld-acessos';sec.hidden=true;
@@ -254,10 +265,11 @@
 
   // ---------- abrir o Painel carrega os dados reais ----------
   function aoAbrir(){
-    if(!A().sessao)return;if(!(window.IPT_TEM||function(){return false})('diacono','presbitero','pastor','admin'))return;
-    LD.restrito=!eConselho();carregar();
-    ['cuidado','rol','acessos'].forEach(function(k){var b=document.querySelector('.ld-abas [data-ld="'+k+'"]');if(b)b.hidden=!eConselho()});
-    if(!eConselho()){var at=document.querySelector('.ld-abas button.on');if(!at||at.hidden)ldAba('acomp')}
+    if(!A().sessao)return;if(!(window.IPT_PAINEL_PODE&&IPT_PAINEL_PODE()))return;
+    LD.restrito=!(window.IPT_PODE||function(){return false})('cuidado');carregar();
+    var Q={cuidado:(window.IPT_PODE||function(){return false})('cuidado'),acomp:(window.IPT_PODE||function(){return false})('pessoas'),rol:(window.IPT_PODE||function(){return false})('rol'),servir:(window.IPT_PODE||function(){return false})('servir'),avisos:(window.IPT_PODE||function(){return false})('avisos'),acessos:(window.IPT_TEM||function(){return false})('admin','pastor')};
+    Object.keys(Q).forEach(function(k){var b=document.querySelector('.ld-abas [data-ld="'+k+'"]');if(b)b.hidden=!Q[k]});
+    if(window.IPT_PAINEL&&IPT_PAINEL.inicio)setTimeout(IPT_PAINEL.inicio,60)
   }
   var vl=document.getElementById('v-lider'),relogio=null;
   function aberto(){return vl&&!vl.hidden&&!document.hidden&&!window.sheetAberta&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ld-acessos'))}

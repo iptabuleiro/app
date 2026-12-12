@@ -129,7 +129,7 @@
   }
   var LR={pend:[],pub:[]};
   function lider(){
-    var a=abaLider();if(!a)return;a.bt.hidden=!eConselho();if(!eConselho()||!sb)return;
+    var a=abaLider();if(!a)return;var ok=(window.IPT_PODE||function(){return false})('reflexoes');a.bt.hidden=!ok;if(!ok||!sb)return;
     Promise.all([sb.from('reflexoes').select('*').eq('status','pendente').order('criado_em'),sb.from('reflexoes').select('*').eq('status','publicada').order('publicado_em',{ascending:false}).limit(30)]).then(function(r){
       LR.pend=r[0].data||[];LR.pub=r[1].data||[];
       a.bt.textContent='Reflexões'+(LR.pend.length?' ('+LR.pend.length+')':'');

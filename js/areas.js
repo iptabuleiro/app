@@ -11,21 +11,34 @@
     metr:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     fin:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>'
   };
+  IC.diac='<path d="M12 21c-4-3-8-6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-4 7-8 10z"/><path d="M9 12h6M12 9v6"/>';
+  IC.servir='<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 13c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/>';
+  IC.mural='<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>';
+  IC.adm='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
   var AREAS=[
-    {k:'acomp',t:'Acompanhamento',s:'Oração, visitas, pessoas, Servir e avisos',ic:IC.acomp,abas:[['cuidado','Oração e visitas'],['acomp','Pessoas'],['servir','Servir'],['reflexoes','Reflexões'],['avisos','Avisos']],resumo:true},
-    {k:'membros',t:'Membros e acessos',s:'Rol de membros, PDF e funções no app',ic:IC.membros,abas:[['rol','Rol de membros'],['acessos','Acessos e funções']]},
+    {k:'pastoral',t:'Cuidado pastoral',s:'Oração, visitas e acompanhamento das pessoas',ic:IC.acomp,abas:[['cuidado','Oração'],['cuidadov','Visitas'],['acomp','Pessoas']]},
+    {k:'diaconia',t:'Diaconia',s:'Necessidades, demandas e campanhas',ic:IC.diac,abas:[['diaconia','Necessidades e demandas']]},
+    {k:'servir',t:'Servir',s:'Quem se ofereceu para servir',ic:IC.servir,abas:[['servir','Quem quer servir']]},
+    {k:'mural',t:'Mural',s:'Avisos, músicas da semana e reflexões',ic:IC.mural,abas:[['avisos','Avisos e músicas'],['reflexoes','Reflexões']]},
+    {k:'membros',t:'Rol de membros',s:'Cadastros, fotos e PDF do rol',ic:IC.membros,abas:[['rol','Rol de membros']]},
     {k:'conselho',t:'Conselho',s:'Reuniões, atas e documentos ao Presbitério',ic:IC.conselho,abas:[['conselho','Reuniões e documentos']]},
     {k:'fin',t:'Financeiro',s:'Lançamentos, dízimos e relatórios',ic:IC.fin,abas:[['financeiro','Financeiro']]},
-    {k:'metricas',t:'Métricas de acesso',s:'Quem usa o app, o que vê, lê e toca',ic:IC.metr,abas:[['metricas','Visão geral'],['mpessoas','Pessoas']]}
+    {k:'metricas',t:'Métricas de acesso',s:'Quem usa o app, o que vê, lê e toca',ic:IC.metr,abas:[['metricas','Visão geral'],['mpessoas','Pessoas']]},
+    {k:'admin',t:'Administração',s:'Funções das pessoas e o que cada função pode ver',ic:IC.adm,abas:[['acessos','Pessoas e funções'],['permissoes','Permissões por função']]}
   ];
+  // o que cada aba exige (Administração › Permissões por função decide)
+  var PERM={cuidado:'cuidado',cuidadov:'cuidado',acomp:'pessoas',rol:'rol',servir:'servir',reflexoes:'reflexoes',avisos:'avisos',diaconia:'diaconia',conselho:'conselho',financeiro:'financeiro',metricas:'metricas',mpessoas:'metricas',acessos:'_adm',permissoes:'_adm'};
+  function podeAba(k){var p=PERM[k];if(!p)return true;if(p==='_adm')return !!(window.IPT_TEM&&IPT_TEM('admin','pastor'));return !!(window.IPT_PODE&&IPT_PODE(p))}
+
   var css=document.createElement('style');
   css.textContent='#v-lider .ld-abas{display:none!important}.pa-grade[hidden],#paArea[hidden],.pa-sub[hidden],.pa-volta[hidden],#v-lider .ld-resumo[hidden],#v-lider .ld-painel[hidden]{display:none!important}'+
     '.pa-grade{display:grid;gap:10px;margin:6px 0 4px}.pa-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:20px;padding:16px;box-shadow:var(--sombra)}'+
     '.pa-card .ic{flex:0 0 48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--verde-claro,#E4ECE2);color:var(--v2)}.pa-card .ic svg{width:24px;height:24px}'+
-    '.pa-card b{display:block;font-family:var(--t-marca);font-size:18px;font-weight:500;color:var(--v3)}.pa-card span{font-size:13.5px;color:var(--t2)}.pa-card i{margin-left:auto;font-style:normal;color:var(--v2);font-size:22px}'+
+    '.pa-card b{display:block;font-family:var(--t-marca);font-size:18px;font-weight:500;color:var(--v3)}.pa-card span{font-size:13.5px;color:var(--t2)}.pa-card i{margin-left:auto;font-style:normal;color:var(--v2);font-size:22px}.pa-cont{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--tijolo,#B5653F);margin-top:3px}'+
     '.pa-topo{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.pa-volta{display:inline-flex;align-items:center;gap:4px;color:var(--v2);font-weight:600;font-size:15px;min-height:40px}.pa-topo h2{font-family:var(--t-marca);font-weight:500;font-size:22px;color:var(--v3);margin:0}'+
     '.pa-sub{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:#E9E3D6;border-radius:16px;padding:5px;margin-bottom:12px}.pa-sub::-webkit-scrollbar{display:none}'+
-    '.pa-sub button{flex:1 0 auto;min-height:42px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;color:var(--t2);white-space:nowrap}.pa-sub button.on{background:#fff;color:var(--v3);box-shadow:0 1px 3px rgba(27,53,40,.12)}';
+    '.pa-sub button{flex:1 0 auto;min-height:42px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;color:var(--t2);white-space:nowrap}.pa-sub button.on{background:#fff;color:var(--v3);box-shadow:0 1px 3px rgba(27,53,40,.12)}'+
+    '#ld-cuidado .ld-sub,#ld-cuidado .ld-obs{display:none!important}.pa-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--tijolo,#B5653F);color:#fff;font-style:normal;font-size:11.5px}';
   document.head.appendChild(css);
 
   var grade=document.createElement('div');grade.className='pa-grade';grade.id='paGrade';
@@ -35,26 +48,30 @@
   (abas||resumo).insertAdjacentElement('beforebegin',grade);grade.insertAdjacentElement('afterend',topo);
   if(resumo)topo.insertAdjacentElement('afterend',resumo);
 
-  function permitido(chave){var b=abas&&abas.querySelector('[data-ld="'+chave+'"]');return !!(b&&!b.hidden)}
+  var BASEK={cuidadov:'cuidado'};
+  function permitido(chave){var b=abas&&abas.querySelector('[data-ld="'+(BASEK[chave]||chave)+'"]');return !!(b&&podeAba(chave)&&(!b.hidden||PERM[chave]))}
   function disponiveis(){return AREAS.map(function(a){return {a:a,abas:a.abas.filter(function(x){return permitido(x[0])})}}).filter(function(x){return x.abas.length})}
   var atual=null;
   function inicio(){
     atual=null;var ds=disponiveis();
     if(ds.length===1){entrar(ds[0],true);return}
     topo.hidden=true;grade.hidden=false;if(resumo)resumo.hidden=true;
+    var n=function(id){var e=$(id);return e?+(e.textContent||0):0},cont={pastoral:[n('ldN1')&&n('ldN1')+' para orar',n('ldN2')&&n('ldN2')+' visitas',n('ldN3')&&n('ldN3')+' sem contato'].filter(Boolean).join(' · '),servir:n('ldN4')?n('ldN4')+' novos':''};
     vl.querySelectorAll('.ld-painel').forEach(function(p){p.hidden=true});
-    grade.innerHTML=ds.map(function(d,i){return '<button type="button" class="pa-card" data-i="'+i+'"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d.a.ic+'</svg></span><span><b>'+d.a.t+'</b><span>'+d.a.s+'</span></span><i>›</i></button>'}).join('');
+    grade.innerHTML=ds.map(function(d,i){return '<button type="button" class="pa-card" data-i="'+i+'"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d.a.ic+'</svg></span><span><b>'+d.a.t+'</b><span>'+d.a.s+'</span>'+(cont[d.a.k]?'<em class="pa-cont">'+cont[d.a.k]+'</em>':'')+'</span><i>›</i></button>'}).join('');
     grade.querySelectorAll('.pa-card').forEach(function(b){b.onclick=function(){entrar(ds[+b.dataset.i])}});
   }
   function entrar(d,unica){
     atual=d.a.k;grade.hidden=true;topo.hidden=false;$('paVolta').hidden=!!unica;
-    $('paTit').textContent=d.a.t;if(resumo)resumo.hidden=!d.a.resumo;
+    $('paTit').textContent=d.a.t;if(resumo)resumo.hidden=true;
     var sub=$('paSub');sub.hidden=d.abas.length<2;
-    sub.innerHTML=d.abas.map(function(x){return '<button type="button" data-ld="'+x[0]+'">'+x[1]+'</button>'}).join('');
+    var cnt=function(id){var e=$(id),n=e?+(e.textContent||0):0;return n?' <i class="pa-n">'+n+'</i>':''};
+    sub.innerHTML=d.abas.map(function(x){return '<button type="button" data-ld="'+x[0]+'">'+x[1]+(x[0]==='cuidado'?cnt('ldCO'):x[0]==='cuidadov'?cnt('ldCV'):'')+'</button>'}).join('');
     sub.querySelectorAll('button').forEach(function(b){b.onclick=function(){ir(b.dataset.ld)}});
     ir(d.abas[0][0]);window.scrollTo(0,0);
   }
-  function ir(chave){var ob=abas&&abas.querySelector('[data-ld="'+chave+'"]');if(ob&&ob.onclick)ob.onclick();else if(window.ldAba)ldAba(chave);var sub=$('paSub');sub.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.ld===chave)})}
+  function ir(chave){var k0=BASEK[chave]||chave,ob=abas&&abas.querySelector('[data-ld="'+k0+'"]');if(ob&&ob.onclick)ob.onclick();else if(window.ldAba)ldAba(k0);
+    if(k0==='cuidado'&&window.ldCuid)ldCuid(chave==='cuidadov'?'visitas':'oracao');var sub=$('paSub');sub.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.ld===chave)})}
   $('paVolta').onclick=inicio;
   // os números do resumo levam para a aba certa dentro do Acompanhamento
   if(resumo)resumo.querySelectorAll('button').forEach(function(b){var m=/ldAba\('(\w+)'\)/.exec(b.getAttribute('onclick')||'');if(m){b.removeAttribute('onclick');b.onclick=function(){ir(m[1])}}});

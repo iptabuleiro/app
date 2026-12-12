@@ -1,0 +1,155 @@
+-- Administração de permissões: o pastor e o admin decidem o que cada função vê e faz.
+-- Config em conteudo.chave='permissoes' = {funcoes:[{k,n}], acessos:{funcao:[permissões]}}
+insert into public.conteudo (chave, valor) values ('permissoes', jsonb_build_object(
+  'funcoes', jsonb_build_array(
+    jsonb_build_object('k','presbitero','n','Presbítero'), jsonb_build_object('k','diacono','n','Diácono'),
+    jsonb_build_object('k','tesoureiro','n','Tesoureiro'), jsonb_build_object('k','comunicacao','n','Comunicação'),
+    jsonb_build_object('k','dep_infantil','n','Departamento infantil'), jsonb_build_object('k','obra','n','Comissão da reforma'),
+    jsonb_build_object('k','lider_pg','n','Líder de PG'), jsonb_build_object('k','recepcao','n','Recepção'),
+    jsonb_build_object('k','coral','n','Regente do coral'), jsonb_build_object('k','ump','n','Diretoria UMP'),
+    jsonb_build_object('k','saf','n','Diretoria SAF'), jsonb_build_object('k','lider','n','Líder de ministério')),
+  'acessos', jsonb_build_object(
+    'presbitero', jsonb_build_array('cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','oficinas','atividades','enviar_aviso'),
+    'diacono', jsonb_build_array('diaconia','servir','avisos'),
+    'tesoureiro', jsonb_build_array('financeiro'),
+    'comunicacao', jsonb_build_array('pregacoes','series','agenda','programacoes','enviar_aviso','versiculos','musicas'),
+    'dep_infantil', jsonb_build_array('atividades'),
+    'obra', jsonb_build_array('obra'),
+    'lider', jsonb_build_array('servir'))))
+on conflict (chave) do nothing;
+
+create or replace function public.pode(chave text) returns boolean
+language sql stable security definer set search_path to 'public' as $$
+  select coalesce(
+    public.tem_papel('admin','pastor')
+    or exists (select 1 from public.perfis p, public.conteudo c, jsonb_each(c.valor->'acessos') a
+               where p.id = auth.uid() and c.chave = 'permissoes'
+                 and (a.key = p.papel::text or a.key = any(p.funcoes)) and a.value ? chave), false)
+$$;
+grant execute on function public.pode(text) to authenticated, anon;
+
+-- funções que já existiam passam a seguir a configuração
+create or replace function public.e_financas() returns boolean language sql stable set search_path to 'public' as $$ select public.pode('financeiro') $$;
+create or replace function public.e_obra() returns boolean language sql stable set search_path to 'public' as $$ select public.pode('obra') $$;
+create or replace function public.pode_lancar() returns boolean language sql stable security definer set search_path to 'public' as $$
+  select public.pode('pregacoes') or coalesce((select papel <> 'pendente' and coalesce(ministerio,'') ~* '(comunica|m[uú]sica|louvor)' from public.perfis where id = auth.uid()), false) $$;
+
+-- cuidado pastoral: oração e visitas
+drop policy if exists oracao_ler on public.motivos_oracao; create policy oracao_ler on public.motivos_oracao for select using (public.pode('cuidado'));
+drop policy if exists oracao_marcar on public.motivos_oracao; create policy oracao_marcar on public.motivos_oracao for update using (public.pode('cuidado'));
+drop policy if exists of_ver on public.oracoes_feitas; create policy of_ver on public.oracoes_feitas for select using (public.pode('cuidado'));
+drop policy if exists of_marcar on public.oracoes_feitas; create policy of_marcar on public.oracoes_feitas for insert with check (public.pode('cuidado') and user_id = auth.uid());
+drop policy if exists visita_ler on public.pedidos_visita; create policy visita_ler on public.pedidos_visita for select using (public.pode('cuidado'));
+drop policy if exists visita_editar on public.pedidos_visita; create policy visita_editar on public.pedidos_visita for update using (public.pode('cuidado'));
+-- acompanhamento pastoral (contatos e anotações)
+drop policy if exists contatos_tudo on public.contatos; create policy contatos_tudo on public.contatos for all using (public.pode('pessoas')) with check (public.pode('pessoas'));
+-- rol de membros
+drop policy if exists membros_ver on public.membros; create policy membros_ver on public.membros for select using (user_id = auth.uid() or public.pode('rol') or public.pode('pessoas'));
+drop policy if exists membros_editar on public.membros; create policy membros_editar on public.membros for update using (user_id = auth.uid() or public.pode('rol'));
+drop policy if exists membros_criar on public.membros; create policy membros_criar on public.membros for insert with check (user_id = auth.uid() or public.pode('rol'));
+drop policy if exists membros_apagar on public.membros; create policy membros_apagar on public.membros for delete using (public.pode('rol'));
+drop policy if exists filhos_tudo on public.filhos; create policy filhos_tudo on public.filhos for all
+  using (public.pode('rol') or exists (select 1 from public.membros m where m.id = filhos.responsavel_id and m.user_id = auth.uid()))
+  with check (public.pode('rol') or exists (select 1 from public.membros m where m.id = filhos.responsavel_id and m.user_id = auth.uid()));
+drop policy if exists fotos_ver on storage.objects; create policy fotos_ver on storage.objects for select
+  using (bucket_id = 'fotos' and ((storage.foldername(name))[1] = auth.uid()::text or public.pode('rol') or public.pode('pessoas')));
+-- acessos e funções: só o pastor e o admin
+drop policy if exists perfis_editar on public.perfis; create policy perfis_editar on public.perfis for update using (public.tem_papel('admin','pastor'));
+drop policy if exists perfis_ver on public.perfis; create policy perfis_ver on public.perfis for select using (id = auth.uid() or public.e_lideranca() or public.pode('rol') or public.pode('pessoas'));
+-- servir e inscrições
+drop policy if exists servir_ler on public.servir; create policy servir_ler on public.servir for select using (public.pode('servir'));
+drop policy if exists servir_editar on public.servir; create policy servir_editar on public.servir for update using (public.pode('servir'));
+drop policy if exists insc_ler on public.inscricoes; create policy insc_ler on public.inscricoes for select using (public.pode('servir') or public.pode('oficinas'));
+-- avisos do mural
+drop policy if exists avisos_escrever on public.avisos; create policy avisos_escrever on public.avisos for all using (public.pode('avisos')) with check (public.pode('avisos'));
+drop policy if exists avisos_ler on public.avisos; create policy avisos_ler on public.avisos for select using (ativo or public.pode('avisos'));
+-- conselho
+drop policy if exists reunioes_conselho on public.reunioes; create policy reunioes_conselho on public.reunioes for all using (public.pode('conselho')) with check (public.pode('conselho'));
+drop policy if exists ata_itens_conselho on public.ata_itens; create policy ata_itens_conselho on public.ata_itens for all using (public.pode('conselho')) with check (public.pode('conselho'));
+drop policy if exists documentos_conselho on public.documentos; create policy documentos_conselho on public.documentos for all using (public.pode('conselho')) with check (public.pode('conselho'));
+drop policy if exists relpresb_conselho on public.relatorios_presbiterio; create policy relpresb_conselho on public.relatorios_presbiterio for all using (public.pode('conselho')) with check (public.pode('conselho'));
+-- métricas
+drop policy if exists ac_admin on public.acessos; create policy ac_admin on public.acessos for select using (public.pode('metricas'));
+-- reflexões (revisão)
+drop policy if exists reflexoes_conselho_editar on public.reflexoes; create policy reflexoes_conselho_editar on public.reflexoes for update using (public.pode('reflexoes')) with check (public.pode('reflexoes'));
+drop policy if exists reflexoes_ler on public.reflexoes; create policy reflexoes_ler on public.reflexoes for select using (status = 'publicada' or autor = auth.uid() or public.pode('reflexoes'));
+drop policy if exists reflexoes_apagar on public.reflexoes; create policy reflexoes_apagar on public.reflexoes for delete using (public.pode('reflexoes') or (autor = auth.uid() and status <> 'publicada'));
+-- notificação de aviso e programações dos outros
+drop policy if exists notificacoes_aviso on public.notificacoes; create policy notificacoes_aviso on public.notificacoes for insert to authenticated with check (public.pode('enviar_aviso') and tipo = 'aviso');
+drop policy if exists prog_editar on public.programacoes; create policy prog_editar on public.programacoes for update to authenticated using (criado_por = auth.uid() or public.pode('programacoes'));
+drop policy if exists prog_apagar on public.programacoes; create policy prog_apagar on public.programacoes for delete to authenticated using (criado_por = auth.uid() or public.pode('programacoes'));
+drop policy if exists alb_apagar on public.album_midias; create policy alb_apagar on public.album_midias for delete using (autor = auth.uid() or public.pode('programacoes'));
+-- conteúdo do app por chave
+drop policy if exists conteudo_comunicacao on public.conteudo; drop policy if exists conteudo_conselho_servir on public.conteudo;
+drop policy if exists conteudo_infantil on public.conteudo; drop policy if exists conteudo_obra on public.conteudo;
+create or replace function public.pode_conteudo(k text) returns boolean language sql stable set search_path to 'public' as $$
+  select case
+    when k = 'permissoes' then public.tem_papel('admin','pastor')
+    when k in ('versiculos','pregacoes','series','agenda','atividades','obra','oficinas') then public.pode(k)
+    when k = 'degraca' then public.pode('oficinas')
+    when k in ('musicas','podcast') then public.pode('musicas')
+    else public.e_admin() end $$;
+drop policy if exists conteudo_funcoes on public.conteudo;
+create policy conteudo_funcoes on public.conteudo for all to authenticated using (public.pode_conteudo(chave)) with check (public.pode_conteudo(chave));
+-- imagens do site por pasta
+drop policy if exists site_obra_enviar on storage.objects; drop policy if exists site_obra_trocar on storage.objects;
+drop policy if exists site_atividades_enviar on storage.objects; drop policy if exists site_atividades_trocar on storage.objects;
+drop policy if exists site_series_enviar on storage.objects; drop policy if exists site_series_trocar on storage.objects;
+create policy site_funcoes_enviar on storage.objects for insert to authenticated with check (bucket_id = 'site' and (
+  ((storage.foldername(name))[1] = 'obra' and public.pode('obra')) or ((storage.foldername(name))[1] = 'atividades' and public.pode('atividades')) or ((storage.foldername(name))[1] = 'series' and public.pode('series'))));
+create policy site_funcoes_trocar on storage.objects for update to authenticated using (bucket_id = 'site' and (
+  ((storage.foldername(name))[1] = 'obra' and public.pode('obra')) or ((storage.foldername(name))[1] = 'atividades' and public.pode('atividades')) or ((storage.foldername(name))[1] = 'series' and public.pode('series'))));
+
+-- Diaconia: necessidades, demandas e campanhas (diáconos registram; pastor e presbíteros veem)
+create table if not exists public.diaconia (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null default 'necessidade', -- necessidade | demanda | campanha
+  titulo text not null, descricao text, pessoa text, contato text,
+  status text not null default 'aberta', -- aberta | andamento | resolvida
+  criado_por uuid default auth.uid(), criado_em timestamptz not null default now(), resolvido_em timestamptz);
+alter table public.diaconia enable row level security;
+grant select, insert, update, delete on public.diaconia to authenticated;
+grant all on public.diaconia to service_role;
+drop policy if exists diaconia_tudo on public.diaconia;
+create policy diaconia_tudo on public.diaconia for all to authenticated using (public.pode('diaconia')) with check (public.pode('diaconia'));
+
+-- (no banco, as políticas existentes foram trocadas com ALTER POLICY, que tem o mesmo efeito)
+-- correção: o parâmetro de pode() é usado como $1, para não confundir com a coluna conteudo.chave
+
+-- novas colunas
+alter table public.membros add column if not exists trabalho text;
+alter table public.membros add column if not exists servir_areas text[] not null default '{}';
+alter table public.membros add column if not exists servir_outro text;
+alter table public.membros add column if not exists fora_do_rol text;          -- 'ministro' = pastor/ministro, não entra no rol
+alter table public.contatos add column if not exists quando timestamptz;
+alter table public.contatos add column if not exists onde text;
+alter table public.pedidos_visita add column if not exists marcada_em timestamptz;
+alter table public.musicas_semana add column if not exists fixacao_link text;
+alter table public.musicas_semana add column if not exists preparacao_link text;
+
+-- o membro não mexe no próprio registro do rol (situação, saída, fora do rol)
+create or replace function public.protege_membro() returns trigger language plpgsql set search_path to 'public' as $$
+begin
+  if not public.pode('rol') then
+    new.conferido := false;
+    if tg_op = 'UPDATE' then
+      new.lider_de := old.lider_de; new.situacao := old.situacao; new.fora_do_rol := old.fora_do_rol;
+      new.demissao_tipo := old.demissao_tipo; new.demissao_data := old.demissao_data;
+    else new.fora_do_rol := null; new.demissao_tipo := null; new.demissao_data := null;
+    end if;
+  end if;
+  new.atualizado_em := now();
+  return new;
+end $$;
+
+-- versículo do dia por notificação, toda manhã às 6h30 (Maceió)
+create or replace function public.notif_versiculo() returns void language plpgsql security definer set search_path to 'public' as $$
+declare hoje date := (now() at time zone 'America/Maceio')::date; d jsonb; t text; r text;
+begin
+  select valor->'dias'->(extract(dow from hoje)::int) into d from public.conteudo where chave = 'versiculos';
+  t := nullif(trim(coalesce(d->>'texto','')),''); r := nullif(trim(coalesce(d->>'ref','')),'');
+  if t is null then return; end if;
+  perform public.notificar('vd:'||hoje::text, 'versiculo', 'Versículo do dia',
+    '“'||regexp_replace(t,'^[“"]|[”"]$','','g')||'”'||coalesce(' '||r,''), './#inicio');
+end $$;
+select cron.schedule('ipt-versiculo', '30 9 * * *', 'select public.notif_versiculo()');

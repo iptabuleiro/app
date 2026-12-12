@@ -109,6 +109,14 @@
     var b=document.createElement('button');b.className='mu-item';b.id='puItem';b.onclick=function(){fecharSheet();setTimeout(abrir,380)};
     b.innerHTML='<span class="ic">'+SINO+'</span><div><small>Avisos</small><b>Notificações</b><span>Ativar ou desativar neste aparelho</span></div>';
     ref.insertAdjacentElement('afterend',b);
+    // atualizar o app: busca a versão nova e recarrega
+    var u=document.createElement('button');u.className='mu-item';u.id='atItem';
+    u.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span><div><small>App</small><b>Atualizar o app</b><span>Use depois que o Conselho liberar o seu acesso</span></div>';
+    u.onclick=function(){toast('Atualizando…');var p=[];
+      try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}))}catch(e){}
+      try{if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+      Promise.all(p).catch(function(){}).then(function(){var l=location.href.split('#')[0].replace(/[?&]_=\d+/,'');location.replace(l+(l.indexOf('?')<0?'?':'&')+'_='+Date.now()+(location.hash||''))})};
+    b.insertAdjacentElement('afterend',u);
   }
   itemPerfil();
   function reg(){if(window.IPT_LINK)IPT_LINK.registrar('notificacoes',function(){abrir()})}

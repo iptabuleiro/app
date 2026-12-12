@@ -16,7 +16,7 @@
   document.querySelectorAll('.vista').forEach(function(el){new MutationObserver(function(){
     var v=el.id.slice(2);if(el.hidden||!VISTAS[v]||cur.v===v)return;cur.v=v;cur.sub=null;cur.folha=null;marcar(true)}).observe(el,{attributes:true,attributeFilter:['hidden']})});
   Object.keys(SUBS).forEach(function(v){var nome=SUBS[v],f=window[nome];if(typeof f!=='function')return;
-    window[nome]=function(a){var r=f.apply(this,arguments);if(cur.v===v){cur.sub=a;marcar(false)}return r}});
+    window[nome]=function(a){var r=f.apply(this,arguments);var el=document.getElementById('v-'+v);if(cur.v===v||(el&&!el.hidden)){cur.v=v;cur.sub=a;marcar(false)}return r}});
   var ab=window.abrirSheet,fe=window.fecharSheet;
   window.abrirSheet=function(id){var r=ab.apply(this,arguments);var k=Object.keys(FOLHAS).filter(function(k){return FOLHAS[k][0]===id})[0];
     if(k){cur.folha=k;cur.extra=null;marcar(false)}else cur.extra=null;botaoFolha(id,k);return r};
@@ -57,15 +57,43 @@
     if(cur.folha||cur.extra)return {tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:t,sub:LEMA};
     var v=cur.v;
     if(v==='inicio')return {tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:LEMA,sub:'Domingo · 9h30 culto · 10h50 EBD · 18h culto'};
+    if(v==='servir'&&(cur.sub==='graca'||cur.sub==='semana'))return {tipo:'verde',rotulo:cur.sub==='graca'?'De Graça · um sábado por mês':'Oficinas · semanais',texto:cur.sub==='graca'?'Uma manhã de cuidado para você e sua família':'Aprenda algo novo com a gente',sub:'Venha para a IPT. Inscrições pelo app.'};
+    if(v==='cad')return {tipo:'verde',rotulo:'Rol de membros',texto:'Atualize seu cadastro de membro',sub:'Leva só 5 minutos'};
     if(v==='obra')return {tipo:'foto',foto:'assets/render-grande.jpg',rotulo:'Reforma do nosso espaço',texto:'Nossa igreja em obra',sub:'Acompanhe, ore conosco e participe'};
     if(v==='quem'){var k=cur.sub||'hist',q=QS[k]||QS.hist,im=document.querySelector('#v-quem .qs-hi[data-qs="'+k+'"]');
       return {tipo:'foto',foto:im?im.getAttribute('src'):'assets/hero-crer.jpg',rotulo:'Quem somos',texto:q[0],sub:q[1]}}
     var vi=document.getElementById('v-'+v),h=vi&&vi.querySelector('.qs-hero img,.ob-hero img,[class*="hero"] img');
     return h?{tipo:'foto',foto:h.getAttribute('src'),rotulo:'Igreja Presbiteriana do Tabuleiro',texto:t,sub:LEMA}:{tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:t,sub:LEMA};
   }
+  // texto que vai junto com o link, para quem recebe entender o convite
+  var CORPO={
+    inicio:'Conheça o app da Igreja Presbiteriana do Tabuleiro: pregações, músicas, agenda, avisos e o culto em família, tudo num lugar só.',
+    cad:'Oi! Você que é membro da Igreja Presbiteriana do Tabuleiro: toque no link e faça o seu cadastro. Leva só 5 minutos e é importante para mantermos o rol de membros da igreja atualizado.',
+    obra:'Estamos em obra! Acompanhe a reforma do nosso espaço, veja as fotos de cada etapa e ore conosco.',
+    'servir/graca':'De Graça na IPT: uma manhã de sábado de cuidado para você e sua família, com atendimentos gratuitos. Veja as datas e agende pelo app.',
+    'servir/semana':'Oficinas na IPT: aulas durante a semana, abertas a toda a comunidade. Escolha a sua e faça a inscrição pelo app.',
+    servir:'Na IPT você pode servir com o seu dom ou a sua profissão. Veja as oficinas e o De Graça e venha servir com a gente.',
+    'quem/hist':'Conheça a história da Igreja Presbiteriana do Tabuleiro: começou em 1989, numa garagem, e o Senhor tem sustentado esta igreja até aqui.',
+    'quem/crer':'Conheça no que cremos na Igreja Presbiteriana do Tabuleiro.',
+    'quem/lid':'Conheça a liderança da Igreja Presbiteriana do Tabuleiro.',
+    'quem/vis':'Venha nos visitar! Domingo: 9h30 culto · 10h50 EBD · 18h culto. R. Mensageiro José Raimundo dos Santos, 205A, Tabuleiro Novo.',
+    quem:'Conheça a Igreja Presbiteriana do Tabuleiro, uma comunidade que ama a Cristo.',
+    mural:'Veja os avisos, a agenda e as reflexões da Igreja Presbiteriana do Tabuleiro.',
+    ouvir:'Ouça as pregações e as músicas da Igreja Presbiteriana do Tabuleiro.',
+    culto:'Um roteiro simples para o culto em família, ligado à pregação de domingo.',
+    'quero-servir':'Quer servir na IPT? Faça seu cadastro pelo link: a equipe vai falar com você.',
+    oracao:'Tem um motivo de oração? Envie pelo link: chega só ao pastor e aos presbíteros, que vão orar com você.',
+    visita:'Quer receber uma visita do pastor ou de um presbítero? Peça pelo link.'
+  };
+  function corpoDe(t){var r=rota();if(CORPO[r])return CORPO[r];var v=r.split('/')[0];if(CORPO[v]&&!cur.extra)return CORPO[v];
+    return /^(IPT|Igreja Presbiteriana do Tabuleiro|In[ií]cio)?$/i.test(t.trim())?CORPO.inicio:t}
+  // convite das oficinas e do De Graça (botão do cartão com o QR Code)
+  window.IPT_CONVIDAR=function(k){var url=BASE+'#servir/'+k,c=CORPO['servir/'+k];
+    IPT_PARTILHAR(k==='graca'?'De Graça':'Oficinas',c,url,'Convite copiado. É só colar na conversa.',{tipo:'verde',rotulo:k==='graca'?'De Graça · um sábado por mês':'Oficinas · semanais',texto:k==='graca'?'Uma manhã de cuidado para você e sua família':'Aprenda algo novo com a gente',sub:'Venha para a IPT. Inscrições pelo app.'})};
   function compartilhar(){
     var r=rota(),url=r?BASE+'#'+r:BASE,t=titulo().replace(/\s*·\s*(IPT|Igreja Presbiteriana do Tabuleiro.*)$/,'');
-    var corpo=/^(IPT|Igreja Presbiteriana do Tabuleiro|In[ií]cio)?$/i.test(t.trim())?'':t;
+    var corpo=corpoDe(t);
+    if(cur.v==='ofertas'&&!cur.folha&&!cur.extra&&window.IPT_OFERTAS_PARTILHA){IPT_OFERTAS_PARTILHA(url);return}
     if(window.IPT_PARTILHAR){IPT_PARTILHAR(t||'IPT',corpo,url,'Link copiado. É só colar na conversa.',arte(t));return}
     if(navigator.share){navigator.share({title:t,text:t+'\n\nIgreja Presbiteriana do Tabuleiro · IPT\n'+url}).catch(function(){});return}
   }

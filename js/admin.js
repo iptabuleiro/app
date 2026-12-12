@@ -9,8 +9,9 @@
   function admin(){return (window.IPT_TEM||function(){return false})('admin')}
   function tem(){return (window.IPT_TEM||function(){return false}).apply(null,arguments)}
   /* o que cada função vê na engrenagem (o admin vê tudo) */
-  var PERM={admTxt:[],admAg:['comunicacao'],admPr:['comunicacao'],admAv:['comunicacao'],admSv:['pastor','presbitero'],admAtv:['dep_infantil','pastor','presbitero'],admSr:['comunicacao'],admPl:[],admProg:['comunicacao'],admMt:[],admVs:['comunicacao'],admRv:[],admMud:[]};
-  function gearPode(){return admin()||tem('comunicacao','dep_infantil')}
+  var PERM={admAg:'agenda',admPr:'pregacoes',admAv:'enviar_aviso',admSv:'oficinas',admAtv:'atividades',admSr:'series',admPl:'musicas',admProg:'programacoes',admMt:'metricas',admVs:'versiculos'};
+  function pode(k){return !!(window.IPT_PODE&&IPT_PODE(k))}
+  function gearPode(){return admin()||Object.keys(PERM).some(function(id){return pode(PERM[id])})}
   function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
   function norm(t){return String(t||'').replace(/\s+/g,' ').trim()}
   var C={};try{C=JSON.parse(localStorage.getItem('ipt_conteudo')||'{}')}catch(x){}
@@ -86,7 +87,7 @@
       '<button id="admVs"><span class="ic">❝</span><span><b>Versículos da semana</b><small>O versículo do dia de domingo a sábado</small></span></button>'+
       '<button id="admRv"><span class="ic">✓</span><span><b>Revisar versículos</b><small>Ver e corrigir todos os textos bíblicos do app (NAA)</small></span></button>'+
       '<button id="admMud"><span class="ic">↺</span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
-    if(!admin())Object.keys(PERM).forEach(function(id){var b=$(id);if(b)b.hidden=!PERM[id].some(function(k){return tem(k)})});
+    if(!admin())['admTxt','admRv','admMud'].concat(Object.keys(PERM)).forEach(function(id){var b=$(id);if(b)b.hidden=!(PERM[id]&&pode(PERM[id]))});
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
     $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admRv').onclick=depois(revisarVersos);
@@ -196,7 +197,7 @@
     abrirSheet('sh-adm-pl');
   }
 
-  window.IPT_ADM_SERVIR=function(pre){if(!admin()&&!(window.IPT_TEM||function(){return false})('pastor','presbitero')){toast('Só o pastor, os presbíteros e os admins abrem oficinas');return}servirEd(pre)};
+  window.IPT_ADM_SERVIR=function(pre){if(!pode('oficinas')){toast('Sua função não abre oficinas');return}servirEd(pre)};
 
   // ---------- aviso manual ----------
   // ---------- versículos da semana ----------

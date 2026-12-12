@@ -83,9 +83,15 @@
   function resetEntrar(){$('en-1').hidden=false;$('en-2').hidden=true;$('enCod').value=''}
   var r0=window.resetSheet;window.resetSheet=function(s){r0(s);if(s.id==='sh-entrar')resetEntrar()};
 
+  // de tempos em tempos (e ao voltar para o app) confere se o Conselho mudou o acesso da pessoa
+  function conferirAcesso(){if(!sessao||!perfil||document.hidden)return;
+    sb.from('perfis').select('*').eq('id',sessao.user.id).maybeSingle().then(function(r){if(!r.data)return;
+      var antes=JSON.stringify([perfil.papel,perfil.funcoes||[]]),depois=JSON.stringify([r.data.papel,r.data.funcoes||[]]);
+      if(antes!==depois){perfil=r.data;atualizarMenu();toast('Seu acesso no app foi atualizado');if(window.IPT_OBRA&&IPT_OBRA.botao)IPT_OBRA.botao();if(window.IPT_LIDAVISOS)IPT_LIDAVISOS()}})}
+  setInterval(conferirAcesso,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(conferirAcesso,800)});
   function carregarPerfil(){
     if(!sessao){perfil=null;return Promise.resolve()}
-    return sb.from('perfis').select('*').eq('id',sessao.user.id).maybeSingle().then(function(r){perfil=r.data||{papel:'membro',email:sessao.user.email};atualizarMenu();if(window.IPT_PUSH&&IPT_PUSH.ligar)IPT_PUSH.ligar();if(window.IPT_LIDAVISOS)IPT_LIDAVISOS()});
+    return Promise.all([sb.from('perfis').select('*').eq('id',sessao.user.id).maybeSingle(),carregarPerms()]).then(function(rr){var r=rr[0];perfil=r.data||{papel:'membro',email:sessao.user.email};atualizarMenu();if(window.IPT_PUSH&&IPT_PUSH.ligar)IPT_PUSH.ligar();if(window.IPT_LIDAVISOS)IPT_LIDAVISOS();if(window.IPT_OBRA&&IPT_OBRA.botao)IPT_OBRA.botao()});
   }
   function exigirLogin(f,nome){
     depoisNome=nome||null;
@@ -103,13 +109,26 @@
   function nivel(){return papeis().reduce(function(m,k){return Math.max(m,NIVEL[k]||0)},0)}
   window.IPT_NIVEL=nivel;
   window.IPT_PAPEIS=papeis;
+  /* permissões por função (o pastor e o admin decidem em Painel › Administração) */
+  var PERM_PADRAO={presbitero:['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','oficinas','atividades','enviar_aviso'],
+    diacono:['diaconia','servir','avisos'],tesoureiro:['financeiro'],comunicacao:['pregacoes','series','agenda','programacoes','enviar_aviso','versiculos','musicas'],
+    dep_infantil:['atividades'],obra:['obra'],lider:['servir']};
+  var PERMS=null;try{var pc=JSON.parse(localStorage.getItem('ipt_permissoes')||'null');if(pc&&pc.acessos)PERMS=pc}catch(e){}
+  function carregarPerms(){if(!sb)return Promise.resolve();return sb.from('conteudo').select('valor').eq('chave','permissoes').maybeSingle().then(function(r){if(r.data&&r.data.valor&&r.data.valor.acessos){PERMS=r.data.valor;try{localStorage.setItem('ipt_permissoes',JSON.stringify(PERMS))}catch(e){}}}).catch(function(){})}
+  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Comunicação'],['dep_infantil','Departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Recepção'],['coral','Regente do coral'],['ump','Diretoria UMP'],['saf','Diretoria SAF'],['lider','Líder de ministério']].map(function(x){return {k:x[0],n:x[1]}});
+  window.IPT_PERMS=function(){return PERMS||{acessos:PERM_PADRAO,funcoes:FUNC_PADRAO}};
+  window.IPT_PERMS_SET=function(v){PERMS=v;try{localStorage.setItem('ipt_permissoes',JSON.stringify(v))}catch(e){}atualizarMenu()};
+  window.IPT_PODE=function(k){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;var ac=(PERMS&&PERMS.acessos)||PERM_PADRAO;
+    return m.some(function(f){return (ac[f]||[]).indexOf(k)>=0})};
+  var PAINEL=['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos'];
+  window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})};
   /* IPT_TEM('presbitero','pastor') ou IPT_TEM(['a','b']): a pessoa tem alguma dessas funções? */
   window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0})};
   function atualizarMenu(){
     var itens=document.querySelectorAll('#sh-perfil .mu-item'),nota=document.querySelector('#sh-perfil .ov-nota');
     var n=nivel();
     if(itens[1])itens[1].hidden=!(sb&&n>=1)&&!!sb;
-    if(itens[2])itens[2].hidden=!(sb&&n>=3)&&!!sb;
+    if(itens[2])itens[2].hidden=!(sb&&window.IPT_PAINEL_PODE&&IPT_PAINEL_PODE())&&!!sb;
     if(!nota)return;
     if(!sessao){nota.innerHTML='Comece pelo seu cadastro. Depois, o Conselho libera as outras áreas conforme a sua função. <button type="button" class="link-termo" onclick="exigirLogin(function(){})">Já tenho cadastro: entrar</button>';return}
     var sair=' · <button type="button" class="link-termo" onclick="sair()">Sair</button>';
@@ -121,7 +140,7 @@
     var a=window.abrirCadastro;window.abrirCadastro=function(){exigirLogin(function(){a();preencherCadastro()},'cad')};
     var m=window.mostrar;window.mostrar=function(v){
       if(v==='lider'&&sb){exigirLogin(function(){
-        if(nivel()<3){toast('Esta área é liberada pelo Conselho conforme a sua função');return}
+        if(!IPT_PAINEL_PODE()){toast('Esta área é liberada pelo pastor conforme a sua função');return}
         m('lider')},'lider');return}
       if(v==='membros'&&sb){exigirLogin(function(){if(nivel()<1){toast('O Conselho libera esta área depois de conferir o seu cadastro');return}m('membros')},'membros');return}
       m(v)};
@@ -148,14 +167,14 @@
       setv('cEsc',d.escolaridade);setv('cProf',d.profissao);setv('cZap',d.whatsapp);setv('cMail',d.email||sessao.user.email);
       setv('cCep',d.cep);setv('cBairro',d.bairro);setv('cEnd',d.endereco);setv('cOrigem',d.origem);
       setv('cBat',deIso(d.batismo_data));setv('cPf',deIso(d.profissao_fe_data));setv('cBatIg',d.batismo_igreja);setv('cConj',d.conjuge);setv('cCas',deIso(d.casamento_data));
-      setChip('cSexo',d.sexo);setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);
+      setChip('cSexo',d.sexo);setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);if(window.IPT_CAD_PREENCHER)IPT_CAD_PREENCHER(d);
       sb.from('filhos').select('*').eq('responsavel_id',d.id).order('nome').then(function(f){var box=$('cFilhos');if(!box||!(f.data||[]).length)return;box.innerHTML='';f.data.forEach(function(x){addFilho(x)})});
       if(d.foto_path)sb.storage.from('fotos').createSignedUrl(d.foto_path,3600).then(function(u){if(u.data){window.cadFoto=u.data.signedUrl;var a=$('cAv');a.innerHTML='<img alt="Sua foto" src="'+u.data.signedUrl+'">';$('cFotoBt').textContent='Tirar outra'}});
     });
   }
   function nul(v){return v===''?null:v}
   function salvarCadastro(){
-    var uid=sessao.user.id, arq=$('cFoto').files&&$('cFoto').files[0];
+    var uid=sessao.user.id, arq=window.cadFotoBlob||($('cFoto').files&&$('cFoto').files[0]);
     var dados={user_id:uid,nome:$('cNome').value.trim(),cpf:$('cCpf').value.trim(),nascimento:isoDe($('cNasc').value),naturalidade:$('cNat').value.trim(),
       sexo:chip('cSexo')||null,estado_civil:$('cCivil').value,escolaridade:$('cEsc').value,profissao:$('cProf').value.trim(),whatsapp:$('cZap').value.trim(),email:$('cMail').value.trim(),
       cep:$('cCep').value.trim(),bairro:$('cBairro').value.trim(),endereco:$('cEnd').value.trim(),
@@ -163,6 +182,7 @@
       batismo_data:isoDe($('cBat').value),profissao_fe_data:isoDe($('cPf').value),batismo_igreja:$('cBatIg').value.trim(),
       conjuge:$('cConj').value.trim(),casamento_data:isoDe($('cCas').value),
       consentimento_em:new Date().toISOString(),consentimento_versao:'provisorio-2026-12'};
+    if(window.IPT_CAD_EXTRA){var ex=IPT_CAD_EXTRA();dados.trabalho=ex.trabalho;dados.servir_areas=ex.servir_areas;dados.servir_outro=ex.servir_outro}
     var foto=arq?sb.storage.from('fotos').upload(uid+'/rosto.jpg',arq,{upsert:true,contentType:arq.type||'image/jpeg'}).then(function(r){if(r.error)throw r.error;dados.foto_path=uid+'/rosto.jpg'}):Promise.resolve();
     return foto.then(function(){
       var q=meuId?sb.from('membros').update(dados).eq('id',meuId).select('id').single():sb.from('membros').insert(dados).select('id').single();

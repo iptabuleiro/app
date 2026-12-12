@@ -18,8 +18,8 @@
   function gerar(o){
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
     var claro=o.tipo==='papel';
-    return Promise.all([fontes(),img(o.foto),img('assets/marca/'+(claro?'logo-verde2-reduzido':'logo-branco-reduzido')+'.png')]).then(function(r){
-      var foto=r[1],logo=r[2];
+    return Promise.all([fontes(),img(o.foto),img('assets/marca/'+(claro?'logo-verde2-reduzido':'logo-branco-reduzido')+'.png'),img(o.qr)]).then(function(r){
+      var foto=r[1],logo=r[2],qrI=r[3];
       // fundo
       if(o.tipo==='foto'&&foto){capa(ctx,foto);
         var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(15,31,23,.15)');g.addColorStop(.35,'rgba(15,31,23,.45)');g.addColorStop(.5,'rgba(15,31,23,.82)');g.addColorStop(1,'rgba(15,31,23,.96)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
@@ -31,7 +31,17 @@
       ctx.textBaseline='alphabetic';
       if(o.rotulo){ctx.font='500 30px Ubuntu, Inter, sans-serif';ctx.fillStyle=acento;espaco(ctx,o.rotulo.toUpperCase(),M,o.tipo==='foto'?ROTF:ROT,5);
         ctx.fillStyle=claro?'rgba(27,53,40,.18)':'rgba(255,255,255,.3)';ctx.fillRect(M,(o.tipo==='foto'?ROTF:ROT)+30,W-2*M,2)}
+      if(o.tipo==='pix'){
+        ctx.font='italic 400 62px Lora, Georgia, serif';ctx.fillStyle=cor;var yy=ROT+140;linhas(ctx,'“'+o.texto+'”',W-2*M).forEach(function(l){ctx.fillText(l,M,yy);yy+=82});
+        ctx.font='500 32px Ubuntu, Inter, sans-serif';ctx.fillStyle=acento;espaco(ctx,(o.ref||'').toUpperCase(),M,yy+6,3);
+        var bx=M,by=yy+60,bw=W-2*M,bh=BASE-by;ctx.fillStyle='#FFFFFF';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,36);else ctx.rect(bx,by,bw,bh);ctx.fill();
+        var qs=Math.min(bh-170,470);if(qrI)ctx.drawImage(qrI,(W-qs)/2,by+40,qs,qs);
+        ctx.textAlign='center';ctx.fillStyle='#5E6B63';ctx.font='500 28px Inter, sans-serif';ctx.fillText('PIX · CNPJ DA IGREJA',W/2,by+qs+86);
+        ctx.fillStyle='#1B3528';ctx.font='700 44px Ubuntu, Inter, sans-serif';ctx.fillText(o.chave||'',W/2,by+qs+138);ctx.textAlign='left';
+        o={tipo:'pix',rotulo:o.rotulo};
+      }
       // texto principal
+      if(o.tipo!=='pix'){
       var verso=o.tipo==='versiculo'||o.tipo==='papel';
       var topo=o.tipo==='foto'?ROTF+60:ROT+80,base=BASE;
       var fonte=verso?function(s){return 'italic 400 '+s+'px Lora, Georgia, serif'}:function(s){return '700 '+s+'px Ubuntu, Inter, sans-serif'};
@@ -47,6 +57,7 @@
       if(o.ref){ctx.font='500 34px Ubuntu, Inter, sans-serif';ctx.fillStyle=acento;espaco(ctx,o.ref.toUpperCase(),M,y+30,3);y+=70}
       if(trL.length){ctx.font='400 32px Inter, sans-serif';ctx.fillStyle=claro?'#33443A':'rgba(255,255,255,.9)';y+=10;trL.forEach(function(l,i){ctx.fillText((i===trL.length-1&&o.trecho.length>200?l.replace(/[.,;:!?…]+$/,'')+'…':l),M,y+32);y+=46});y+=20}
       if(subL.length){ctx.font='400 34px Inter, sans-serif';ctx.fillStyle=claro?'#5E6B63':'rgba(255,255,255,.85)';subL.forEach(function(l){ctx.fillText(l,M,y+34);y+=46})}
+      }
       // rodapé: marca e link do app
       ctx.fillStyle=claro?'rgba(27,53,40,.15)':'rgba(255,255,255,.25)';ctx.fillRect(M,LINHA,W-2*M,2);
       if(logo){var lw=210,lhh=logo.height*lw/logo.width;ctx.drawImage(logo,M,LINHA+34,lw,lhh)}

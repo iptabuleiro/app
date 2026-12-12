@@ -1,7 +1,7 @@
 /* A obra: dados editáveis (andamento, fotos e projeto) e o editor da Comissão da reforma.
    Os dados ficam em conteudo.chave = 'obra'. Quem pode editar: função 'obra' (Comissão da reforma) ou admin. */
 (function(){
-  var sb=window.IPT_DB;
+  function SB(){return window.IPT_DB}
   function $(id){return document.getElementById(id)}
   function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function pode(){return !!(window.IPT_TEM&&IPT_TEM('obra','admin'))}
@@ -16,11 +16,11 @@
     if(v.projeto){PROJ.nota=v.projeto.nota||'';PROJ.grupos=v.projeto.grupos||{}}
     try{desenharAndamento();desenharGaleria();desenharTrilho()}catch(x){console.error(x)}
   }
-  window.IPT_OBRA={aplicar:aplicar,editar:editar};
+  window.IPT_OBRA={aplicar:aplicar,editar:editar,botao:function(){botao()}};
 
   // carrega o que a comissão salvou (com cópia local para abrir rápido)
   try{var c=JSON.parse(localStorage.getItem('ipt_obra')||'null');if(c)aplicar(c)}catch(x){}
-  if(sb)sb.from('conteudo').select('valor').eq('chave','obra').maybeSingle().then(function(r){
+  if(SB())SB().from('conteudo').select('valor').eq('chave','obra').maybeSingle().then(function(r){
     if(r.data&&r.data.valor){aplicar(r.data.valor);try{localStorage.setItem('ipt_obra',JSON.stringify(r.data.valor))}catch(x){}}});
 
   // botão "Editar esta página"
@@ -126,9 +126,9 @@
     c.querySelector('[data-acao="salvar"]').onclick=salvar;
   }
 
-  function reduzir(f){return new Promise(function(ok){var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var M=1800,r=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(function(b){ok(b||f)},'image/jpeg',0.85)};img.onerror=function(){ok(f)};img.src=u})}
+  function reduzir(f){return new Promise(function(ok){setTimeout(function(){ok(f)},9000);var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var M=1800,r=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(function(b){ok(b||f)},'image/jpeg',0.85)};img.onerror=function(){ok(f)};img.src=u})}
   function enviar(fs){
-    if(!sb||!fs||!fs.length)return;var area=filtro==='todas'?'sal':filtro,n=0,tot=fs.length;
+    var sb=SB();if(!fs||!fs.length)return;if(!sb){toast('Sem conexão com o servidor. Tente de novo.');return}var area=filtro==='todas'?'sal':filtro,n=0,tot=fs.length;
     toast('Enviando '+tot+' foto(s)…');
     var seq=Promise.resolve();
     Array.prototype.forEach.call(fs,function(f,i){seq=seq.then(function(){return reduzir(f).then(function(b){
@@ -137,11 +137,16 @@
         var u=sb.storage.from('site').getPublicUrl(cam).data.publicUrl;
         var nova=['u'+Date.now()+i,area,'',u];if(area==='proj')nova.push('');
         D.fotos.unshift(nova);n++})})})});
-    seq.then(function(){if(filtro==='todas')filtro=area;desenhar();toast(n+' foto(s) adicionada(s). Escreva a legenda e toque em Salvar.')})
-      .catch(function(x){console.error(x);desenhar();toast('Não conseguimos enviar a foto. Confira sua conexão.')});
+    seq.then(function(){if(filtro==='todas')filtro=area;desenhar();
+        // já grava, para a foto não se perder se a pessoa fechar sem salvar
+        return sb.from('conteudo').upsert({chave:'obra',valor:D,atualizado_em:new Date().toISOString()}).then(function(r){
+          if(r.error){console.error(r.error);toast('A foto foi enviada, mas não conseguimos salvar a página: '+(r.error.message||'erro'));return}
+          aplicar(D);try{localStorage.setItem('ipt_obra',JSON.stringify(D))}catch(x){}
+          toast(n+' foto(s) adicionada(s) e salvas. Escreva a legenda e toque em Salvar.')})})
+      .catch(function(x){console.error(x);desenhar();toast('Não conseguimos enviar a foto: '+((x&&(x.message||x.error))||'confira sua conexão'))});
   }
 
-  function salvar(){
+  function salvar(){var sb=SB();
     D.areas.forEach(function(a){a.itens=a.itens.filter(function(x){return (x[1]||'').trim()})});
     var semLeg=D.fotos.filter(function(f){return !(f[2]||'').trim()}).length;
     if(semLeg&&!confirm(semLeg+' foto(s) estão sem legenda. Salvar assim mesmo?'))return;

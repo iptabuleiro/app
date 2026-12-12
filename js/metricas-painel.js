@@ -30,7 +30,7 @@
   var M={dias:7,ev:[],perfis:{},pessoas:[]};
   function montar(){
     var a=aba('metricas','Visão geral'),b=aba('mpessoas','Pessoas');if(!a)return;
-    a.bt.hidden=b.bt.hidden=!admin();if(!admin())return;
+    var ok=(window.IPT_PODE||function(){return false})('metricas');a.bt.hidden=b.bt.hidden=!ok;if(!ok)return;
     a.sec.innerHTML='<div class="mt-per" id="mtPer">'+[[1,'Hoje'],[7,'7 dias'],[30,'30 dias'],[90,'90 dias']].map(function(x){return '<button data-d="'+x[0]+'"'+(x[0]===M.dias?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div><div id="mtGeral"><p class="ld-vazio">Carregando…</p></div>';
     b.sec.innerHTML='<div class="grupo"><input class="campo" id="mtBusca" placeholder="Buscar pelo nome"></div><div id="mtLista"><p class="ld-vazio">Carregando…</p></div>';
     a.sec.querySelectorAll('#mtPer button').forEach(function(x){x.onclick=function(){M.dias=+x.dataset.d;a.sec.querySelectorAll('#mtPer button').forEach(function(y){y.classList.toggle('on',y===x)});carregar()}});
