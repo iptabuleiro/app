@@ -30,16 +30,25 @@
 
   // ---------- estilos do editor ----------
   var css=document.createElement('style');
-  css.textContent='#sh-obra .ob-abas{display:flex;gap:6px;margin:4px 0 12px}#sh-obra .ob-abas button{flex:1;min-height:40px;border-radius:999px;background:var(--papel);font-weight:600;color:var(--t2)}#sh-obra .ob-abas button.on{background:var(--v2);color:#fff}'+
-    '#sh-obra .oe-area{background:var(--papel);border-radius:16px;padding:10px;margin-bottom:12px}#sh-obra .oe-area>input{font-weight:700;color:var(--v3)}'+
-    '#sh-obra .oe-it{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.06)}#sh-obra .oe-it input{grid-column:1/-1}#sh-obra .oe-it select,#sh-obra .oe-it input{min-height:40px;border-radius:10px;border:0;background:#fff;padding:0 8px;font:inherit;font-size:14px;min-width:0}'+
-    '#sh-obra .oe-bt{display:flex;gap:2px}#sh-obra .oe-bt button{width:32px;height:36px;border-radius:8px;background:#fff;color:var(--v3);font-weight:700}#sh-obra .oe-bt .x{color:var(--tijolo)}'+
-    '#sh-obra .oe-campo{width:100%;min-height:42px;border-radius:12px;border:0;background:#fff;padding:8px 10px;font:inherit;box-sizing:border-box}#sh-obra textarea.oe-campo{min-height:70px;resize:vertical}'+
-    '#sh-obra .oe-mais{margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--v2);font-weight:600}'+
-    '#sh-obra .oe-foto{display:grid;grid-template-columns:76px 1fr;gap:8px;background:var(--papel);border-radius:14px;padding:8px;margin-bottom:8px}#sh-obra .oe-foto img{width:76px;height:76px;object-fit:cover;border-radius:10px}'+
-    '#sh-obra .oe-foto .lin{display:flex;gap:6px;margin-top:6px;align-items:center}#sh-obra .oe-foto select,#sh-obra .oe-foto input{min-height:38px;border-radius:10px;border:0;background:#fff;padding:0 8px;font:inherit;font-size:14px;min-width:0;flex:1}'+
-    '#sh-obra .oe-pos{font-size:12px;color:var(--t2)}#sh-obra .oe-barra{position:sticky;bottom:0;background:var(--papel,#F4EFE6);padding:10px 0 4px;display:flex;gap:8px;box-shadow:0 -8px 12px var(--papel,#F4EFE6)}#sh-obra .oe-barra button{flex:1;min-height:48px}'+
-    '#sh-obra .oe-dica{font-size:13px;color:var(--t2);margin:0 0 10px;line-height:1.45}';
+  css.textContent=':is(#sh-obra,.oe-voo) .ob-abas{display:flex;gap:6px;margin:4px 0 12px}:is(#sh-obra,.oe-voo) .ob-abas button{flex:1;min-height:40px;border-radius:999px;background:var(--papel);font-weight:600;color:var(--t2)}:is(#sh-obra,.oe-voo) .ob-abas button.on{background:var(--v2);color:#fff}'+
+    ':is(#sh-obra,.oe-voo) .oe-area{background:var(--papel);border-radius:16px;padding:10px;margin-bottom:12px}:is(#sh-obra,.oe-voo) .oe-area>input{font-weight:700;color:var(--v3)}'+
+    ':is(#sh-obra,.oe-voo) .oe-it{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.06)}:is(#sh-obra,.oe-voo) .oe-it input{grid-column:1/-1}:is(#sh-obra,.oe-voo) .oe-it select,:is(#sh-obra,.oe-voo) .oe-it input{min-height:40px;border-radius:10px;border:0;background:#fff;padding:0 8px;font:inherit;font-size:14px;min-width:0}'+
+    ':is(#sh-obra,.oe-voo) .oe-bt{display:flex;gap:2px}:is(#sh-obra,.oe-voo) .oe-bt button{width:32px;height:36px;border-radius:8px;background:#fff;color:var(--v3);font-weight:700}:is(#sh-obra,.oe-voo) .oe-bt .x{color:var(--tijolo)}'+
+    ':is(#sh-obra,.oe-voo) .oe-campo{width:100%;min-height:42px;border-radius:12px;border:0;background:#fff;padding:8px 10px;font:inherit;box-sizing:border-box}#sh-obra textarea.oe-campo{min-height:70px;resize:vertical}'+
+    ':is(#sh-obra,.oe-voo) .oe-mais{margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--v2);font-weight:600}'+
+    ':is(#sh-obra,.oe-voo) .oe-foto{display:grid;grid-template-columns:76px 1fr;gap:8px;background:var(--papel);border-radius:14px;padding:8px;margin-bottom:8px}:is(#sh-obra,.oe-voo) .oe-foto img{width:76px;height:76px;object-fit:cover;border-radius:10px}'+
+    ':is(#sh-obra,.oe-voo) .oe-foto .lin{display:flex;gap:6px;margin-top:6px;align-items:center}:is(#sh-obra,.oe-voo) .oe-foto select,:is(#sh-obra,.oe-voo) .oe-foto input{min-height:38px;border-radius:10px;border:0;background:#fff;padding:0 8px;font:inherit;font-size:14px;min-width:0;flex:1}'+
+    ':is(#sh-obra,.oe-voo) .oe-pos{font-size:12px;color:var(--t2)}:is(#sh-obra,.oe-voo) .oe-barra{position:sticky;bottom:0;background:var(--papel,#F4EFE6);padding:10px 0 4px;display:flex;gap:8px;box-shadow:0 -8px 12px var(--papel,#F4EFE6)}:is(#sh-obra,.oe-voo) .oe-barra button{flex:1;min-height:48px}'+
+    ':is(#sh-obra,.oe-voo) .oe-dica{font-size:13px;color:var(--t2);margin:0 0 10px;line-height:1.45}'+
+    ':is(#sh-obra,.oe-voo) .oe-foto{grid-template-columns:34px 76px minmax(0,1fr)}:is(#sh-obra,.oe-voo) .oe-pega{display:flex;align-items:center;justify-content:center;width:34px;align-self:stretch;margin:-8px 0 -8px -8px;border-radius:14px 0 0 14px;color:var(--v2);touch-action:none;cursor:grab;background:rgba(44,133,99,.08)}:is(#sh-obra,.oe-voo) .oe-pega svg{width:22px;height:22px}'+
+    ':is(#sh-obra,.oe-voo) .oe-it .oe-pega{grid-row:1/span 2;margin:0;border-radius:10px;width:30px}:is(#sh-obra,.oe-voo) .oe-it.tem-pega{grid-template-columns:30px 1fr auto}:is(#sh-obra,.oe-voo) .oe-it.tem-pega input{grid-column:2/-1}'+
+    '.oe-voando{position:fixed!important;background:#fff!important;z-index:9999;pointer-events:none;box-shadow:0 14px 34px rgba(27,53,40,.28);transform:scale(1.02);opacity:.96;margin:0!important}'+
+    ':is(#sh-obra,.oe-voo) .oe-lugar{border:2px dashed var(--v1,#60C692);border-radius:14px;background:rgba(96,198,146,.10);margin-bottom:8px;box-sizing:border-box}'+
+    '#sh-obra.arrastando{user-select:none;-webkit-user-select:none}'+
+    ':is(#sh-obra,.oe-voo) .oe-compacto .oe-foto{grid-template-columns:34px 52px minmax(0,1fr);align-items:center;background:#fff}:is(#sh-obra,.oe-voo) .oe-compacto .oe-foto img{width:52px;height:52px}:is(#sh-obra,.oe-voo) .oe-compacto .oe-foto .lin,:is(#sh-obra,.oe-voo) .oe-compacto .oe-foto input{display:none}'+
+    ':is(#sh-obra,.oe-voo) .oe-compacto .oe-foto .oe-leg{display:block}:is(#sh-obra,.oe-voo) .oe-leg{display:none;font-size:14px;color:var(--v3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#sh-obra,.oe-voo) .oe-leg small{display:block;font-size:12px;color:var(--t2)}'+
+    ':is(#sh-obra,.oe-voo) .oe-modo{display:flex;gap:6px;margin:0 0 10px}:is(#sh-obra,.oe-voo) .oe-modo button{flex:1;min-height:38px;border-radius:999px;background:#fff;font-weight:600;color:var(--t2);font-size:14px}:is(#sh-obra,.oe-voo) .oe-modo button.on{background:var(--v3);color:#fff}'+
+    ':is(#sh-obra,.oe-voo) .oe-pos{background:none;border:0;padding:4px 0;text-decoration:underline dotted;cursor:pointer;font:inherit;font-size:12px;color:var(--t2)}';
   document.head.appendChild(css);
 
   function sheet(){
@@ -49,7 +58,42 @@
     document.body.appendChild(s);return s;
   }
 
-  var D,aba='and',filtro='todas';
+  var D,aba='and',filtro='todas',compacto=false;
+  var I_PEGA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg>';
+
+  /* arrastar pela alça: segura, arrasta (a lista rola sozinha perto das bordas) e solta onde quiser */
+  function arrastavel(lista,sel,soltou){
+    lista.addEventListener('pointerdown',function(ev){
+      var pg=ev.target.closest('.oe-pega');if(!pg||!lista.contains(pg))return;
+      var it=pg.closest(sel);if(!it||it.parentNode!==lista)return;ev.preventDefault();
+      var itens=[].slice.call(lista.children).filter(function(x){return x.matches(sel)}),de=itens.indexOf(it);
+      var sh=$('sh-obra'),r=it.getBoundingClientRect(),dy=ev.clientY-r.top,y=ev.clientY;
+      var lugar=document.createElement('div');lugar.className='oe-lugar';lugar.style.height=r.height+'px';
+      it.parentNode.insertBefore(lugar,it);it.classList.add('oe-voando');it.style.width=r.width+'px';it.style.left=r.left+'px';it.style.top=r.top+'px';
+      var voo=document.createElement('div');voo.className='oe-voo';var dentro=document.createElement('div');dentro.className=lista.className;voo.appendChild(dentro);document.body.appendChild(voo);dentro.appendChild(it);sh.classList.add('arrastando');try{pg.setPointerCapture(ev.pointerId)}catch(x){}
+      if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
+      var raf=0;
+      function posicionar(){it.style.top=(y-dy)+'px';
+        var outros=[].slice.call(lista.children).filter(function(x){return x!==lugar&&x.matches(sel)}),antes=null;
+        for(var i=0;i<outros.length;i++){var b=outros[i].getBoundingClientRect();if(y<b.top+b.height/2){antes=outros[i];break}}
+        if(antes){if(lugar.nextSibling!==antes)lista.insertBefore(lugar,antes)}else{var ult=outros[outros.length-1];if(ult&&lugar!==ult.nextSibling)lista.insertBefore(lugar,ult.nextSibling)}}
+      function rolar(){var b=sh.getBoundingClientRect(),m=90,mb=170,v=0;if(y<b.top+m)v=-Math.ceil((b.top+m-y)/5);else if(y>b.bottom-mb)v=Math.ceil((y-(b.bottom-mb))/5);
+        if(v){sh.scrollTop+=Math.max(-28,Math.min(28,v));posicionar()}raf=requestAnimationFrame(rolar)}
+      raf=requestAnimationFrame(rolar);
+      function mover(e2){y=e2.clientY;posicionar()}
+      function fim(){cancelAnimationFrame(raf);pg.removeEventListener('pointermove',mover);pg.removeEventListener('pointerup',fim);pg.removeEventListener('pointercancel',fim);
+        var para=[].slice.call(lista.children).filter(function(x){return x===lugar||(x.matches(sel))}).indexOf(lugar);
+        it.classList.remove('oe-voando');it.style.cssText='';lista.insertBefore(it,lugar);lugar.remove();voo.remove();sh.classList.remove('arrastando');
+        if(para!==de)soltou(de,para)}
+      pg.addEventListener('pointermove',mover);pg.addEventListener('pointerup',fim);pg.addEventListener('pointercancel',fim);
+    });
+  }
+  function reordenar(l,de,para){var x=l.splice(de,1)[0];l.splice(para,0,x)}
+  // mover uma foto dentro da lista filtrada, mantendo as outras no lugar
+  function moverFoto(de,para){
+    var idx=D.fotos.map(function(f,i){return i}).filter(function(i){return filtro==='todas'||D.fotos[i][1]===filtro});
+    var ord=idx.map(function(i){return D.fotos[i]});reordenar(ord,de,para);idx.forEach(function(i,k){D.fotos[i]=ord[k]});
+    var sc=$('sh-obra').scrollTop;desenhar();$('sh-obra').scrollTop=sc}
   function editar(){
     if(!pode()){toast('Só a Comissão da reforma e os admins editam esta página');return}
     D=atual();aba='and';filtro='todas';
@@ -67,13 +111,13 @@
 
   // ---------- Andamento ----------
   function andamento(){
-    return '<p class="oe-dica">Mude a situação de cada etapa, corrija o texto, troque a ordem com as setas ou acrescente etapas.</p>'+
+    return '<p class="oe-dica">Mude a situação de cada etapa, corrija o texto ou acrescente etapas. Para mudar a ordem, segure a alça ⋮⋮ e arraste.</p>'+
       D.areas.map(function(a,ai){
-        return '<div class="oe-area"><input class="oe-campo" data-area="'+ai+'" data-k="nome" value="'+e(a.nome)+'" aria-label="Nome da área">'+
+        return '<div class="oe-area" data-ai="'+ai+'"><input class="oe-campo" data-area="'+ai+'" data-k="nome" value="'+e(a.nome)+'" aria-label="Nome da área">'+
           a.itens.map(function(x,ii){
-            return '<div class="oe-it"><input data-it="'+ai+'.'+ii+'" data-k="tx" value="'+e(x[1])+'" aria-label="Etapa" placeholder="Etapa">'+
+            return '<div class="oe-it tem-pega"><span class="oe-pega" aria-label="Arrastar para mudar a ordem">'+I_PEGA+'</span><input data-it="'+ai+'.'+ii+'" data-k="tx" value="'+e(x[1])+'" aria-label="Etapa" placeholder="Etapa">'+
               '<select data-it="'+ai+'.'+ii+'" data-k="st" aria-label="Situação">'+ST.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===x[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select>'+
-              '<span class="oe-bt"><button data-mv="'+ai+'.'+ii+'.-1" aria-label="Subir">↑</button><button data-mv="'+ai+'.'+ii+'.1" aria-label="Descer">↓</button><button class="x" data-del="'+ai+'.'+ii+'" aria-label="Apagar">×</button></span></div>'}).join('')+
+              '<span class="oe-bt"><button class="x" data-del="'+ai+'.'+ii+'" aria-label="Apagar">×</button></span></div>'}).join('')+
           '<button class="oe-mais" data-add="'+ai+'">+ Etapa</button>'+
           '<textarea class="oe-campo" style="margin-top:8px" data-area="'+ai+'" data-k="obs" placeholder="Observação (opcional)">'+e(a.obs||'')+'</textarea></div>'}).join('');
   }
@@ -82,16 +126,18 @@
   function fotos(){
     var sel=function(v){return AREAS_F.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===v?' selected':'')+'>'+a[1]+'</option>'}).join('')};
     var lista=D.fotos.map(function(f,i){return [f,i]}).filter(function(x){return filtro==='todas'||x[0][1]===filtro});
-    return '<p class="oe-dica">A ordem aqui é a ordem em que as fotos aparecem no app. Use as setas para mudar a ordem e escolha em que parte da obra cada foto fica.</p>'+
+    return '<p class="oe-dica">A ordem aqui é a ordem das fotos no app. Para mudar, segure a alça ⋮⋮ e arraste até onde quiser: a lista rola sozinha. Também dá para tocar no número e dizer a posição.</p>'+
       '<select class="oe-campo" data-filtro="1" aria-label="Mostrar">'+'<option value="todas">Todas as fotos ('+D.fotos.length+')</option>'+AREAS_F.map(function(a){var n=D.fotos.filter(function(f){return f[1]===a[0]}).length;return '<option value="'+a[0]+'"'+(a[0]===filtro?' selected':'')+'>'+a[1]+' ('+n+')</option>'}).join('')+'</select>'+
       '<label class="oe-mais" style="display:inline-flex;align-items:center;cursor:pointer;margin:8px 0 12px">+ Adicionar fotos<input type="file" accept="image/*" multiple hidden data-up="1"></label>'+
-      lista.map(function(x,k){var f=x[0],i=x[1];
-        return '<div class="oe-foto"><img src="'+e(f[3])+'" alt="" loading="lazy"><div>'+
+      '<div class="oe-modo" role="group" aria-label="Como mostrar"><button type="button" data-modo="0" class="'+(compacto?'':'on')+'">Editar fotos</button><button type="button" data-modo="1" class="'+(compacto?'on':'')+'">Só organizar a ordem</button></div>'+
+      '<div class="oe-fotos'+(compacto?' oe-compacto':'')+'">'+lista.map(function(x,k){var f=x[0],i=x[1];
+        return '<div class="oe-foto"><span class="oe-pega" aria-label="Arrastar para mudar a ordem">'+I_PEGA+'</span><img src="'+e(f[3])+'" alt="" loading="lazy"><div>'+
+          '<span class="oe-leg">'+(e(f[2])||'Sem legenda')+'<small>'+(k+1)+' de '+lista.length+'</small></span>'+
           '<input data-f="'+i+'" data-k="leg" value="'+e(f[2])+'" placeholder="Legenda" aria-label="Legenda" style="width:100%">'+
           '<div class="lin"><select data-f="'+i+'" data-k="area" aria-label="Parte da obra">'+sel(f[1])+'</select>'+
           (f[1]==='proj'?'<input data-f="'+i+'" data-k="grupo" value="'+e(f[4]||'')+'" placeholder="Opção" aria-label="Opção do projeto" style="max-width:96px">':'')+'</div>'+
-          '<div class="lin"><span class="oe-pos">'+(k+1)+' de '+lista.length+'</span><span style="flex:1"></span><span class="oe-bt"><button data-fmv="'+k+'.-1" aria-label="Subir">↑</button><button data-fmv="'+k+'.1" aria-label="Descer">↓</button><button class="x" data-fdel="'+i+'" aria-label="Tirar a foto">×</button></span></div>'+
-          '</div></div>'}).join('');
+          '<div class="lin"><button type="button" class="oe-pos" data-fpos="'+k+'" aria-label="Mudar a posição">'+(k+1)+' de '+lista.length+'</button><span style="flex:1"></span><span class="oe-bt"><button class="x" data-fdel="'+i+'" aria-label="Tirar a foto">×</button></span></div>'+
+          '</div></div>'}).join('')+'</div>';
   }
 
   // ---------- Projeto ----------
@@ -118,6 +164,11 @@
       var p=b.dataset.fmv.split('.'),k=+p[0],d=+p[1];
       var idx=D.fotos.map(function(f,i){return i}).filter(function(i){return filtro==='todas'||D.fotos[i][1]===filtro});
       var a=idx[k],z=idx[k+d];if(z==null)return;var t=D.fotos[a];D.fotos[a]=D.fotos[z];D.fotos[z]=t;desenhar()}});
+    var fl2=c.querySelector('.oe-fotos');if(fl2)arrastavel(fl2,'.oe-foto',moverFoto);
+    c.querySelectorAll('.oe-area').forEach(function(ar){var ai=+ar.dataset.ai;arrastavel(ar,'.oe-it',function(de,para){reordenar(D.areas[ai].itens,de,para);var sc=$('sh-obra').scrollTop;desenhar();$('sh-obra').scrollTop=sc})});
+    c.querySelectorAll('[data-modo]').forEach(function(b){b.onclick=function(){compacto=b.dataset.modo==='1';var sc=$('sh-obra').scrollTop;desenhar();$('sh-obra').scrollTop=sc}});
+    c.querySelectorAll('[data-fpos]').forEach(function(b){b.onclick=function(){var tot=c.querySelectorAll('.oe-foto').length,de=+b.dataset.fpos;
+      var v=prompt('Mover esta foto para qual posição? (1 a '+tot+')',String(de+1));if(v==null)return;var n=parseInt(v,10);if(!(n>=1&&n<=tot)){toast('Escolha um número de 1 a '+tot);return}if(n-1!==de)moverFoto(de,n-1)}});
     c.querySelectorAll('[data-fdel]').forEach(function(b){b.onclick=function(){if(!confirm('Tirar esta foto da página?'))return;D.fotos.splice(+b.dataset.fdel,1);desenhar()}});
     var up=c.querySelector('[data-up]');if(up)up.onchange=function(){enviar(up.files)};
     var pj=c.querySelector('[data-pj]');if(pj)pj.oninput=function(){D.projeto.nota=pj.value};
