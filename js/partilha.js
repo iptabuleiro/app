@@ -62,7 +62,7 @@
       if(o.rotulo){ctx.font='500 30px Ubuntu, Inter, sans-serif';ctx.fillStyle=acento;espaco(ctx,o.rotulo.toUpperCase(),M,o.tipo==='foto'?ROTF:ROT,5);
         ctx.fillStyle=claro?'rgba(27,53,40,.18)':'rgba(255,255,255,.3)';ctx.fillRect(M,(o.tipo==='foto'?ROTF:ROT)+30,W-2*M,2)}
       if(o.tipo==='pix'){
-        ctx.font='italic 400 62px Lora, Georgia, serif';ctx.fillStyle=cor;var yy=ROT+140;linhas(ctx,'“'+o.texto+'”',W-2*M).forEach(function(l){ctx.fillText(l,M,yy);yy+=82});
+        var fp=caber(ctx,'“'+o.texto+'”',function(z){return 'italic 400 '+z+'px Lora, Georgia, serif'},W-2*M,290,58,36,1.34);ctx.font='italic 400 '+fp.s+'px Lora, Georgia, serif';ctx.fillStyle=cor;var yy=ROT+70+fp.s;fp.l.forEach(function(l){ctx.fillText(l,M,yy);yy+=fp.s*1.34});
         ctx.font='500 32px Ubuntu, Inter, sans-serif';ctx.fillStyle=acento;espaco(ctx,(o.ref||'').toUpperCase(),M,yy+6,3);
         var bx=M,by=yy+60,bw=W-2*M,bh=BASE-by;ctx.fillStyle='#FFFFFF';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,36);else ctx.rect(bx,by,bw,bh);ctx.fill();
         var qs=Math.min(bh-170,470);if(qrI)ctx.drawImage(qrI,(W-qs)/2,by+40,qs,qs);
@@ -129,6 +129,7 @@
       '<div class="pt-dica"><b>Para postar nos stories</b><ol><li>Toque em <b>Copiar link</b>.</li><li>Toque em <b>Compartilhar com a imagem</b> e escolha o Instagram.</li><li>No story, toque no adesivo <b>Link</b>, cole e posicione logo abaixo da marca IPT.</li></ol></div>'+
       '<div class="pt-bts"><div class="pt-2"><button class="bt-s" id="ptCopL">'+I_COP+'Copiar link</button><button class="bt-s" id="ptLink">'+I_LINK+'Enviar o link</button></div>'+
       '<button class="bt-p" id="ptImg">'+I_IMG+'Compartilhar com a imagem</button>'+
+      (arte.soChave?'<button class="bt-s" id="ptChave">'+I_COP+'Enviar só a chave Pix</button><p class="pt-ft" style="margin:-2px 0 4px">Mande depois do texto: quem recebe toca e segura a mensagem, copia e cola no banco.</p>':'')+
       '<a class="bt-s" id="ptBx" download="IPT.png">'+I_BX+'Baixar a imagem</a></div>';
     var a=c.querySelector('.pt-link');a.href=link;a.textContent=link.replace(/^https?:\/\//,'');
     abrirSheet('sh-partilha');
@@ -148,6 +149,7 @@
       if(navigator.share){navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});toast('Para mandar a imagem, use Baixar a imagem');return}
       copiarTxt(txt,msg||'Texto copiado. Baixe a imagem para enviar junto.')};
     $('ptLink').onclick=function(){if(navigator.share)navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});else copiarTxt(txt,msg||'Copiado. É só colar na conversa.')};
+    if(arte.soChave)$('ptChave').onclick=function(){var k=arte.soChave;if(navigator.share)navigator.share({text:k}).catch(function(){});else copiarTxt(k,'Chave Pix copiada')};
     $('ptCopL').onclick=function(){copiarTxt(link,'Link copiado. No story, cole no adesivo Link.')};
     if(window.IPT_METRICA)IPT_METRICA('clique','compartilhar',{titulo:titulo||''});
   };

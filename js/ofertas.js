@@ -56,7 +56,7 @@
   window.IPT_OFERTAS_PARTILHA=function(url){
     var cc=brcode(0,'DIZIMO');
     qr().then(function(){var q=qrcode(0,'M');q.addData(cc);q.make();return q.createDataURL(10,2)}).catch(function(){return ''}).then(function(qrUrl){
-      var corpo='É um privilégio participar do Reino de Deus também com nossos dízimos e ofertas.\n\nPix da Igreja Presbiteriana do Tabuleiro\nChave (CNPJ): '+CFG.chaveVer+'\n\nPix copia e cola:\n'+cc+'\n\n“Deus ama quem dá com alegria.” 2Co 9.7 (NAA)';
-      IPT_PARTILHAR('Dízimos e ofertas',corpo,url,'Texto com a chave Pix copiado',{tipo:'pix',rotulo:'Dízimos e ofertas',texto:'Deus ama quem dá com alegria.',ref:'2Coríntios 9.7 · NAA',qr:qrUrl,chave:CFG.chaveVer,sub:'É um privilégio participar do Reino também assim.'})});
+      var corpo='É um privilégio participar do Reino de Deus também com nossos dízimos e ofertas.\n\n“Cada um contribua segundo tiver proposto no coração, não com tristeza ou por necessidade, porque Deus ama quem dá com alegria.” 2Coríntios 9.7 (NAA)\n\nNo link abaixo você copia a chave Pix da igreja com um toque ou usa o QR Code:';
+      IPT_PARTILHAR('Dízimos e ofertas',corpo,url,'Texto com a chave Pix copiado',{tipo:'pix',rotulo:'Dízimos e ofertas',texto:'Cada um contribua segundo tiver proposto no coração, não com tristeza ou por necessidade, porque Deus ama quem dá com alegria.',ref:'2Coríntios 9.7 · NAA',qr:qrUrl,chave:CFG.chaveVer,soChave:CFG.chave,sub:'É um privilégio participar do Reino também assim.'})});
   };
 })();
