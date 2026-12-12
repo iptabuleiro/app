@@ -56,7 +56,9 @@
     atual=null;var ds=disponiveis();
     if(ds.length===1){entrar(ds[0],true);return}
     topo.hidden=true;grade.hidden=false;if(resumo)resumo.hidden=true;
-    var n=function(id){var e=$(id);return e?+(e.textContent||0):0},cont={pastoral:[n('ldN1')&&n('ldN1')+' para orar',n('ldN2')&&n('ldN2')+' visitas',n('ldN3')&&n('ldN3')+' sem contato'].filter(Boolean).join(' · '),servir:n('ldN4')?n('ldN4')+' novos':''};
+    // enquanto os dados reais não chegam, não mostra os números de exemplo
+    var tg=vl.querySelector('.ld-tag'),exemplo=!!(window.IPT_DB&&tg&&/exemplo/i.test(tg.textContent));
+    var n=function(id){if(exemplo)return 0;var e=$(id);return e?+(e.textContent||0):0},cont={pastoral:[n('ldN1')&&n('ldN1')+' para orar',n('ldN2')&&n('ldN2')+' visitas',n('ldN3')&&n('ldN3')+' sem contato'].filter(Boolean).join(' · '),servir:n('ldN4')?n('ldN4')+' novos':''};
     vl.querySelectorAll('.ld-painel').forEach(function(p){p.hidden=true});
     grade.innerHTML=ds.map(function(d,i){return '<button type="button" class="pa-card" data-i="'+i+'"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d.a.ic+'</svg></span><span><b>'+d.a.t+'</b><span>'+d.a.s+'</span>'+(cont[d.a.k]?'<em class="pa-cont">'+cont[d.a.k]+'</em>':'')+'</span><i>›</i></button>'}).join('');
     grade.querySelectorAll('.pa-card').forEach(function(b){b.onclick=function(){entrar(ds[+b.dataset.i])}});
@@ -81,6 +83,10 @@
   function abrir(chave){var d=disponiveis().filter(function(x){return x.abas.some(function(y){return y[0]===chave})})[0];
     if(!d)return false;entrar(d,disponiveis().length===1);ir(chave);return true}
   window.IPT_PAINEL={inicio:inicio,ir:ir,abrir:abrir};
+  // quando os números reais chegam, atualiza os cartões da tela inicial do Painel
+  var tmr=null,obs=new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(function(){if(!vl.hidden&&!grade.hidden&&atual===null)inicio()},200)});
+  ['ldN1','ldN2','ldN3','ldN4'].forEach(function(id){var e=$(id);if(e)obs.observe(e,{childList:true,characterData:true,subtree:true})});
+  var tg0=vl.querySelector('.ld-tag');if(tg0)obs.observe(tg0,{childList:true,characterData:true,subtree:true});
   function rota(p){var chave=p&&p[0],t=0;
     (function tenta(){
       var pronto=window.IPT_TEM&&IPT_TEM('diacono','presbitero','pastor','admin','tesoureiro','lider');
