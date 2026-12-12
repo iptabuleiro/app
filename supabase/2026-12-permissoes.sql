@@ -164,3 +164,18 @@ create or replace function public.pode(chave text) returns boolean language sql 
 $function$;
 -- o envio com substituição (upsert) precisa poder ler o arquivo; o bucket "site" já é público
 create policy site_ver on storage.objects for select to public using (bucket_id = 'site');
+
+-- métricas: o administrador geral e os aparelhos dele não contam
+create table if not exists public.metricas_ignorar(aparelho text primary key, criado_em timestamptz default now());
+alter table public.metricas_ignorar enable row level security;
+create policy metricas_ignorar_ver on public.metricas_ignorar for select using (public.pode('metricas'));
+create or replace function public.acessos_filtra() returns trigger language plpgsql security definer set search_path to 'public' as $$
+begin
+  if new.user_id is not null and exists (select 1 from perfis where id = new.user_id and papel = 'admin') then
+    if new.aparelho is not null then insert into metricas_ignorar(aparelho) values (new.aparelho) on conflict do nothing; end if;
+    return null;
+  end if;
+  if new.aparelho is not null and exists (select 1 from metricas_ignorar where aparelho = new.aparelho) then return null; end if;
+  return new;
+end $$;
+create trigger acessos_filtra before insert on public.acessos for each row execute function public.acessos_filtra();

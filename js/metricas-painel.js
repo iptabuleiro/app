@@ -41,8 +41,11 @@
   }
   function carregar(){
     var desde=new Date();desde.setHours(0,0,0,0);desde.setDate(desde.getDate()-(M.dias-1));
-    Promise.all([sb.from('acessos').select('aparelho,sessao,user_id,tipo,alvo,detalhe,criado_em').gte('criado_em',desde.toISOString()).order('criado_em',{ascending:false}).limit(20000),sb.from('perfis').select('id,nome,email,papel')]).then(function(r){
+    Promise.all([sb.from('acessos').select('aparelho,sessao,user_id,tipo,alvo,detalhe,criado_em').gte('criado_em',desde.toISOString()).order('criado_em',{ascending:false}).limit(20000),sb.from('perfis').select('id,nome,email,papel'),sb.from('metricas_ignorar').select('aparelho')]).then(function(r){
       if(r[0].error){$('mtGeral').innerHTML='<p class="ld-vazio">Não conseguimos carregar as métricas.</p>';return}
+      // o administrador geral e os aparelhos dele não contam
+      var ign={};(r[2].data||[]).forEach(function(x){ign[x.aparelho]=1});var adm={};(r[1].data||[]).forEach(function(p){if(p.papel==='admin')adm[p.id]=1});
+      r[0].data=(r[0].data||[]).filter(function(x){return !ign[x.aparelho]&&!adm[x.user_id]});
       M.ev=(r[0].data||[]).sort(function(a,b){return a.criado_em<b.criado_em?-1:1});M.perfis={};(r[1].data||[]).forEach(function(p){M.perfis[p.id]=p});agrupar();geral();lista()});
   }
   // um aparelho que já entrou com conta conta como aquela pessoa, até antes do login
