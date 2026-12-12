@@ -14,19 +14,49 @@
   function fontes(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
     return Promise.all(['300 40px Ubuntu','500 40px Ubuntu','700 40px Ubuntu','italic 400 40px Lora','400 30px Inter'].map(function(f){return document.fonts.load(f).catch(function(){})})).catch(function(){})}
 
-  /* o: {tipo:'versiculo'|'foto'|'papel'|'verde', rotulo, texto, ref, sub, foto} */
+  /* fundos que a pessoa pode escolher na hora de compartilhar */
+  var FUNDOS=[
+    {k:'verde',n:'Verde'},{k:'floresta',n:'Floresta'},{k:'salvia',n:'Sálvia'},{k:'terracota',n:'Terracota'},
+    {k:'papel',n:'Papel',claro:1},{k:'broto',n:'Broto',claro:1},
+    {k:'biblia',n:'Bíblia',img:'assets/hero-crer.jpg'},{k:'espaco',n:'Nosso espaço',img:'assets/projeto/op1-frente.jpg'}];
+  function fundoDe(k){for(var i=0;i<FUNDOS.length;i++)if(FUNDOS[i].k===k)return FUNDOS[i];return null}
+  function grad(ctx,a,b){var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  function brilho(ctx,x,y,r,c){var rg=ctx.createRadialGradient(x,y,10,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)}
+  function folha(ctx,x,y,w,h,ang,c){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-h/2);ctx.bezierCurveTo(w/2,-h/4,w/2,h/4,0,h/2);ctx.bezierCurveTo(-w/2,h/4,-w/2,-h/4,0,-h/2);ctx.fill();ctx.restore()}
+  function pontos(ctx,c,n){var sd=7;function rnd(){sd=(sd*9301+49297)%233280;return sd/233280}ctx.fillStyle=c;for(var i=0;i<n;i++){ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,1+rnd()*2.2,0,6.29);ctx.fill()}}
+  function desenhaFundo(ctx,k,foto,layFoto,tul){
+    if(k==='foto'&&foto){capa(ctx,foto);
+      if(layFoto){var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(15,31,23,.15)');g.addColorStop(.35,'rgba(15,31,23,.45)');g.addColorStop(.5,'rgba(15,31,23,.82)');g.addColorStop(1,'rgba(15,31,23,.96)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+      else{ctx.fillStyle='rgba(15,31,23,.74)';ctx.fillRect(0,0,W,H)}return}
+    if(k==='papel'){ctx.fillStyle='#F4EFE6';ctx.fillRect(0,0,W,H);pontos(ctx,'rgba(120,100,70,.07)',900);
+      folha(ctx,W-60,120,260,520,.7,'rgba(96,198,146,.16)');folha(ctx,40,H-380,220,440,-.5,'rgba(44,133,99,.10)');return}
+    if(k==='broto'){grad(ctx,'#EEF8F2','#CFEBDC');
+      folha(ctx,W-40,H*.62,300,600,.5,'rgba(44,133,99,.10)');pontos(ctx,'rgba(44,133,99,.10)',260);return}
+    if(k==='floresta'){ctx.fillStyle='#1B3528';ctx.fillRect(0,0,W,H);
+      if(tul){ctx.globalAlpha=.07;var tw=1100,th=tul.height*tw/tul.width;ctx.drawImage(tul,W-tw*.62,H*.12,tw,th);ctx.globalAlpha=1}
+      brilho(ctx,W*.1,H*.05,W*.7,'rgba(96,198,146,.16)');return}
+    if(k==='salvia'){grad(ctx,'#86A291','#5D7A69');brilho(ctx,W*.85,H*.1,W*.8,'rgba(255,255,255,.16)');
+      folha(ctx,-30,H*.55,280,560,.4,'rgba(255,255,255,.07)');folha(ctx,W+20,160,240,480,-.6,'rgba(255,255,255,.06)');return}
+    if(k==='terracota'){grad(ctx,'#B5653F','#7E3F24');brilho(ctx,W*.8,H*.08,W*.8,'rgba(255,220,190,.18)');pontos(ctx,'rgba(255,255,255,.05)',300);return}
+    // verde (padrão)
+    grad(ctx,'#1B3528','#2C8563');brilho(ctx,W*.85,H*.1,W*.8,'rgba(96,198,146,.28)')}
+
+  /* o: {tipo:'versiculo'|'foto'|'papel'|'verde'|'pix', rotulo, texto, ref, sub, foto, fundo} */
   function gerar(o){
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
-    var claro=o.tipo==='papel';
-    return Promise.all([fontes(),img(o.foto),img('assets/marca/'+(claro?'logo-verde2-reduzido':'logo-branco-reduzido')+'.png'),img(o.qr)]).then(function(r){
+    o=Object.assign({},o);
+    var fk=o.fundo||(o.tipo==='foto'&&o.foto?'foto':o.tipo==='papel'?'papel':'verde');
+    var fd=fundoDe(fk);
+    var fotoSrc=fk==='foto'?o.foto:(fd&&fd.img)||null;
+    // a foto própria só fica com o leiaute de foto se o fundo escolhido for ela
+    if(o.tipo==='foto'&&fk!=='foto')o.tipo='verde';
+    if(o.tipo==='papel'&&!(fd&&fd.claro))o.tipo='versiculo';
+    if(o.tipo==='versiculo'&&fd&&fd.claro)o.tipo='papel';
+    var claro=!!(fd&&fd.claro);
+    return Promise.all([fontes(),img(fotoSrc),img('assets/marca/'+(claro?'logo-verde2-reduzido':'logo-branco-reduzido')+'.png'),img(o.qr),fk==='floresta'?img('assets/tulipa-branca.png'):null]).then(function(r){
       var foto=r[1],logo=r[2],qrI=r[3];
-      // fundo
-      if(o.tipo==='foto'&&foto){capa(ctx,foto);
-        var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(15,31,23,.15)');g.addColorStop(.35,'rgba(15,31,23,.45)');g.addColorStop(.5,'rgba(15,31,23,.82)');g.addColorStop(1,'rgba(15,31,23,.96)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-      else if(claro){ctx.fillStyle='#F4EFE6';ctx.fillRect(0,0,W,H)}
-      else{var g2=ctx.createLinearGradient(0,0,W,H);g2.addColorStop(0,'#1B3528');g2.addColorStop(1,'#2C8563');ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
-        var rg=ctx.createRadialGradient(W*.85,H*.1,10,W*.85,H*.1,W*.8);rg.addColorStop(0,'rgba(96,198,146,.28)');rg.addColorStop(1,'rgba(96,198,146,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)}
-      var cor=claro?'#1B3528':'#FFFFFF',acento=claro?'#2C8563':'#60C692',M=96;
+      desenhaFundo(ctx,foto?'foto':fk,foto,o.tipo==='foto',r[4]);
+      var cor=claro?'#1B3528':'#FFFFFF',acento=claro?'#2C8563':(fk==='salvia'||fk==='terracota')?'#F4EFE6':'#60C692',M=96;
       // rótulo
       ctx.textBaseline='alphabetic';
       if(o.rotulo){ctx.font='500 30px Ubuntu, Inter, sans-serif';ctx.fillStyle=acento;espaco(ctx,o.rotulo.toUpperCase(),M,o.tipo==='foto'?ROTF:ROT,5);
@@ -73,6 +103,11 @@
     '#sh-partilha .pt-link{display:block;text-align:center;color:var(--v2);font-weight:600;word-break:break-all;margin:0 0 14px;font-size:14px}'+
     '#sh-partilha .pt-bts{display:grid;gap:8px}#sh-partilha .pt-bts button,#sh-partilha .pt-bts a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:600;text-decoration:none}'+
     '#sh-partilha .pt-bts svg{width:20px;height:20px}#sh-partilha .pt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+    '#sh-partilha .pt-fundos{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 0 4px;scrollbar-width:none}#sh-partilha .pt-fundos::-webkit-scrollbar{display:none}'+
+    '#sh-partilha .pt-f{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font-size:11.5px;color:var(--v3);min-width:56px}'+
+    '#sh-partilha .pt-f i{display:block;width:44px;height:44px;border-radius:50%;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(27,53,40,.12)}'+
+    '#sh-partilha .pt-f[aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--v2)}#sh-partilha .pt-f[aria-pressed=true]{font-weight:700}'+
+    '#sh-partilha .pt-ft{font-size:13px;color:var(--t2,#5B6B62);margin:0 0 6px;text-align:center}'+
     '#sh-partilha .pt-dica{background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--v3);box-shadow:var(--sombra)}#sh-partilha .pt-dica ol{margin:6px 0 0;padding-left:20px}#sh-partilha .pt-dica li{margin:3px 0}#sh-partilha .pt-img{max-height:46vh;width:auto}';
   document.head.appendChild(css);
   var SV=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
@@ -90,15 +125,24 @@
     var link=url||APP,txt=(corpo?corpo+'\n\n':'')+'Igreja Presbiteriana do Tabuleiro · IPT\n'+link;
     arte=arte||{tipo:'verde',rotulo:'Igreja Presbiteriana do Tabuleiro',texto:titulo||'Uma comunidade que ama a Cristo'};
     var s=sheet(),c=s.querySelector('.cs-corpo'),blob=null,arq=null;
-    c.innerHTML='<img class="pt-img" alt="Imagem para compartilhar"><a class="pt-link" target="_blank" rel="noopener"></a>'+
+    c.innerHTML='<img class="pt-img" alt="Imagem para compartilhar"><p class="pt-ft">Escolha o fundo</p><div class="pt-fundos" role="group" aria-label="Fundo da imagem"></div><a class="pt-link" target="_blank" rel="noopener"></a>'+
       '<div class="pt-dica"><b>Para postar nos stories</b><ol><li>Toque em <b>Copiar link</b>.</li><li>Toque em <b>Compartilhar com a imagem</b> e escolha o Instagram.</li><li>No story, toque no adesivo <b>Link</b>, cole e posicione logo abaixo da marca IPT.</li></ol></div>'+
       '<div class="pt-bts"><div class="pt-2"><button class="bt-s" id="ptCopL">'+I_COP+'Copiar link</button><button class="bt-s" id="ptLink">'+I_LINK+'Enviar o link</button></div>'+
       '<button class="bt-p" id="ptImg">'+I_IMG+'Compartilhar com a imagem</button>'+
       '<a class="bt-s" id="ptBx" download="IPT.png">'+I_BX+'Baixar a imagem</a></div>';
     var a=c.querySelector('.pt-link');a.href=link;a.textContent=link.replace(/^https?:\/\//,'');
     abrirSheet('sh-partilha');
-    gerar(arte).then(function(b){blob=b;if(!b)return;var u=URL.createObjectURL(b);c.querySelector('.pt-img').src=u;$('ptBx').href=u;
-      try{arq=new File([b],'IPT.png',{type:'image/png'})}catch(e){arq=null}});
+    var AM={verde:'linear-gradient(135deg,#1B3528,#2C8563)',floresta:'#1B3528',salvia:'linear-gradient(135deg,#86A291,#5D7A69)',terracota:'linear-gradient(135deg,#B5653F,#7E3F24)',papel:'#F4EFE6',broto:'linear-gradient(135deg,#EAF6EF,#CFEBDC)'};
+    var lista=(arte.tipo==='foto'&&arte.foto?[{k:'foto',n:'Foto',img:arte.foto}]:[]).concat(FUNDOS);
+    var atual=arte.fundo||(arte.tipo==='foto'&&arte.foto?'foto':arte.tipo==='papel'?'papel':'verde'),vez=0;
+    var fs=c.querySelector('.pt-fundos');
+    fs.innerHTML=lista.map(function(f){return '<button type="button" class="pt-f" data-k="'+f.k+'" aria-pressed="'+(f.k===atual)+'"><i style="background:'+(f.img?'url(\''+f.img+'\') center/cover':AM[f.k])+'"></i>'+f.n+'</button>'}).join('');
+    function desenhar(){var meu=++vez;var im=c.querySelector('.pt-img');im.style.opacity='.5';
+      gerar(Object.assign({},arte,{fundo:atual})).then(function(b){if(meu!==vez)return;im.style.opacity='';blob=b;if(!b)return;var u=URL.createObjectURL(b);im.src=u;$('ptBx').href=u;
+        try{arq=new File([b],'IPT.png',{type:'image/png'})}catch(e){arq=null}})}
+    fs.onclick=function(e){var b=e.target.closest('.pt-f');if(!b)return;atual=b.dataset.k;
+      fs.querySelectorAll('.pt-f').forEach(function(x){x.setAttribute('aria-pressed',x===b)});desenhar()};
+    desenhar();
     $('ptImg').onclick=function(){try{navigator.clipboard.writeText(link).catch(function(){})}catch(e){}
       if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){navigator.share({files:[arq],title:titulo||'IPT',text:txt}).catch(function(){});return}
       if(navigator.share){navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});toast('Para mandar a imagem, use Baixar a imagem');return}
