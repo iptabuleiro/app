@@ -144,8 +144,15 @@
     fs.onclick=function(e){var b=e.target.closest('.pt-f');if(!b)return;atual=b.dataset.k;
       fs.querySelectorAll('.pt-f').forEach(function(x){x.setAttribute('aria-pressed',x===b)});desenhar()};
     desenhar();
+    /* com a imagem, o versículo já está na arte: o texto que vai junto não o repete */
+    var txtImg=txt;
+    if(arte.corpoImg!=null)txtImg=(arte.corpoImg?arte.corpoImg+'\n\n':'')+'Igreja Presbiteriana do Tabuleiro · IPT\n'+link;
+    else if(arte.texto&&corpo){
+      var nz=function(t){return String(t).replace(/[“”"]/g,'').replace(/\s+/g,' ').trim().toLowerCase()},vt=nz(arte.texto);
+      var resto=corpo.split(/\n\s*\n/).filter(function(p){var q=nz(p);return !(q.indexOf(vt)===0||(vt.length>40&&q.indexOf(vt)>=0))}).join('\n\n');
+      txtImg=(resto?resto+'\n\n':'')+'Igreja Presbiteriana do Tabuleiro · IPT\n'+link}
     $('ptImg').onclick=function(){try{navigator.clipboard.writeText(link).catch(function(){})}catch(e){}
-      if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){navigator.share({files:[arq],title:titulo||'IPT',text:txt}).catch(function(){});return}
+      if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){navigator.share({files:[arq],title:titulo||'IPT',text:txtImg}).catch(function(){});return}
       if(navigator.share){navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});toast('Para mandar a imagem, use Baixar a imagem');return}
       copiarTxt(txt,msg||'Texto copiado. Baixe a imagem para enviar junto.')};
     $('ptLink').onclick=function(){if(navigator.share)navigator.share({title:titulo||'IPT',text:txt}).catch(function(){});else copiarTxt(txt,msg||'Copiado. É só colar na conversa.')};
