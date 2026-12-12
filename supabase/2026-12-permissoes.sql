@@ -153,3 +153,14 @@ begin
     '“'||regexp_replace(t,'^[“"]|[”"]$','','g')||'”'||coalesce(' '||r,''), './#inicio');
 end $$;
 select cron.schedule('ipt-versiculo', '30 9 * * *', 'select public.notif_versiculo()');
+
+-- 12/12: correção — em pode(), "chave" era lido como a coluna conteudo.chave, então ninguém fora admin/pastor tinha permissão.
+create or replace function public.pode(chave text) returns boolean language sql stable security definer set search_path to 'public' as $function$
+  select coalesce(
+    public.tem_papel('admin','pastor')
+    or exists (select 1 from public.perfis p, public.conteudo c, jsonb_each(c.valor->'acessos') a
+               where p.id = auth.uid() and c.chave = 'permissoes'
+                 and (a.key = p.papel::text or a.key = any(p.funcoes)) and a.value ? $1), false)
+$function$;
+-- o envio com substituição (upsert) precisa poder ler o arquivo; o bucket "site" já é público
+create policy site_ver on storage.objects for select to public using (bucket_id = 'site');
