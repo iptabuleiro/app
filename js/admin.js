@@ -253,7 +253,7 @@
     var MOD={
       recado:{n:'Recado',t:'',x:'',l:'./'},
       verso:{n:'Versículo do dia',t:dom?'Hoje é dia do Senhor':'Versículo do dia',x:(dom?'Vamos juntos adorá-lo! ':'')+verso,l:'./#inicio'},
-      culto:{n:'Lembrete de culto',t:'Hoje tem culto',x:'Venha adorar com a gente: 9h30 culto, 10h50 EBD e 18h culto. Traga sua família!',l:'./#inicio'},
+      culto:{n:'Lembrete de culto',t:'Hoje tem culto às 18h30',x:'Venha adorar com a gente. Traga sua família!',l:'mapa'},
       mural:{n:'Aviso do Mural',t:'',x:'',l:'./#mural'}};
     c.innerHTML='<style>#sh-adm-av .nt-ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#sh-adm-av .nt-ch button{min-height:38px;padding:0 14px;border-radius:999px;background:#fff;color:var(--v3);font-weight:600;font-size:14px;box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)}#sh-adm-av .nt-ch button.on{background:var(--v3);color:#fff;box-shadow:none}'+
       '#sh-adm-av .nt-prev{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.92);border-radius:18px;padding:12px 14px;box-shadow:0 6px 20px rgba(27,53,40,.14);margin:4px 0 16px}#sh-adm-av .nt-prev img{width:38px;height:38px;border-radius:9px;flex:none}#sh-adm-av .nt-prev b{display:block;font-size:15px;color:#111}#sh-adm-av .nt-prev p{margin:2px 0 0;font-size:14px;color:#333;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}#sh-adm-av .nt-prev small{display:flex;justify-content:space-between;font-size:12px;color:#777;margin-bottom:2px}'+
@@ -263,14 +263,16 @@
       '<div class="nt-mur" id="ntMur" hidden></div>'+
       '<div class="grupo"><label for="avT">Título</label><input class="campo" id="avT" maxlength="80" placeholder="Ex.: Culto de Natal"></div>'+
       '<div class="grupo"><label for="avX">Texto</label><textarea class="msg" id="avX" maxlength="180" placeholder="Ex.: Dia 24, às 19h. Traga sua família!"></textarea></div>'+
-      '<div class="grupo"><label for="avL">Ao tocar, abre</label><select class="campo" id="avL"><option value="./">Início</option><option value="./#inicio">Versículo do dia (Início)</option><option value="./#mural">Mural</option><option value="./#ouvir">Ouvir</option><option value="./#culto">Culto em família</option><option value="./#servir">Servir</option><option value="./#quem">Quem somos</option><option value="./#ofertas">Dízimos e ofertas</option><option value="./#obra">Reforma</option></select></div>'+
+      '<div class="grupo"><label for="avEnd">Endereço (opcional)</label><input class="campo" id="avEnd" maxlength="160" placeholder="Rua, número, bairro"><small style="display:block;margin-top:4px;font-size:12.5px;color:var(--t2)">Vai no texto da notificação e, ao tocar, abre o mapa.</small></div>'+
+      '<div class="grupo"><label for="avL">Ao tocar, abre</label><select class="campo" id="avL"><option value="mapa">O mapa com o endereço</option><option value="./">Início</option><option value="./#inicio">Versículo do dia (Início)</option><option value="./#mural">Mural</option><option value="./#ouvir">Ouvir</option><option value="./#culto">Culto em família</option><option value="./#servir">Servir</option><option value="./#quem">Quem somos</option><option value="./#ofertas">Dízimos e ofertas</option><option value="./#obra">Reforma</option></select></div>'+
       '<p class="lbl" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t2)">Para quem</p><div class="nt-ch" id="ntPara"><button type="button" data-p="todos" class="on">Todos que ativaram</button><button type="button" data-p="lid">Só a liderança</button></div>'+
       '<p class="lbl" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t2)">Assim vai chegar</p><div class="nt-prev"><img src="assets/icon-192.png" alt=""><div style="flex:1;min-width:0"><small><span>IPT</span><span>agora</span></small><b id="ntPT"></b><p id="ntPX"></p></div></div>'+
       '<button class="bt-p" id="avS" style="width:100%">Enviar agora</button></div>';
     var para='todos';
-    function prev(){$('ntPT').textContent=$('avT').value.trim()||'Título';$('ntPX').textContent=$('avX').value.trim();$('avS').textContent=para==='lid'?'Enviar para a liderança':'Enviar para todos'}
+    function corpo(){var x=$('avX').value.trim(),en=$('avEnd').value.trim();return (x+(en?(x?' ':'')+'Local: '+en+'.':'')).slice(0,180)}
+    function prev(){$('ntPT').textContent=$('avT').value.trim()||'Título';$('ntPX').textContent=corpo();$('avS').textContent=para==='lid'?'Enviar para a liderança':'Enviar para todos'}
     function usar(k){var m=MOD[k];c.querySelectorAll('#ntMod button').forEach(function(b){b.classList.toggle('on',b.dataset.m===k)});
-      $('avT').value=m.t;$('avX').value=(m.x||'').slice(0,180);$('avL').value=m.l;$('ntMur').hidden=k!=='mural';if(k==='mural')mural();prev()}
+      $('avT').value=m.t;$('avX').value=(m.x||'').slice(0,180);if(k==='culto'){var ue='';try{ue=localStorage.getItem('ipt_ult_end')||''}catch(x){}if(ue&&!$('avEnd').value)$('avEnd').value=ue}$('avL').value=(m.l==='mapa'&&!$('avEnd').value)?'./#inicio':m.l;$('ntMur').hidden=k!=='mural';if(k==='mural')mural();prev()}
     function mural(){var box=$('ntMur');box.innerHTML='<p class="ld-obs" style="margin:0">Carregando os avisos…</p>';
       sb.from('avisos').select('*').eq('ativo',true).order('criado_em',{ascending:false}).limit(10).then(function(r){var l=r.data||[];
         if(!l.length){box.innerHTML='<p class="ld-obs" style="margin:0">Nenhum aviso no Mural agora.</p>';return}
@@ -278,10 +280,13 @@
         box.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var a=l[+b.dataset.a];$('avT').value=(a.titulo||'').slice(0,80);$('avX').value=(a.texto||'').replace(/\s+/g,' ').slice(0,180);prev()}})})}
     c.querySelectorAll('#ntMod button').forEach(function(b){b.onclick=function(){usar(b.dataset.m)}});
     c.querySelectorAll('#ntPara button').forEach(function(b){b.onclick=function(){para=b.dataset.p;c.querySelectorAll('#ntPara button').forEach(function(x){x.classList.toggle('on',x===b)});prev()}});
-    $('avT').oninput=prev;$('avX').oninput=prev;prev();
-    $('avS').onclick=function(){var t=$('avT').value.trim(),x=$('avX').value.trim();if(t.length<3){toast('Escreva um título');return}
+    $('avT').oninput=prev;$('avX').oninput=prev;var lMan=false;$('avL').onchange=function(){lMan=true};$('avEnd').oninput=function(){if(!lMan)$('avL').value=$('avEnd').value.trim()?'mapa':'./';prev()};$('avL').value='./';prev();
+    $('avS').onclick=function(){var t=$('avT').value.trim();if(t.length<3){toast('Escreva um título');return}
       if(!confirm('Enviar "'+t+'" '+(para==='lid'?'para a liderança':'para todos que ativaram as notificações')+'?'))return;
-      var reg={chave:'aviso:'+Date.now(),tipo:para==='lid'?'lideranca':'aviso',titulo:t,corpo:x||null,url:$('avL').value};
+      var en=$('avEnd').value.trim(),url=$('avL').value;
+      if(url==='mapa'){if(!en){toast('Escreva o endereço para abrir o mapa');$('avEnd').focus();return}url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(en+', Maceió - AL')}
+      if(en)try{localStorage.setItem('ipt_ult_end',en)}catch(z){}
+      var reg={chave:'aviso:'+Date.now(),tipo:para==='lid'?'lideranca':'aviso',titulo:t,corpo:corpo()||null,url:url};
       if(para==='lid')reg.para=['pastor','presbitero','diacono','admin'];
       $('avS').disabled=true;
       sb.from('notificacoes').insert(reg).then(function(r){$('avS').disabled=false;if(r.error){console.error(r.error);toast('Não conseguimos enviar: '+(r.error.message||''));return}toast('Notificação enviada');fecharSheet()})};

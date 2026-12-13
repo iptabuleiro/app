@@ -39,6 +39,7 @@
   function rota(n){return ((n.url||'').split('#painel/')[1]||'').split('/')[0]}
   function ir(n){marcarLida(n.chave);marcar(Math.max(0,(+(window.__lidN||1))-1));var k=rota(n);
     if(k&&window.IPT_PAINEL){abrirPainel();setTimeout(function(){IPT_PAINEL.abrir(k)},60)}
+    else if(n.url&&/^https?:/.test(n.url)){window.open(n.url,'_blank')}
     else if(n.url){var h=n.url.replace(/^\.\//,'').replace(/^#/,'');if(h.indexOf('painel')===0){abrirPainel()}else if(typeof mostrar==='function'&&document.getElementById('v-'+h)){mostrar(h)}else location.hash=h}
     else abrirPainel()}
   function abrirPainel(){if(typeof mostrar==='function')mostrar('lider')}
