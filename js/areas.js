@@ -32,7 +32,7 @@
 
   var css=document.createElement('style');
   css.textContent='#v-lider .ld-abas{display:none!important}.pa-grade[hidden],#paArea[hidden],.pa-sub[hidden],.pa-volta[hidden],#v-lider .ld-resumo[hidden],#v-lider .ld-painel[hidden]{display:none!important}'+
-    '.pa-grade{display:grid;gap:10px;margin:6px 0 4px}.pa-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:20px;padding:16px;box-shadow:var(--sombra)}'+
+    '.pa-grade{display:grid;gap:10px;margin:6px 0 4px}.pa-notif{background:var(--v3)!important}.pa-notif .ic{background:rgba(255,255,255,.12)!important;color:#fff!important}.pa-notif b{color:#fff!important}.pa-notif span span{color:rgba(255,255,255,.78)!important}.pa-notif i{color:#fff!important}.pa-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:20px;padding:16px;box-shadow:var(--sombra)}'+
     '.pa-card .ic{flex:0 0 48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--verde-claro,#E4ECE2);color:var(--v2)}.pa-card .ic svg{width:24px;height:24px}'+
     '.pa-card b{display:block;font-family:var(--t-marca);font-size:18px;font-weight:500;color:var(--v3)}.pa-card span{font-size:13.5px;color:var(--t2)}.pa-card i{margin-left:auto;font-style:normal;color:var(--v2);font-size:22px}.pa-cont{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--tijolo,#B5653F);margin-top:3px}'+
     '.pa-topo{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.pa-volta{display:inline-flex;align-items:center;gap:4px;color:var(--v2);font-weight:600;font-size:15px;min-height:40px}.pa-topo h2{font-family:var(--t-marca);font-weight:500;font-size:22px;color:var(--v3);margin:0}'+
@@ -61,7 +61,11 @@
     var n=function(id){if(exemplo)return 0;var e=$(id);return e?+(e.textContent||0):0},cont={pastoral:[n('ldN1')&&n('ldN1')+' para orar',n('ldN2')&&n('ldN2')+' visitas',n('ldN3')&&n('ldN3')+' sem contato'].filter(Boolean).join(' · '),servir:n('ldN4')?n('ldN4')+' novos':''};
     vl.querySelectorAll('.ld-painel').forEach(function(p){p.hidden=true});
     grade.innerHTML=ds.map(function(d,i){return '<button type="button" class="pa-card" data-i="'+i+'"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d.a.ic+'</svg></span><span><b>'+d.a.t+'</b><span>'+d.a.s+'</span>'+(cont[d.a.k]?'<em class="pa-cont">'+cont[d.a.k]+'</em>':'')+'</span><i>›</i></button>'}).join('');
-    grade.querySelectorAll('.pa-card').forEach(function(b){b.onclick=function(){entrar(ds[+b.dataset.i])}});
+    // atalho para mandar notificação aos celulares
+    if(window.IPT_PODE&&IPT_PODE('enviar_aviso')){var nb=document.createElement('button');nb.type='button';nb.className='pa-card pa-notif';
+      nb.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span><span><b>Enviar notificação</b><span>Aviso, versículo ou recado direto nos celulares</span></span><i>›</i>';
+      nb.onclick=function(){if(window.IPT_ENVIAR_NOTIF)IPT_ENVIAR_NOTIF()};grade.insertBefore(nb,grade.firstChild)}
+    grade.querySelectorAll('.pa-card[data-i]').forEach(function(b){b.onclick=function(){entrar(ds[+b.dataset.i])}});
   }
   function entrar(d,unica){
     atual=d.a.k;grade.hidden=true;topo.hidden=false;$('paVolta').hidden=!!unica;

@@ -81,7 +81,7 @@
       '<button id="admTxt"><span class="ic">✎</span><span><b>Editar textos, imagens e links</b><small>Toque em qualquer coisa da tela para trocar. Vale para todos, na hora.</small></span></button>'+
       '<button id="admAg"><span class="ic">◷</span><span><b>Agenda da semana</b><small>Cultos, oficinas e horários de cada dia</small></span></button>'+
       '<button id="admPr"><span class="ic">▶</span><span><b>Pregações</b><small>Acrescentar mensagens novas à lista</small></span></button>'+
-      '<button id="admAv"><span class="ic">✉</span><span><b>Enviar aviso</b><small>Notificação para quem ativou os avisos no celular</small></span></button>'+
+      '<button id="admAv"><span class="ic">✉</span><span><b>Enviar notificação</b><small>Aviso, versículo do dia ou recado direto no celular</small></span></button>'+
       '<button id="admSv"><span class="ic">✿</span><span><b>Oficinas e De Graça</b><small>Abrir oficinas, marcar os sábados e os atendimentos</small></span></button>'+
       '<button id="admAtv"><span class="ic">✐</span><span><b>Atividades das crianças</b><small>Arquivos do fim de semana: 2 a 5 e 6 a 11 anos</small></span></button>'+
       '<button id="admSr"><span class="ic">▤</span><span><b>Séries de pregações</b><small>Pastas, capas e em qual série fica cada pregação</small></span></button>'+
@@ -246,17 +246,48 @@
     abrirSheet('sh-adm-rv');
   }
   function avisoEd(){
-    var s=sheet('sh-adm-av','Enviar aviso'),c=s.querySelector('.cs-corpo');
-    c.innerHTML='<div class="ld-form"><p class="ld-obs">Pregações, reflexões, programações, oficinas, De Graça e datas do calendário já avisam sozinhas. Use aqui para um recado avulso.</p>'+
+    var s=sheet('sh-adm-av','Enviar notificação'),c=s.querySelector('.cs-corpo');
+    var vq=document.querySelector('#v-inicio .verso blockquote'),vc=document.querySelector('#v-inicio .verso cite');
+    var verso=vq?'“'+norm(vq.textContent).replace(/^[“"]|[”"]$/g,'')+'”'+(vc?' '+norm(vc.textContent):''):'';
+    var dom=new Date().getDay()===0;
+    var MOD={
+      recado:{n:'Recado',t:'',x:'',l:'./'},
+      verso:{n:'Versículo do dia',t:dom?'Hoje é dia do Senhor':'Versículo do dia',x:(dom?'Vamos juntos adorá-lo! ':'')+verso,l:'./#inicio'},
+      culto:{n:'Lembrete de culto',t:'Hoje tem culto',x:'Venha adorar com a gente: 9h30 culto, 10h50 EBD e 18h culto. Traga sua família!',l:'./#inicio'},
+      mural:{n:'Aviso do Mural',t:'',x:'',l:'./#mural'}};
+    c.innerHTML='<style>#sh-adm-av .nt-ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#sh-adm-av .nt-ch button{min-height:38px;padding:0 14px;border-radius:999px;background:#fff;color:var(--v3);font-weight:600;font-size:14px;box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)}#sh-adm-av .nt-ch button.on{background:var(--v3);color:#fff;box-shadow:none}'+
+      '#sh-adm-av .nt-prev{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.92);border-radius:18px;padding:12px 14px;box-shadow:0 6px 20px rgba(27,53,40,.14);margin:4px 0 16px}#sh-adm-av .nt-prev img{width:38px;height:38px;border-radius:9px;flex:none}#sh-adm-av .nt-prev b{display:block;font-size:15px;color:#111}#sh-adm-av .nt-prev p{margin:2px 0 0;font-size:14px;color:#333;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}#sh-adm-av .nt-prev small{display:flex;justify-content:space-between;font-size:12px;color:#777;margin-bottom:2px}'+
+      '#sh-adm-av .nt-mur{display:flex;flex-direction:column;gap:6px;margin:-6px 0 14px}#sh-adm-av .nt-mur button{text-align:left;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--v3);box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)}</style>'+
+      '<div class="ld-form"><p class="ld-obs">Vai direto para o celular de quem ativou as notificações. Pregações, programações, oficinas e o versículo das 6h30 já avisam sozinhos.</p>'+
+      '<p class="lbl" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t2)">O que enviar</p><div class="nt-ch" id="ntMod">'+Object.keys(MOD).map(function(k){return '<button type="button" data-m="'+k+'"'+(k==='recado'?' class="on"':'')+'>'+MOD[k].n+'</button>'}).join('')+'</div>'+
+      '<div class="nt-mur" id="ntMur" hidden></div>'+
       '<div class="grupo"><label for="avT">Título</label><input class="campo" id="avT" maxlength="80" placeholder="Ex.: Culto de Natal"></div>'+
       '<div class="grupo"><label for="avX">Texto</label><textarea class="msg" id="avX" maxlength="180" placeholder="Ex.: Dia 24, às 19h. Traga sua família!"></textarea></div>'+
-      '<div class="grupo"><label for="avL">Ao tocar, abre</label><select class="campo" id="avL"><option value="./">Início</option><option value="./#mural">Mural</option><option value="./#ouvir">Ouvir</option><option value="./#servir">Servir</option><option value="./#ofertas">Dízimos e ofertas</option><option value="./#obra">Obra</option></select></div>'+
-      '<button class="bt-p" id="avS" style="width:100%">Enviar para todos</button></div>';
+      '<div class="grupo"><label for="avL">Ao tocar, abre</label><select class="campo" id="avL"><option value="./">Início</option><option value="./#inicio">Versículo do dia (Início)</option><option value="./#mural">Mural</option><option value="./#ouvir">Ouvir</option><option value="./#culto">Culto em família</option><option value="./#servir">Servir</option><option value="./#quem">Quem somos</option><option value="./#ofertas">Dízimos e ofertas</option><option value="./#obra">Reforma</option></select></div>'+
+      '<p class="lbl" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t2)">Para quem</p><div class="nt-ch" id="ntPara"><button type="button" data-p="todos" class="on">Todos que ativaram</button><button type="button" data-p="lid">Só a liderança</button></div>'+
+      '<p class="lbl" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t2)">Assim vai chegar</p><div class="nt-prev"><img src="assets/icon-192.png" alt=""><div style="flex:1;min-width:0"><small><span>IPT</span><span>agora</span></small><b id="ntPT"></b><p id="ntPX"></p></div></div>'+
+      '<button class="bt-p" id="avS" style="width:100%">Enviar agora</button></div>';
+    var para='todos';
+    function prev(){$('ntPT').textContent=$('avT').value.trim()||'Título';$('ntPX').textContent=$('avX').value.trim();$('avS').textContent=para==='lid'?'Enviar para a liderança':'Enviar para todos'}
+    function usar(k){var m=MOD[k];c.querySelectorAll('#ntMod button').forEach(function(b){b.classList.toggle('on',b.dataset.m===k)});
+      $('avT').value=m.t;$('avX').value=(m.x||'').slice(0,180);$('avL').value=m.l;$('ntMur').hidden=k!=='mural';if(k==='mural')mural();prev()}
+    function mural(){var box=$('ntMur');box.innerHTML='<p class="ld-obs" style="margin:0">Carregando os avisos…</p>';
+      sb.from('avisos').select('*').eq('ativo',true).order('criado_em',{ascending:false}).limit(10).then(function(r){var l=r.data||[];
+        if(!l.length){box.innerHTML='<p class="ld-obs" style="margin:0">Nenhum aviso no Mural agora.</p>';return}
+        box.innerHTML='<p class="ld-obs" style="margin:0">Escolha o aviso:</p>'+l.map(function(a,i){return '<button type="button" data-a="'+i+'">'+e(a.titulo||'')+'</button>'}).join('');
+        box.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var a=l[+b.dataset.a];$('avT').value=(a.titulo||'').slice(0,80);$('avX').value=(a.texto||'').replace(/\s+/g,' ').slice(0,180);prev()}})})}
+    c.querySelectorAll('#ntMod button').forEach(function(b){b.onclick=function(){usar(b.dataset.m)}});
+    c.querySelectorAll('#ntPara button').forEach(function(b){b.onclick=function(){para=b.dataset.p;c.querySelectorAll('#ntPara button').forEach(function(x){x.classList.toggle('on',x===b)});prev()}});
+    $('avT').oninput=prev;$('avX').oninput=prev;prev();
     $('avS').onclick=function(){var t=$('avT').value.trim(),x=$('avX').value.trim();if(t.length<3){toast('Escreva um título');return}
-      if(!confirm('Enviar "'+t+'" para todos que ativaram os avisos?'))return;
-      sb.from('notificacoes').insert({chave:'aviso:'+Date.now(),tipo:'aviso',titulo:t,corpo:x||null,url:$('avL').value}).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos enviar');return}toast('Aviso enviado');fecharSheet()})};
+      if(!confirm('Enviar "'+t+'" '+(para==='lid'?'para a liderança':'para todos que ativaram as notificações')+'?'))return;
+      var reg={chave:'aviso:'+Date.now(),tipo:para==='lid'?'lideranca':'aviso',titulo:t,corpo:x||null,url:$('avL').value};
+      if(para==='lid')reg.para=['pastor','presbitero','diacono','admin'];
+      $('avS').disabled=true;
+      sb.from('notificacoes').insert(reg).then(function(r){$('avS').disabled=false;if(r.error){console.error(r.error);toast('Não conseguimos enviar: '+(r.error.message||''));return}toast('Notificação enviada');fecharSheet()})};
     abrirSheet('sh-adm-av');
   }
+  window.IPT_ENVIAR_NOTIF=function(){if(!pode('enviar_aviso')){toast('Sua função não envia notificações');return}avisoEd()};
 
   // ---------- oficinas e De Graça ----------
   var ICONES_OF=[['livro','Livro'],['musica','Música'],['pc','Computador'],['panela','Cozinha'],['mao','Trabalhos manuais'],['mic','Microfone'],['camera','Câmera'],['ferramenta','Ferramenta'],['coracao','Coração']];
