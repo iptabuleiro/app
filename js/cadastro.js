@@ -38,7 +38,7 @@
   function grupo(html){var d=document.createElement('div');d.className='grupo';d.innerHTML=html;return d}
   var prof=$('cProf'),gProf=prof&&prof.closest('.grupo');
   if(gProf){
-    var gt=grupo('<span class="tit">Profissão e trabalho *</span><p class="cad-dica" style="margin:0 0 8px">Hoje você…</p><div class="chips" id="cTrab" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" data-v="trabalho">Trabalho</button><button type="button" data-v="desempregado">Desempregado(a)</button><button type="button" data-v="estudante">Estudante</button><button type="button" data-v="aposentado">Aposentado(a)</button><button type="button" data-v="do_lar">Do lar</button></div>');
+    var gt=grupo('<span class="tit">Trabalho *</span><div class="chips" id="cTrab"><button type="button" data-v="trabalho">Trabalho</button><button type="button" data-v="desempregado">Desempregado(a)</button><button type="button" data-v="estudante">Estudante</button><button type="button" data-v="aposentado">Aposentado(a)</button><button type="button" data-v="do_lar">Do lar</button></div>');
     gProf.parentNode.insertBefore(gt,gProf);
     prof.placeholder='Ex.: professora, eletricista, vendedor';
   }
@@ -54,7 +54,7 @@
   }
   // só um por vez no trabalho
   if($('cTrab'))$('cTrab').querySelectorAll('button').forEach(function(b){b.onclick=function(){$('cTrab').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});marcarProf()}});
-  function marcarProf(){var t=chip('cTrab'),l=gProf&&gProf.querySelector('label');if(l)l.textContent=t==='trabalho'?'Qual a sua profissão? *':'Qual a sua profissão? (se tiver)'}
+  function marcarProf(){var t=chip('cTrab'),l=gProf&&gProf.querySelector('label');if(l)l.textContent=t==='trabalho'?'Profissão *':'Profissão (se tiver)'}
   function chip(id){var b=document.querySelector('#'+id+' button.on');return b?(b.dataset.v||b.textContent.trim()):''}
 
   // ---------- campos obrigatórios ----------
