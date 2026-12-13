@@ -15,12 +15,11 @@
   function lida(n){return n.criado_em<=base()||lidas().indexOf(n.chave)>=0}
   function marcarLida(k){var l=lidas();if(l.indexOf(k)<0){l.unshift(k);ls('ipt_lid_lidas',JSON.stringify(l.slice(0,200)))}}
   function todasLidas(){ls('ipt_lid_base',new Date().toISOString());ls('ipt_lid_lidas','[]')}
-  function buscar(){return sb.from('notificacoes').select('chave,titulo,corpo,url,criado_em').not('para','is',null).not('chave','like','lid:teste:%').gt('criado_em',new Date(Date.now()-14*864e5).toISOString()).order('criado_em',{ascending:false}).limit(30).then(function(r){return r.data||[]})}
+  function buscar(){return sb.from('notificacoes').select('chave,titulo,corpo,url,criado_em').eq('tipo','lideranca').not('chave','like','lid:teste:%').gt('criado_em',new Date(Date.now()-14*864e5).toISOString()).order('criado_em',{ascending:false}).limit(30).then(function(r){return r.data||[]})}
   function verificar(){
     if(!lider()){return}
     buscar().then(function(t){
-      var l=t.filter(function(n){return !lida(n)});marcar(l.length);if(!l.length||feito)return;feito=true;
-      faixa(l.length,l.slice(0,3).map(function(n){return n.titulo}).join(' · '));
+      var l=t.filter(function(n){return !lida(n)});window.__lidN=l.length;marcar(l.length);faixa(l);
     });
   }
   function marcar(n){
@@ -28,14 +27,20 @@
     if(!n){if(p)p.remove();return}
     if(!p){p=document.createElement('span');p.className='lid-pt';b.appendChild(p)}p.textContent=n>9?'9+':n;
   }
-  function faixa(n,txt){
-    var v=document.getElementById('v-inicio');if(!v||document.getElementById('lidFaixa'))return;
-    var f=document.createElement('button');f.id='lidFaixa';f.className='lid-faixa';
+  function faixa(l){
+    var v=document.getElementById('v-inicio');if(!v)return;var f0=document.getElementById('lidFaixa');if(f0)f0.remove();if(!l.length)return;
+    var n=l.length,f=document.createElement('button');f.id='lidFaixa';f.className='lid-faixa';
     f.innerHTML='<span class="lid-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span><b>'+(n===1?'1 novidade para a liderança':n+' novidades para a liderança')+'</b><span></span></span>';
-    f.querySelector('span span').textContent=txt+' · Toque para abrir o Painel';
-    f.onclick=function(){abrirPainel()};
+    f.querySelector('span span').textContent=(n===1?l[0].titulo+' · Toque para ver':l.slice(0,2).map(function(x){return x.titulo}).join(' · ')+' · Toque para ver');
+    // uma só: vai direto ao lugar e some; várias: abre as Novidades do Painel já abertas
+    f.onclick=function(){f.remove();if(n===1){ir(l[0])}else{aberto=true;abrirPainel()}};
     v.insertBefore(f,v.firstElementChild);
   }
+  function rota(n){return ((n.url||'').split('#painel/')[1]||'').split('/')[0]}
+  function ir(n){marcarLida(n.chave);marcar(Math.max(0,(+(window.__lidN||1))-1));var k=rota(n);
+    if(k&&window.IPT_PAINEL){abrirPainel();setTimeout(function(){IPT_PAINEL.abrir(k)},60)}
+    else if(n.url){var h=n.url.replace(/^\.\//,'').replace(/^#/,'');if(h.indexOf('painel')===0){abrirPainel()}else if(typeof mostrar==='function'&&document.getElementById('v-'+h)){mostrar(h)}else location.hash=h}
+    else abrirPainel()}
   function abrirPainel(){if(typeof mostrar==='function')mostrar('lider')}
   function visto(nao){marcar(nao);if(!nao){var f=document.getElementById('lidFaixa');if(f)f.remove()}}
   // no Painel: lista "Novidades" no topo; cada item leva à aba certa
@@ -47,7 +52,7 @@
     var b=document.createElement('button');b.type='button';b.className='lid-it'+(novo?' novo':'');b.dataset.k=k;
     b.innerHTML='<i></i><span><b></b><small></small></span><em>›</em>';b.querySelector('b').textContent=n.titulo;
     b.querySelector('small').textContent=quando(n.criado_em)+(ROT[k]?' · '+ROT[k]:'');
-    b.onclick=function(){marcarLida(n.chave);if(window.IPT_PAINEL&&k)IPT_PAINEL.abrir(k);else if(n.url)location.hash=n.url.replace(/^\.\//,'').replace(/^#/,'');};return b}
+    b.onclick=function(){ir(n);setTimeout(novidades,400)};return b}
   function novidades(){
     var g=document.getElementById('paGrade');if(!g)return;
     buscar().then(function(t){
