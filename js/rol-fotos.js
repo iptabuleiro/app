@@ -15,7 +15,7 @@
     if(!sb||!falta.length)return Promise.resolve();falta.forEach(function(p){pedindo[p]=1});
     return sb.storage.from('fotos').createSignedUrls(falta,3600).then(function(r){(r.data||[]).forEach(function(x){if(x.signedUrl)CACHE[x.path]=x.signedUrl})}).catch(function(){}).then(function(){falta.forEach(function(p){delete pedindo[p]})});
   }
-  function ampliar(src,nome){var d=document.createElement('div');d.className='foto-zoom';d.innerHTML='<img alt=""><b></b><button type="button">Fechar</button>';d.querySelector('img').src=src;d.querySelector('b').textContent=nome||'';
+  function ampliar(src,nome){var d=document.createElement('div');d.className='foto-zoom';d.innerHTML='<img alt=""><b></b><button type="button">Fechar</button>';d.querySelector('img').src=src;d.querySelector('b').textContent=nome||'';var fz=function(){if(window.IPT_AJEITA_NAV)setTimeout(IPT_AJEITA_NAV,50)};d.addEventListener('click',fz);
     d.onclick=function(){d.remove()};document.body.appendChild(d)}
   function aplicar(){
     var bs=[].slice.call(document.querySelectorAll('#rlLista .ld-pess,#ldPessoas .ld-pess'));

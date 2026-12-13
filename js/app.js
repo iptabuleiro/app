@@ -658,3 +658,16 @@ function cpfOk(v){var c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c
 var cadFoto=null;
 function escolherFoto(cam){var i=document.getElementById('cFoto');if(cam)i.setAttribute('capture','user');else i.removeAttribute('capture');i.value='';i.click()}
 document.getElementById('cFoto').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(cadFoto)URL.revokeObjectURL(cadFoto);cadFoto=URL.createObjectURL(f);var a=document.getElementById('cAv');a.innerHTML='';var im=document.createElement('img');im.src=cadFoto;im.alt='Sua foto';a.appendChild(im);document.getElementById('cFotoBt').textContent='Tirar outra'});
+
+/* iPhone: a barra de baixo às vezes fica "presa" no meio da tela depois de abrir e fechar uma janela.
+   Aqui ela é redesenhada no lugar certo sempre que isso pode acontecer. */
+(function(){var nav=document.querySelector('.nav');if(!nav)return;
+  function ajeita(){requestAnimationFrame(function(){nav.style.display='none';void nav.offsetHeight;nav.style.display=''})}
+  window.IPT_AJEITA_NAV=ajeita;
+  var fs=window.fecharSheet;if(fs)window.fecharSheet=function(){var r=fs.apply(this,arguments);setTimeout(ajeita,360);return r};
+  var ff=window.fecharFoto;if(ff)window.fecharFoto=function(){var r=ff.apply(this,arguments);ajeita();return r};
+  window.addEventListener('pageshow',ajeita);window.addEventListener('orientationchange',function(){setTimeout(ajeita,300)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)ajeita()});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){clearTimeout(ajeita.t);ajeita.t=setTimeout(ajeita,150)});
+  var tr=null;window.addEventListener('scroll',function(){clearTimeout(tr);tr=setTimeout(function(){var r=nav.getBoundingClientRect(),h=window.innerHeight;if(window.innerWidth<480&&Math.abs(r.bottom-h)>2&&!document.querySelector('.sheet.on'))ajeita()},180)},{passive:true});
+})();
