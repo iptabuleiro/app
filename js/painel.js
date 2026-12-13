@@ -250,16 +250,23 @@
       if(r.data)r.data.sort(function(a,b){return (a.papel==='pendente'?0:1)-(b.papel==='pendente'?0:1)});
       if(!aviso(r,'Não conseguimos carregar os acessos.'))return;
       sec.innerHTML='<h3 class="ld-h">Quem acessa o quê</h3><p class="ld-obs">Aqui aparece quem já entrou no app pelo menos uma vez. Marque as funções de cada pessoa; ela pode ter mais de uma. Pastor e presbíteros veem tudo; diáconos veem nomes e contatos para o cuidado; a Comissão da reforma edita a página da obra.</p>'+
-        '<div class="ld-lista">'+(r.data||[]).map(function(p){
-          return '<div class="ld-card"><div class="top"><b>'+esc(p.email)+'</b></div>'+
-            '<div class="ld-acoes"><input class="campo" data-nome="'+p.id+'" value="'+esc(p.nome||'')+'" placeholder="Nome que aparece para a liderança" aria-label="Nome de '+esc(p.email)+'"></div>'+
-            '<div class="ld-acoes" style="display:block">'+chipsFuncoes('fa-'+p.id,funcoesDe(p)).replace('class="cs-chk fc-func"','class="cs-chk fc-func" data-perfil="'+p.id+'"')+'</div></div>'}).join('')+'</div>';
+        '<input class="campo" id="acBusca" placeholder="Buscar pelo nome ou e-mail" style="margin:0 0 10px">'+
+        '<div class="ld-lista ac-lista">'+(r.data||[]).map(function(p){var fs=funcoesDe(p);
+          return '<details class="ld-card ac-p" data-busca="'+esc(((p.nome||'')+' '+p.email).toLowerCase())+'"><summary><span class="ac-q"><b>'+esc(p.nome||'Sem nome')+'</b><small>'+esc(p.email)+'</small>'+
+            '<em class="ac-f'+(p.papel==='pendente'?' pend':'')+'">'+(p.papel==='pendente'?'Aguarda liberação':esc(nomesDe(fs)))+'</em></span><i class="ac-seta">›</i></summary>'+
+            '<div class="ac-corpo"><div class="ld-acoes"><input class="campo" data-nome="'+p.id+'" value="'+esc(p.nome||'')+'" placeholder="Nome que aparece para a liderança" aria-label="Nome de '+esc(p.email)+'"></div>'+
+            '<div class="ld-acoes" style="display:block">'+chipsFuncoes('fa-'+p.id,fs).replace('class="cs-chk fc-func"','class="cs-chk fc-func" data-perfil="'+p.id+'"')+'</div></div></details>'}).join('')+'</div>'+
+        '<style>.ac-p{padding:0!important}.ac-p summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}.ac-p summary::-webkit-details-marker{display:none}'+
+        '.ac-q{flex:1;min-width:0}.ac-q b{display:block;color:var(--v3);font-size:16px}.ac-q small{display:block;color:var(--t2);font-size:13px;overflow:hidden;text-overflow:ellipsis}'+
+        '.ac-f{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--v2);background:rgba(44,133,99,.08);padding:3px 10px;border-radius:999px}.ac-f.pend{color:#fff;background:var(--tijolo,#B5653F)}'+
+        '.ac-seta{font-style:normal;color:var(--v2);font-size:22px;transition:transform .2s}.ac-p[open] .ac-seta{transform:rotate(90deg)}.ac-corpo{padding:0 16px 14px;border-top:1px solid var(--linha,#E3EAE5)}</style>';
+      var bu=document.getElementById('acBusca');if(bu)bu.oninput=function(){var q=bu.value.trim().toLowerCase();sec.querySelectorAll('.ac-p').forEach(function(d){d.hidden=q&&d.dataset.busca.indexOf(q)<0})};
       sec.querySelectorAll('input[data-nome]').forEach(function(x){x.onchange=function(){
-        sb.from('perfis').update({nome:x.value.trim()||null}).eq('id',x.dataset.nome).then(function(r){if(aviso(r,'Não conseguimos salvar o nome.')){NOME[x.dataset.nome]=x.value.trim();toast('Nome salvo')}})}});
+        sb.from('perfis').update({nome:x.value.trim()||null}).eq('id',x.dataset.nome).then(function(r){if(aviso(r,'Não conseguimos salvar o nome.')){NOME[x.dataset.nome]=x.value.trim();toast('Nome salvo');var d=x.closest('.ac-p');if(d)d.querySelector('.ac-q b').textContent=x.value.trim()||'Sem nome'}})}});
       sec.querySelectorAll('.fc-func[data-perfil]').forEach(function(s){s.onchange=function(){
         var eu=(A().sessao||{}).user;var id=s.dataset.perfil,fs=lerFuncoes(s),pa=principal(fs);
         if(eu&&eu.id===id&&!fs.some(function(k){return CONSELHO.indexOf(k)>=0})&&!confirm('Você vai tirar o seu próprio acesso ao Painel. Continuar?')){carregar();return}
-        sb.from('perfis').update({papel:pa,funcoes:fs}).eq('id',id).then(function(r){if(aviso(r,'Não conseguimos mudar as funções.'))toast('Funções: '+nomesDe(fs))})}});
+        sb.from('perfis').update({papel:pa,funcoes:fs}).eq('id',id).then(function(r){if(aviso(r,'Não conseguimos mudar as funções.')){toast('Funções: '+nomesDe(fs));var em=s.closest('.ac-p');em=em&&em.querySelector('.ac-f');if(em){em.textContent=nomesDe(fs);em.classList.toggle('pend',pa==='pendente')}}})}});
     });
   }
 

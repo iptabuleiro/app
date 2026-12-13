@@ -43,15 +43,34 @@
   window.IPT_LANCAR=abrir;
   function campos(){return '<div class="ld-form"><div class="grupo"><label for="lcT">Título da mensagem *</label><input class="campo" id="lcT" placeholder="Ex.: Os presbíteros que governam bem"></div>'+
       '<div class="cad-2"><div class="grupo"><label for="lcR">Texto bíblico</label><input class="campo" id="lcR" placeholder="1Tm 5.17-19"></div><div class="grupo"><label for="lcD">Data</label><input class="campo cdata" id="lcD" inputmode="numeric" maxlength="10" value="'+hoje()+'"></div></div>'+
-      '<div class="cad-2"><div class="grupo"><label for="lcS">Série</label><input class="campo" id="lcS" value="Cuidando da Igreja" list="lcSL"><datalist id="lcSL">'+(window.IPT_SERIES?IPT_SERIES():[]).map(function(x){return '<option value="'+String(x.nome).replace(/"/g,"&quot;")+'">'}).join('')+'</datalist></div><div class="grupo"><label for="lcP">Pregador</label><input class="campo" id="lcP" placeholder="Pr. …"></div></div>'+
+      '<div class="cad-2"><div class="grupo"><label for="lcS">Série *</label>'+selSerie('lcS','__')+'</div><div class="grupo"><label for="lcPs">Quem pregou</label>'+selPregador('lcP','')+'</div></div>'+
       '<div class="grupo"><label for="lcY">Link do YouTube (se tiver)</label><input class="campo" id="lcY" placeholder="opcional"></div>'+
       '<div class="grupo"><span class="tit">Capa (série e título)</span><label class="lc-capa" id="lcCapaL"><span id="lcCapaTx">Escolher imagem da capa (opcional)</span><input type="file" id="lcCapa" accept="image/*" hidden></label></div></div>'}
+
+  /* série: escolha obrigatória, com a opção de não entrar em série nenhuma */
+  function nomesSeries(){var l=(window.IPT_SERIES?IPT_SERIES():[]).map(function(x){return x.nome}).filter(function(n){return n&&!/^avulsas$/i.test(n)});return l}
+  function selSerie(id,v){var l=nomesSeries();if(v&&v!=='__'&&l.indexOf(v)<0)l.push(v);
+    return '<select class="campo" id="'+id+'"><option value="__"'+(v==='__'?' selected':'')+' disabled>Escolha a série…</option><option value=""'+(v===''||v==null?' selected':'')+'>Nenhuma (mensagem avulsa)</option>'+
+      l.map(function(n){return '<option'+(n===v?' selected':'')+'>'+e(n)+'</option>'}).join('')+'</select>'}
+  function serieDe(id){var v=$(id).value;return v==='__'?undefined:(v||null)}
+  /* quem pregou: o pastor e os presbíteros já aparecem; "Outro" deixa escrever */
+  var PREG=[];
+  function carregarPregadores(){if(!sb||PREG.length)return;sb.rpc('lideranca_publica').then(function(r){if(r.error||!r.data)return;
+    PREG=r.data.filter(function(x){return x.cargo==='pastor'||x.cargo==='presbitero'}).sort(function(a,b){return a.cargo===b.cargo?0:(a.cargo==='pastor'?-1:1)})
+      .map(function(x){return (x.cargo==='pastor'?'Pr. ':'Presb. ')+x.nome});
+    ['lcP','peP'].forEach(function(id){var s=$(id+'s');if(s){var v=$(id).value;s.outerHTML=selPregador(id,v,true)}ligaPregador(id)})})}
+  function selPregador(id,v,soSel){var l=PREG.slice();var outro=v&&l.indexOf(v)<0;
+    var sel='<select class="campo" id="'+id+'s"><option value="">Escolha…</option>'+l.map(function(n){return '<option'+(n===v?' selected':'')+'>'+e(n)+'</option>'}).join('')+'<option value="__outro"'+(outro?' selected':'')+'>Outro…</option></select>';
+    if(soSel)return sel;
+    return sel+'<input class="campo" id="'+id+'" placeholder="Nome de quem pregou" value="'+e(v||'')+'" style="margin-top:6px'+(outro?'':';display:none')+'">'}
+  function ligaPregador(id){var s=$(id+'s'),i=$(id);if(!s||!i)return;s.onchange=function(){if(s.value==='__outro'){i.style.display='';i.value='';i.focus()}else{i.style.display='none';i.value=s.value}}}
   function desenhar(recuperar){
     var c=$('lcCorpo');
     c.innerHTML=(recuperar?'<div class="lc-aviso"><b>Tem uma gravação que não foi enviada</b> ('+Math.round(recuperar.reduce(function(s,x){return s+x.blob.size},0)/1048576)+' MB). <button class="link-termo" id="lcRecup">Recuperar e enviar</button> · <button class="link-termo" id="lcDesc" style="color:var(--tijolo)">Descartar</button></div>':'')+
       campos()+'<div class="lc-modo"><button data-m="gravar"'+(modo==='gravar'?' class="on"':'')+'>Gravar agora</button><button data-m="arquivo"'+(modo==='arquivo'?' class="on"':'')+'>Enviar arquivo</button></div><div id="lcArea"></div>';
     c.querySelectorAll('.lc-modo button').forEach(function(b){b.onclick=function(){if(G.rec){toast('Termine a gravação primeiro');return}modo=b.dataset.m;c.querySelectorAll('.lc-modo button').forEach(function(x){x.classList.toggle('on',x===b)});area()}});
     $('lcCapa').onchange=function(){var f=this.files[0];if(!f)return;reduzir(f).then(function(b){capa=b;var u=URL.createObjectURL(b),l=$('lcCapaL');l.style.backgroundImage='url("'+u+'")';l.classList.add('tem');$('lcCapaTx').textContent='Trocar capa'})};
+    ligaPregador('lcP');carregarPregadores();
     if($('lcRecup'))$('lcRecup').onclick=function(){recuperar_(recuperar)};
     if($('lcDesc'))$('lcDesc').onclick=function(){if(confirm('Descartar a gravação guardada no aparelho?'))limpar().then(function(){desenhar(null)})};
     area();
@@ -90,6 +109,7 @@
   function iniciar(){
     if(!window.MediaRecorder){toast('Este navegador não grava áudio. Atualize o celular ou use o envio de arquivo.');return}
     if(!$('lcT').value.trim()){toast('Escreva o título antes de gravar');$('lcT').focus();return}
+    if(serieDe('lcS')===undefined){toast('Escolha a série (ou “Nenhuma”) antes de gravar');$('lcS').focus();return}
     (function(){var mesa=$('lcMesa')&&$('lcMesa').checked,ent=$('lcEnt')&&$('lcEnt').value,c={echoCancellation:false,noiseSuppression:false,autoGainControl:!mesa,channelCount:1};if(ent)c.deviceId={exact:ent};return navigator.mediaDevices.getUserMedia({audio:c})})().then(function(st){
       G.stream=st;G.tipo=tipoGravacao();G.parte=0;G.partes=[];G.acum=0;limpar();acender();medidor(st);novaParte();
       G.timer=setInterval(relogio,500);botoes();$('lcEst').innerHTML='<span class="lc-dot"></span>Gravando';
@@ -137,10 +157,37 @@
       return sb.storage.from('pregacoes').upload(c,b,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;return sb.from('pregacoes').update({capa:c}).eq('id',item.id)}).then(function(r){if(r.error)throw r.error;
         item.capa=sb.storage.from('pregacoes').getPublicUrl(c).data.publicUrl;toast('Capa trocada');if(depois)depois(item);if(window.IPT_PLAYER)IPT_PLAYER.carregar()})}).catch(function(x){console.error(x);toast('Não conseguimos enviar a capa.')})};i.click()};
 
+  // ---------- editar ou apagar uma pregação já lançada ----------
+  window.IPT_EDITAR_PREGACAO=function(x,depois){if(!pode()||!x||!x.id)return;
+    var sh=$('sh-preg-ed');if(!sh){sh=document.createElement('div');sh.className='sheet';sh.id='sh-preg-ed';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+      sh.innerHTML='<div class="alca"></div><h2>Editar pregação</h2><div id="peCorpo"></div>';document.body.appendChild(sh)}
+    var d=(x.data||'').split('-').reverse().join('/');
+    $('peCorpo').innerHTML='<div class="ld-form"><div class="grupo"><label for="peT">Título *</label><input class="campo" id="peT" value="'+e(x.titulo)+'"></div>'+
+      '<div class="cad-2"><div class="grupo"><label for="peR">Texto bíblico</label><input class="campo" id="peR" value="'+e(x.ref)+'"></div><div class="grupo"><label for="peD">Data</label><input class="campo cdata" id="peD" inputmode="numeric" maxlength="10" value="'+e(d)+'"></div></div>'+
+      '<div class="grupo"><label for="peS">Série</label>'+selSerie('peS',x.serie||'')+'</div>'+
+      '<div class="grupo"><label for="pePs">Quem pregou</label>'+selPregador('peP',x.pregador||'')+'</div>'+
+      '<div class="grupo"><label for="peY">Link do YouTube (se tiver)</label><input class="campo" id="peY" value="'+(x.yt?'https://youtu.be/'+e(x.yt):'')+'" placeholder="opcional"></div>'+
+      '<button class="bt-p" id="peSalvar" style="width:100%">Salvar alterações</button>'+
+      '<button class="bt-s" id="peApagar" style="width:100%;margin-top:10px;color:var(--erro,#C8453B)">Apagar esta pregação</button></div>';
+    ligaPregador('peP');carregarPregadores();
+    $('peSalvar').onclick=function(){var t=$('peT').value.trim();if(!t){toast('Escreva o título');return}
+      var dm=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec($('peD').value.trim());if(!dm){toast('Data no formato dd/mm/aaaa');return}
+      var reg={titulo:t,referencia:$('peR').value.trim()||null,data:dm[3]+'-'+dm[2]+'-'+dm[1],serie:serieDe('peS')||null,pregador:$('peP').value.trim()||null,youtube:idYT($('peY').value.trim())};
+      this.disabled=true;var b=this;
+      sb.from('pregacoes').update(reg).eq('id',x.id).then(function(r){b.disabled=false;if(r.error){console.error(r.error);toast('Não conseguimos salvar');return}
+        toast('Pregação atualizada');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar();if(depois)depois()})};
+    $('peApagar').onclick=function(){if(!confirm('Apagar “'+x.titulo+'”? O áudio sai do app e não dá para desfazer.'))return;
+      sb.from('pregacoes').select('partes,capa').eq('id',x.id).maybeSingle().then(function(r){var arq=((r.data&&r.data.partes)||[]).concat(r.data&&r.data.capa?[r.data.capa]:[]);
+        return sb.from('pregacoes').delete().eq('id',x.id).then(function(r2){if(r2.error)throw r2.error;if(arq.length)sb.storage.from('pregacoes').remove(arq).then(function(){})})})
+        .then(function(){toast('Pregação apagada');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar();if(depois)depois()})
+        .catch(function(er){console.error(er);toast('Não conseguimos apagar')})};
+    abrirSheet('sh-preg-ed')};
+
   // ---------- enviar ----------
   function idYT(y){return (/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/.exec(y||'')||[])[1]||(/^[\w-]{11}$/.test(y||'')?y:null)}
   function enviar(partes,recup){
     var t=$('lcT').value.trim();if(!t){toast('Escreva o título');return}
+    if(serieDe('lcS')===undefined){toast('Escolha a série (ou “Nenhuma”)');$('lcS').focus();return}
     var d=window.isoDe?isoDe($('lcD').value):null;if(!d){toast('Confira a data');return}
     var grande=partes.filter(function(p){return p.blob.size>50*1024*1024})[0];if(grande){toast('Um dos arquivos passou de 50 MB. Não dá para enviar.');return}
     var base=d.slice(0,4)+'/'+d.slice(5,7)+'/'+Date.now().toString(36),cam=[],i=0;
@@ -153,7 +200,7 @@
     function salvar(){
       if(capa&&!salvar.capa){salvar.capa=1;var cc='capas/'+base.replace(/\//g,'-')+'.jpg';$('lcProg').textContent='Enviando a capa…';
         return sb.storage.from('pregacoes').upload(cc,capa,{contentType:'image/jpeg'}).then(function(r){salvar.cam=r.error?null:cc;salvar()})}
-      sb.from('pregacoes').insert({capa:salvar.cam||null,titulo:t,referencia:$('lcR').value.trim()||null,serie:$('lcS').value.trim()||null,pregador:$('lcP').value.trim()||null,data:d,duracao:dur||null,partes:cam,youtube:idYT($('lcY').value.trim())}).then(function(r){
+      sb.from('pregacoes').insert({capa:salvar.cam||null,titulo:t,referencia:$('lcR').value.trim()||null,serie:serieDe('lcS')||null,pregador:$('lcP').value.trim()||null,data:d,duracao:dur||null,partes:cam,youtube:idYT($('lcY').value.trim())}).then(function(r){
         if(r.error){console.error(r.error);toast('O áudio subiu, mas não conseguimos registrar a mensagem.');return}
         limpar();arquivo=null;dur=0;capa=null;toast('Pregação lançada! Já está no player.');fecharSheet();if(window.IPT_PLAYER)IPT_PLAYER.carregar()})
     }

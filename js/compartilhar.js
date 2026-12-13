@@ -104,7 +104,7 @@
   var ICONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 
   var css=document.createElement('style');
-  css.textContent='.ib.cp svg{width:22px;height:22px}.sh-cp{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--v2);background:rgba(44,133,99,.08)}.sh-cp svg{width:20px;height:20px}';
+  css.textContent='.ib.cp svg{width:22px;height:22px}.sh-cp{position:absolute;top:14px;right:66px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--v2);background:rgba(44,133,99,.08)}.sh-cp svg{width:20px;height:20px}';
   document.head.appendChild(css);
   var ic=document.querySelector('.topo .icones');
   if(ic){var b=document.createElement('button');b.className='ib cp';b.setAttribute('aria-label','Compartilhar esta página');b.innerHTML=ICONE;b.onclick=compartilhar;ic.insertBefore(b,ic.firstChild)}

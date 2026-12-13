@@ -139,7 +139,7 @@ function confirmarOficina(e){e.preventDefault();if(document.getElementById('ofBt
 
 /* ===== sheets ===== */
 var sheetAberta=null;
-function abrirSheet(id){sheetAberta=document.getElementById(id);sheetAberta.classList.add('on');document.getElementById('fundoSheet').classList.add('on');document.body.style.overflow='hidden'}
+function abrirSheet(id){sheetAberta=document.getElementById(id);if(sheetAberta&&!sheetAberta.querySelector(':scope > .sh-x')){var x=document.createElement('button');x.type='button';x.className='sh-x';x.setAttribute('aria-label','Fechar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=function(){fecharSheet()};sheetAberta.insertBefore(x,sheetAberta.firstChild)}sheetAberta.classList.add('on');document.getElementById('fundoSheet').classList.add('on');document.body.style.overflow='hidden'}
 function fecharSheet(){if(!sheetAberta)return;sheetAberta.classList.remove('on');document.getElementById('fundoSheet').classList.remove('on');document.body.style.overflow='';var s=sheetAberta;sheetAberta=null;setTimeout(function(){resetSheet(s)},350)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(document.getElementById('sh-termo').classList.contains('on'))fecharTermo();else fecharSheet()}});
 function resetSheet(s){
