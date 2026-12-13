@@ -139,8 +139,13 @@ function confirmarOficina(e){e.preventDefault();if(document.getElementById('ofBt
 
 /* ===== sheets ===== */
 var sheetAberta=null;
-function abrirSheet(id){sheetAberta=document.getElementById(id);if(sheetAberta&&!sheetAberta.querySelector(':scope > .sh-x')){var x=document.createElement('button');x.type='button';x.className='sh-x';x.setAttribute('aria-label','Fechar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=function(){fecharSheet()};sheetAberta.insertBefore(x,sheetAberta.firstChild)}sheetAberta.classList.add('on');document.getElementById('fundoSheet').classList.add('on');document.body.style.overflow='hidden'}
-function fecharSheet(){if(!sheetAberta)return;sheetAberta.classList.remove('on');document.getElementById('fundoSheet').classList.remove('on');document.body.style.overflow='';var s=sheetAberta;sheetAberta=null;setTimeout(function(){resetSheet(s)},350)}
+var sheetPilha=[];
+function abrirSheet(id){var nova=document.getElementById(id);if(sheetAberta&&nova&&sheetAberta!==nova&&sheetAberta.classList.contains('on')){sheetPilha.push(sheetAberta);sheetAberta.style.zIndex=''}sheetPilha=sheetPilha.filter(function(x){return x!==nova});sheetAberta=nova;if(sheetAberta&&sheetPilha.length)sheetAberta.style.zIndex=String(60+sheetPilha.length*2);if(sheetAberta&&!sheetAberta.querySelector(':scope > .sh-x')){var x=document.createElement('button');x.type='button';x.className='sh-x';x.setAttribute('aria-label','Fechar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=function(){fecharSheet()};sheetAberta.insertBefore(x,sheetAberta.firstChild)}sheetAberta.classList.add('on');document.getElementById('fundoSheet').classList.add('on');document.body.style.overflow='hidden'}
+function fecharSheet(){if(!sheetAberta)return;sheetAberta.classList.remove('on');var s=sheetAberta;sheetAberta=null;s.style.zIndex='';
+  /* uma janela aberta por cima de outra: ao fechar, volta para a de baixo */
+  while(sheetPilha.length){var a=sheetPilha.pop();if(a.classList.contains('on')){sheetAberta=a;break}}
+  if(!sheetAberta){document.getElementById('fundoSheet').classList.remove('on');document.body.style.overflow=''}
+  setTimeout(function(){resetSheet(s)},350)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(document.getElementById('sh-termo').classList.contains('on'))fecharTermo();else fecharSheet()}});
 function resetSheet(s){
   if(s.id==='sh-agendar'){document.getElementById('ag-form').hidden=false;document.getElementById('ag-ok').hidden=true;s.querySelector('form').reset();horaEsc=null;validarAgenda()}
@@ -259,7 +264,8 @@ validarServir();
 
 /* ===== termo ===== */
 (function(){var f=document.createElement('div');f.className='fundo-sheet';f.id='fundoTermo';f.style.zIndex=71;f.onclick=fecharTermo;document.body.appendChild(f)})();
-function abrirTermo(){document.getElementById('sh-termo').classList.add('on');document.getElementById('fundoTermo').classList.add('on');document.getElementById('sh-termo').scrollTop=0}
+function xEm(sh,fn){if(sh&&!sh.querySelector(':scope > .sh-x')){var x=document.createElement('button');x.type='button';x.className='sh-x';x.setAttribute('aria-label','Fechar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=fn;sh.insertBefore(x,sh.firstChild)}}
+function abrirTermo(){xEm(document.getElementById('sh-termo'),fecharTermo);document.getElementById('sh-termo').classList.add('on');document.getElementById('fundoTermo').classList.add('on');document.getElementById('sh-termo').scrollTop=0}
 function fecharTermo(){document.getElementById('sh-termo').classList.remove('on');document.getElementById('fundoTermo').classList.remove('on')}
 
 document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('clic')){e.preventDefault();e.target.click()}});
@@ -358,7 +364,7 @@ document.addEventListener('keydown',function(e){if(document.getElementById('lb')
 (function(){var x0=null,el=document.getElementById('lb');el.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)passoFoto(dx<0?1:-1);x0=null})})();
 
 function agradecerPix(chave){try{navigator.clipboard.writeText(chave).catch(function(){})}catch(e){}
-  document.getElementById('sh-obrigado').classList.add('on');document.getElementById('fundoObrigado').classList.add('on')}
+  xEm(document.getElementById('sh-obrigado'),fecharObrigado);document.getElementById('sh-obrigado').classList.add('on');document.getElementById('fundoObrigado').classList.add('on')}
 function fecharObrigado(){document.getElementById('sh-obrigado').classList.remove('on');document.getElementById('fundoObrigado').classList.remove('on')}
 function copiarPix(){agradecerPix(document.getElementById('pix').textContent.replace(/\D/g,''))}
 
@@ -452,13 +458,28 @@ function montarCulto(){
   document.getElementById('cdPassos').innerHTML=passos.map(function(x,i){return '<i class="'+(i<cdPasso?'ok':i===cdPasso?'on':'')+'"></i>'}).join('');
   document.getElementById('cdCard').innerHTML='<small>'+(cdPasso+1)+' de 5 · '+p[0]+'</small><h3>'+p[1]+'</h3>'+p[2];
   document.getElementById('cdVoltar').style.visibility=cdPasso?'visible':'hidden';
-  document.getElementById('cdProx').textContent=cdPasso<4?'Próximo':'Concluir';
+  document.getElementById('cdProx').textContent=cdPasso<4?'Próximo':'Fizemos o culto';
   document.getElementById('cdFim').hidden=true;document.getElementById('cdCard').hidden=false;document.getElementById('cdNav').hidden=false;
 }
-function cdIr(d){if(cdPasso+d>4){document.getElementById('cdCard').hidden=true;document.getElementById('cdNav').hidden=true;document.getElementById('cdFim').hidden=false;document.getElementById('cdPassos').querySelectorAll('i').forEach(function(i){i.className='ok'});return}cdPasso=Math.max(0,cdPasso+d);montarCulto();window.scrollTo({top:0,behavior:'smooth'})}
+function cdIr(d){if(cdPasso+d>4){cdRegistrar();document.getElementById('cdCard').hidden=true;document.getElementById('cdNav').hidden=true;document.getElementById('cdFim').hidden=false;document.getElementById('cdPassos').querySelectorAll('i').forEach(function(i){i.className='ok'});return}cdPasso=Math.max(0,cdPasso+d);montarCulto();window.scrollTo({top:0,behavior:'smooth'})}
 (function(){var t=document.getElementById('cdHomeDia');if(!t)return;var d=diaCulto(),dd=cdDados(d);t.textContent=(dd.fase==='fix'?'Fixação':'Preparação')+' · '+dd.ref})();
 (function(){var c=CD_CAT[cdSemana()%CD_CAT.length];document.getElementById('cdCatT').textContent='Para memorizar nesta semana · Breve Catecismo · '+c[0];document.getElementById('cdCatQ').textContent=c[1];document.getElementById('cdCatR').textContent=c[2]})();
 
+/* culto em família: guarda neste aparelho os dias em que a família fez o culto e mostra a semana */
+function cdIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function cdDiasFeitos(){try{return JSON.parse(localStorage.getItem('ipt_culto_dias')||'[]')}catch(e){return []}}
+function cdRegistrar(){var l=cdDiasFeitos(),h=cdIso(new Date());if(l.indexOf(h)<0){l.push(h);l=l.slice(-120);try{localStorage.setItem('ipt_culto_dias',JSON.stringify(l))}catch(e){}}cdSemanaFeita();cdHomeFeito()}
+function cdSeguidos(){var l=cdDiasFeitos(),d=new Date(),n=0;if(l.indexOf(cdIso(d))<0)d.setDate(d.getDate()-1);
+  for(var i=0;i<200;i++){if(l.indexOf(cdIso(d))>=0){n++;d.setDate(d.getDate()-1)}else if(d.getDay()===0){d.setDate(d.getDate()-1)}else break}return n}
+function cdSemanaFeita(){var f=document.getElementById('cdFim');if(!f)return;var b=document.getElementById('cdSem');if(!b){b=document.createElement('div');b.id='cdSem';b.style.cssText='margin:14px 0 6px';var r=f.querySelector('.cd-ref');f.insertBefore(b,r)}
+  var l=cdDiasFeitos(),hj=new Date(),seg=new Date(hj);seg.setDate(hj.getDate()-((hj.getDay()+6)%7));var nm=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],h='';
+  for(var i=0;i<7;i++){var d=new Date(seg);d.setDate(seg.getDate()+i);var ok=l.indexOf(cdIso(d))>=0,hoje=cdIso(d)===cdIso(hj);
+    h+='<span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--t2);font-weight:'+(hoje?'700':'500')+'"><i style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;'+(ok?'background:var(--v2);color:#fff':'box-shadow:inset 0 0 0 1.5px var(--linha,#D9E2DC)')+'">'+(ok?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i>'+nm[i]+'</span>'}
+  var n=cdSeguidos();
+  b.innerHTML='<p style="margin:0 0 10px;font-weight:600;color:var(--v3)">'+(n>1?n+' dias seguidos de culto em família':'Culto de hoje registrado')+'</p><div style="display:flex;justify-content:center;gap:10px">'+h+'</div><p style="margin:10px 0 0;font-size:12.5px;color:var(--t2)">Fica guardado só neste celular.</p>'}
+function cdHomeFeito(){var t=document.getElementById('cdHomeDia');if(!t)return;var f=cdDiasFeitos().indexOf(cdIso(new Date()))>=0,x=document.getElementById('cdHomeOk');
+  if(f&&!x){x=document.createElement('span');x.id='cdHomeOk';x.style.cssText='margin-left:6px;color:var(--v2);font-weight:700';x.textContent='· feito hoje';t.parentNode.appendChild(x)}}
+cdHomeFeito();
 /* ===== Ouvir: pregações e músicas ===== */
 var YT='https://www.youtube.com/watch?v=';
 var SERVO=[

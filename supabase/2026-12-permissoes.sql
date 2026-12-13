@@ -179,3 +179,14 @@ begin
   return new;
 end $$;
 create trigger acessos_filtra before insert on public.acessos for each row execute function public.acessos_filtra();
+
+-- 13/12 — auditoria de segurança
+create or replace view public.pessoas_cuidado as
+  select id, nome, situacao, whatsapp, lider_de, ultimo_contato, proximo_contato, foto_path, pg, trilha, visita_ano, conferido, criado_em
+  from public.membros where public.pode('pessoas') or public.pode('cuidado');
+alter policy perfis_ver on public.perfis using ((id = auth.uid()) or public.tem_papel('admin','pastor') or public.pode('rol') or public.pode('pessoas'));
+revoke execute on function public.notif_versiculo(), public.notificacoes_enviar(), public.avisa_lideranca(), public.acessos_filtra(),
+  public.liga_conjuge(), public.notif_conteudo(), public.notif_pregacao(), public.notif_programacao(), public.notif_reflexao() from public, anon, authenticated;
+-- limites de tamanho nos formulários públicos (NOT VALID): motivos_oracao, pedidos_visita, servir
+-- cônjuge ligado: membros.conjuge_id, conjuge_sugestoes(q), gatilho liga_conjuge; protege_membro ignora a ligação automática
+-- escalas de domingo: tabela escalas, pode_escala(m), escala_pessoas(); dons: membros_servir()

@@ -71,21 +71,20 @@
         '<button class="bt-p" type="button" id="esSalvar" style="width:100%">Salvar escala</button></div>';
       $('esCorpo').querySelectorAll('.es-p button').forEach(function(b){b.onclick=function(){var n=b.dataset.n,i=sel.indexOf(n);if(i>=0)sel.splice(i,1);else sel.push(n);b.classList.toggle('on',i<0)}});
       $('esAdd').onclick=function(){var n=$('esOutro').value.trim();if(!n)return;if(cand.indexOf(n)<0)cand.push(n);if(sel.indexOf(n)<0)sel.push(n);var o=$('esObs').value;desenhar();$('esObs').value=o};
-      $('esSalvar').onclick=function(){var sb=window.IPT_DB,b=this,obs=$('esObs').value.trim()||null;b.disabled=true;
-        var reg={ministerio:atual,data:dt,turno:t,nomes:sel,obs:obs,atualizado_em:new Date().toISOString()};
-        var q=(!sel.length&&!obs)?sb.from('escalas').delete().eq('ministerio',atual).eq('data',dt).eq('turno',t):sb.from('escalas').upsert(reg,{onConflict:'ministerio,data,turno'});
-        q.then(function(r){b.disabled=false;if(r.error){console.error(r.error);toast('Não conseguimos salvar a escala');return}
-          if(!sel.length&&!obs)delete ESC[chave(atual,dt,t)];else ESC[chave(atual,dt,t)]=reg;toast('Escala salva');fecharSheet();montar()})};
+      $('esSalvar').onclick=function(){var b=this,obs=$('esObs').value.trim()||null,B=IPT_SERV.banco;b.disabled=true;
+        var reg={ministerio:atual,data:dt,turno:t,nomes:sel,obs:obs,atualizado_em:new Date().toISOString()},vazio=!sel.length&&!obs;
+        (vazio?B.apagar('escalas',{ministerio:atual,data:dt,turno:t}):B.gravar('escalas',reg,'ministerio,data,turno')).then(function(){b.disabled=false;
+          if(vazio)delete ESC[chave(atual,dt,t)];else ESC[chave(atual,dt,t)]=reg;toast('Escala salva');fecharSheet();montar()})
+        .catch(function(er){b.disabled=false;console.error(er);toast('Não conseguimos salvar a escala')})};
     }
     desenhar();abrirSheet('sh-escala');
   }
   function carregar(){
-    var sb=window.IPT_DB;if(!sb||!podeVer())return;var l=domingos();
-    Promise.all([sb.from('escalas').select('*').gte('data',iso(l[0])).lte('data',iso(l[l.length-1])),carregado?Promise.resolve(null):sb.rpc('escala_pessoas')]).then(function(r){
-      if(r[0].error){console.error(r[0].error);toast('Não conseguimos carregar as escalas');return}
-      (r[0].data||[]).forEach(function(x){ESC[chave(x.ministerio,x.data,x.turno)]=x});
-      if(r[1]&&!r[1].error){PESSOAS=r[1].data||[];carregado=true}
-      montar()});
+    if(!window.IPT_SERV||!window.IPT_DB||!podeVer())return;var l=domingos(),B=IPT_SERV.banco;
+    Promise.all([B.listar('escalas',{de:{data:iso(l[0])},ate:{data:iso(l[l.length-1])}}),carregado?null:B.funcao('escala_pessoas').catch(function(){return null})]).then(function(r){
+      r[0].forEach(function(x){ESC[chave(x.ministerio,x.data,x.turno)]=x});
+      if(r[1]){PESSOAS=r[1];carregado=true}
+      montar()}).catch(function(er){console.error(er);toast('Não conseguimos carregar as escalas')});
   }
   window.IPT_ESCALAS={carregar:carregar};
   setTimeout(function(){aba()},800);setInterval(function(){aba()},3000);

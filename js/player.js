@@ -73,7 +73,7 @@
     pausarYT();guardaPos();modo='audio';atual=it;parte=0;var pg=posGuardada(it),ini=0;if(pg){parte=pg[0]||0;ini=pg[1]||0}
     au.src=it.partes[parte];au.playbackRate=vel;au.defaultPlaybackRate=vel;
     if(ini)au.addEventListener('loadedmetadata',function f(){au.removeEventListener('loadedmetadata',f);if(ini<au.duration-30)au.currentTime=ini});
-    rotulos();sessao();if(!naoTocar){var p=au.play();if(p&&p.catch)p.catch(function(){})}
+    rotulos();sessao();if(!naoTocar){var p=au.play();if(p&&p.catch)p.catch(function(){});telaCheia()}
     if(window.abrirPlayer)abrirPlayer();desenharTela();
     if(window.IPT_METRICA)IPT_METRICA('clique','ouvir pregação',{pregacao:it.titulo});
   }
@@ -145,7 +145,7 @@
   }
   function faixas(){return (cont('musicas').faixas||[]).filter(function(x){return x.v})}
   function tocarFaixa(i){
-    var pl=playlist();if(!pl)return;guardaPos();au.pause();modo='musica';atual=MUSICA;rotulos();desenharTela();
+    var pl=playlist();if(!pl)return;telaCheia();guardaPos();au.pause();modo='musica';atual=MUSICA;rotulos();desenharTela();
     if(!yt||!ytPronto){pendente=i;criarYT();toast('Carregando…');return}
     var chave='p:'+pl;if(ytConteudo!==chave){ytConteudo=chave;yt.loadPlaylist({list:pl,index:i})}else yt.playVideoAt(i);
     setTimeout(desenharMusicas,400);
@@ -160,7 +160,7 @@
       b.querySelectorAll('.mu-f').forEach(function(x){x.onclick=function(){var i=+x.dataset.i;if(i===faixaAtual()){tocar();setTimeout(desenharMusicas,300)}else tocarFaixa(i)}})});
   }
   window.IPT_MUSICAS_LISTA=desenharMusicas;
-  function tocarMusicas(){var pl=playlist();if(!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}tocarYT({playlist:pl})}
+  function tocarMusicas(){var pl=playlist();if(!pl){toast('A playlist de músicas ainda não foi cadastrada.');return}telaCheia();tocarYT({playlist:pl})}
   window.tocarMusicas=tocarMusicas;
 
   // ---------- estado visual ----------
@@ -215,7 +215,9 @@
 
   // ---------- tela "Tocando agora" ----------
   var css=document.createElement('style');
-  css.textContent='#sh-tocando .pt-cap{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;background:var(--v3) url(assets/tulipa-branca.png) center/64px no-repeat;overflow:hidden}#sh-tocando .pt-cap.capa{background-size:cover}#sh-tocando .pt-cap iframe,#ptYT{position:absolute;inset:0;width:100%;height:100%;border:0}#ptYT[hidden]{display:none}'+
+  css.textContent='#sh-tocando{top:0;bottom:0;height:100%;max-height:none!important;border-radius:0!important;z-index:95!important;padding-top:calc(env(safe-area-inset-top) + 8px)!important}#sh-tocando .alca,#sh-tocando > .sh-x{display:none}'+
+    '#sh-tocando .pt-min{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 8px;border-radius:999px;background:rgba(27,53,40,.07);color:var(--v3);font-weight:600;font-size:14px;margin:0 0 12px}#sh-tocando .pt-min svg{width:22px;height:22px}'+
+    '#sh-tocando .pt-cap{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;background:var(--v3) url(assets/tulipa-branca.png) center/64px no-repeat;overflow:hidden}#sh-tocando .pt-cap.capa{background-size:cover}#sh-tocando .pt-cap iframe,#ptYT{position:absolute;inset:0;width:100%;height:100%;border:0}#ptYT[hidden]{display:none}'+
     '#sh-tocando .pt-cap.pulsa{box-shadow:0 0 0 4px var(--v1);animation:ptp 1.2s infinite}@keyframes ptp{50%{box-shadow:0 0 0 8px rgba(96,198,146,.35)}}#ptDica{background:var(--v1);color:var(--v3);font-weight:700;border-radius:12px;padding:10px 12px;margin-top:10px;text-align:center;font-size:14px}#ptDica[hidden]{display:none}'+
     '#sh-tocando .pt-t{font-family:var(--t-marca);font-size:22px;color:var(--v3);margin:14px 0 2px}#sh-tocando .pt-s{color:var(--t2);font-size:14px}'+
     '#sh-tocando input[type=range]{width:100%;accent-color:var(--v2);margin-top:14px}.pt-tm{display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}'+
@@ -228,7 +230,7 @@
     '.ov-audio{margin:22px 0 18px}.ov-audio[hidden]{display:none}.ov-audio h3{font-family:var(--t-marca);color:var(--v3);font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}.ov-audio h3 button{font-size:13px;color:var(--v2);font-weight:600}';
   document.head.appendChild(css);
   var T=document.createElement('div');T.className='sheet';T.id='sh-tocando';T.setAttribute('role','dialog');T.setAttribute('aria-modal','true');
-  T.innerHTML='<div class="alca"></div><div class="pt-cap" id="ptCap"><div id="ptYT"></div></div>'+
+  T.innerHTML='<div class="alca"></div><button type="button" class="pt-min" onclick="fecharSheet()" aria-label="Minimizar o player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>Minimizar</button><div class="pt-cap" id="ptCap"><div id="ptYT"></div></div>'+
     '<div class="pt-modo" id="ptModo"><button data-m="musica">Músicas</button><button data-m="preg">Pregações</button></div>'+
     '<h2 class="pt-t" id="ptT">Cante Conosco</h2><p class="pt-s" id="ptS"></p>'+
     '<div id="ptBarra"><input type="range" id="ptSeek" min="0" max="1000" value="0" aria-label="Posição"><div class="pt-tm"><span id="ptA">0:00</span><span id="ptD">0:00</span></div></div>'+
@@ -259,6 +261,9 @@
     $('ptListaBox').hidden=mus;$('ptMusBox').hidden=!mus||!faixas().length;if(mus)desenharMusicas();if(!(mus||vid))dica(false);
     estado();tela();desenharLista();
   }
+  /* ao dar play, abre a tela cheia do player (como no YouTube); "Minimizar" volta para a barrinha e a música continua */
+  function telaCheia(){if(!T.classList.contains('on'))abrirTela();var mp=$('player');if(mp){mp.classList.remove('recolhido');var ab=$('plAba');if(ab)ab.classList.remove('on')}}
+  window.IPT_TELA_PLAYER=telaCheia;
   function abrirTela(){if(window.abrirSheet&&!T.classList.contains('on'))abrirSheet('sh-tocando');if(!L.pronta)carregarLista();criarYT();desenharTela()}
   window.abrirTocando=abrirTela;
   function linha(x){return '<button class="pt-l'+(atual&&atual.chave===x.chave?' on':'')+'" data-k="'+e(x.chave)+'"><span class="cp'+(x.capa?' img" style="background-image:url(\''+e(x.capa)+'\')':'')+'"></span><span><b>'+e(x.titulo)+'</b><small>'+[x.ref,x.data?x.data.split('-').reverse().join('/'):'',x.dur?tempo(x.dur):''].filter(Boolean).join(' · ')+'</small></span><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">'+PLAY+'</svg></span></button>'}

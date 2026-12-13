@@ -11,16 +11,18 @@
     '<div class="alca"></div>'+
     '<h2 id="enTit">Entrar</h2>'+
     '<div id="en-1">'+
-      '<p class="sub">Entre com a sua conta Google ou receba um código de 6 números no seu e-mail. Não precisa de senha.</p>'+
+      '<p class="sub"><b>O jeito mais rápido é entrar com o Google:</b> um toque e pronto, sem senha e sem código.</p>'+
       '<div id="enGis" class="en-gis"></div><button type="button" class="en-google" id="enGoogle" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com Google</span></button>'+
-      '<div class="en-ou"><span>ou</span></div>'+
+      '<button type="button" id="enMostrarMail" style="display:block;margin:16px auto 4px;background:none;color:var(--v2);font-weight:600;font-size:15px;padding:8px">Não uso Google · receber um código por e-mail</button>'+
+      '<div id="enMailBox" hidden><div class="en-ou"><span>código por e-mail</span></div>'+
       '<div class="grupo"><label for="enMail">E-mail</label><input class="campo" id="enMail" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com"></div>'+
-      '<div class="rodape-sheet"><button class="bt-s" type="button" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="enEnviar" type="button" disabled>Enviar código</button></div>'+
+      '<div class="rodape-sheet"><button class="bt-s" type="button" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="enEnviar" type="button" disabled>Enviar código</button></div></div>'+
     '</div>'+
     '<div id="en-2" hidden>'+
       '<p class="sub">Enviamos o código para <b id="enPara"></b>. Pode levar um minuto.</p>'+
       '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:#FBEFE6;color:#7A3F22;font-size:14px;line-height:1.45"><b style="display:block;margin-bottom:2px">Não achou o e-mail? Olhe o Spam.</b>Muitas vezes ele cai na pasta <b>Spam</b> ou <b>Lixo eletrônico</b>. Se estiver lá, abra e toque em <b>“Não é spam”</b>: assim os próximos e-mails da igreja chegam na caixa de entrada.</div>'+
-      '<div class="grupo" style="margin-top:14px"><label for="enCod">Código</label><input class="campo en-cod" id="enCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>'+
+      '<div class="grupo" style="margin-top:14px"><label for="enCod">Código</label><input class="campo en-cod" id="enCod" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000"></div>'+
+      '<div style="display:flex;justify-content:space-between;gap:10px;margin:-4px 0 8px"><button type="button" id="enColar" style="background:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0">Colar o código</button><button type="button" id="enReenviar" style="background:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0" disabled>Reenviar</button></div>'+
       '<div class="rodape-sheet"><button class="bt-s" type="button" id="enTrocar">Outro e-mail</button><button class="bt-p" id="enEntrar" type="button" disabled>Entrar</button></div>'+
       '<p class="ov-nota" style="text-align:center"><button type="button" class="link-termo" id="enReenviar">Reenviar código</button></p>'+
     '</div>';
@@ -32,6 +34,12 @@
   var $=function(id){return document.getElementById(id)};
   function mailOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
   $('enMail').addEventListener('input',function(){$('enEnviar').disabled=!mailOk(this.value.trim())});
+  $('enMostrarMail').onclick=function(){$('enMailBox').hidden=false;this.style.display='none';setTimeout(function(){$('enMail').focus()},100)};
+  $('enColar').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){$('enCod').focus();toast('Toque e segure no campo e escolha Colar');return}
+    navigator.clipboard.readText().then(function(t){var d=String(t||'').replace(/\D/g,'').slice(0,6);if(d.length!==6){toast('Copie os 6 números do e-mail e tente de novo');return}$('enCod').value=d;$('enCod').dispatchEvent(new Event('input'))}).catch(function(){$('enCod').focus();toast('Toque e segure no campo e escolha Colar')})};
+  var reT=null;function contar(){var n=60,b=$('enReenviar');b.disabled=true;clearInterval(reT);b.textContent='Reenviar em 60s';reT=setInterval(function(){n--;if(n<=0){clearInterval(reT);b.disabled=false;b.textContent='Reenviar o código'}else b.textContent='Reenviar em '+n+'s'},1000)}
+  window.__enContar=contar;
+  $('enReenviar').onclick=function(){$('en-1').hidden=false;$('en-2').hidden=true;$('enMailBox').hidden=false;$('enMostrarMail').style.display='none';$('enMail').value=emailAtual||$('enMail').value;$('enEnviar').disabled=false;$('enEnviar').click()};
   $('enCod').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,6);$('enEntrar').disabled=this.value.length!==6;if(this.value.length===6)entrar()});
   $('enTrocar').onclick=function(){$('en-2').hidden=true;$('en-1').hidden=false;$('enMail').focus()};
   $('enEnviar').onclick=enviarCodigo;$('enReenviar').onclick=enviarCodigo;
@@ -68,11 +76,11 @@
     emailAtual=$('enMail').value.trim().toLowerCase();if(!mailOk(emailAtual))return;
     var b=$('enEnviar');ocupado(b,true,'Enviando…');
     // o código sai pelo mesmo Gmail das boas-vindas (função "codigo")
-    sb.functions.invoke('codigo',{body:{email:emailAtual}}).then(function(r){
+    IPT_SERV.conta.enviarCodigo(emailAtual).then(function(){return {}},function(er){return {error:er}}).then(function(r){
       ocupado(b,false,'Enviar código');
-      if(r.error){var st=r.error.context&&r.error.context.status;
+      if(r.error){var st=r.error.status;
         toast(st===429?'Já enviamos um código há pouco. Confira seu e-mail (e o spam) ou espere 1 minuto.':'Não conseguimos enviar o código agora. Use o botão do Google, logo acima, que entra na hora.',6000);console.error(r.error);return}
-      $('enPara').textContent=emailAtual;$('en-1').hidden=true;$('en-2').hidden=false;$('enCod').value='';$('enEntrar').disabled=true;setTimeout(function(){$('enCod').focus()},200);
+      $('enPara').textContent=emailAtual;$('en-1').hidden=true;$('en-2').hidden=false;if(window.__enContar)__enContar();$('enCod').value='';$('enEntrar').disabled=true;setTimeout(function(){$('enCod').focus()},200);
     });
   }
   function entrar(){
@@ -83,7 +91,7 @@
       sessao=r.data.session;carregarPerfil().then(function(){fecharSheet();var f=depois;depois=null;if(f)setTimeout(f,380)});
     });
   }
-  function resetEntrar(){$('en-1').hidden=false;$('en-2').hidden=true;$('enCod').value=''}
+  function resetEntrar(){$('en-1').hidden=false;$('en-2').hidden=true;$('enCod').value='';var mb=$('enMailBox'),mm=$('enMostrarMail');if(mb&&mm&&!emailAtual){mb.hidden=true;mm.style.display=''}}
   var r0=window.resetSheet;window.resetSheet=function(s){r0(s);if(s.id==='sh-entrar')resetEntrar()};
 
   // de tempos em tempos (e ao voltar para o app) confere se o Conselho mudou o acesso da pessoa
@@ -169,7 +177,7 @@
       setv('cNome',d.nome);setv('cNasc',deIso(d.nascimento));setv('cCivil',d.estado_civil);setv('cNat',d.naturalidade);setv('cCpf',d.cpf);
       setv('cEsc',d.escolaridade);setv('cProf',d.profissao);setv('cZap',d.whatsapp);setv('cMail',d.email||sessao.user.email);
       setv('cCep',d.cep);setv('cBairro',d.bairro);setv('cEnd',d.endereco);setv('cOrigem',d.origem);
-      setv('cBat',deIso(d.batismo_data));setv('cPf',deIso(d.profissao_fe_data));setv('cBatIg',d.batismo_igreja);setv('cConj',d.conjuge);setv('cCas',deIso(d.casamento_data));
+      setv('cBat',deIso(d.batismo_data));setv('cPf',deIso(d.profissao_fe_data));setv('cBatIg',d.batismo_igreja);setv('cConj',d.conjuge);if(window.IPT_CONJ_SET)IPT_CONJ_SET(d.conjuge_id||null,d.conjuge);setv('cCas',deIso(d.casamento_data));
       setChip('cSexo',d.sexo);setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);if(window.IPT_CAD_PREENCHER)IPT_CAD_PREENCHER(d);
       sb.from('filhos').select('*').eq('responsavel_id',d.id).order('nome').then(function(f){var box=$('cFilhos');if(!box||!(f.data||[]).length)return;box.innerHTML='';f.data.forEach(function(x){addFilho(x)})});
       if(d.foto_path)sb.storage.from('fotos').createSignedUrl(d.foto_path,3600).then(function(u){if(u.data){window.cadFoto=u.data.signedUrl;var a=$('cAv');a.innerHTML='<img alt="Sua foto" src="'+u.data.signedUrl+'">';$('cFotoBt').textContent='Tirar outra'}});
@@ -183,7 +191,7 @@
       cep:$('cCep').value.trim(),bairro:$('cBairro').value.trim(),endereco:$('cEnd').value.trim(),
       situacao:chip('cSit')==='frequenta'?'frequentador':'comungante',admissao_tipo:chip('cAdm')||null,origem:$('cOrigem').value.trim(),
       batismo_data:isoDe($('cBat').value),profissao_fe_data:isoDe($('cPf').value),batismo_igreja:$('cBatIg').value.trim(),
-      conjuge:$('cConj').value.trim(),casamento_data:isoDe($('cCas').value),
+      conjuge:$('cConj').value.trim(),conjuge_id:(window.IPT_CONJ_ID&&IPT_CONJ_ID())||null,casamento_data:isoDe($('cCas').value),
       consentimento_em:new Date().toISOString(),consentimento_versao:'provisorio-2026-12'};
     if(window.IPT_CAD_EXTRA){var ex=IPT_CAD_EXTRA();dados.trabalho=ex.trabalho;dados.servir_areas=ex.servir_areas;dados.servir_outro=ex.servir_outro}
     var foto=arq?sb.storage.from('fotos').upload(uid+'/rosto.jpg',arq,{upsert:true,contentType:arq.type||'image/jpeg'}).then(function(r){if(r.error)throw r.error;dados.foto_path=uid+'/rosto.jpg'}):Promise.resolve();
@@ -204,8 +212,8 @@
       if(d>0&&window.cadE===4&&sessao){
         if(!$('cOk').checked){toast('Marque a autorização para enviar');return}
         if(!$('cOkFilhosL').hidden&&!$('cOkFilhos').checked){toast('Marque a autorização dos filhos');return}
-        var b=$('cadProx');b.disabled=true;b.textContent='Enviando…';
-        salvarCadastro().then(function(){b.disabled=false;if(window.IPT_CONFIRMAR&&meuId)IPT_CONFIRMAR('membros',meuId);ir(d)}).catch(function(e){console.error(e);b.disabled=false;b.textContent='Enviar cadastro';toast('Não conseguimos salvar agora. Tente de novo.')});
+        var b=$('cadProx');b.disabled=true;b.textContent='Enviando, aguarde…';
+        salvarCadastro().then(function(){b.disabled=false;if(window.IPT_CONFIRMAR&&meuId)IPT_CONFIRMAR('membros',meuId);ir(d)}).catch(function(e){console.error(e);b.disabled=false;b.textContent='Enviar cadastro';toast('Não conseguimos enviar agora. Nada foi salvo; tente de novo.',5000)});
         return}
       ir(d)};
   }

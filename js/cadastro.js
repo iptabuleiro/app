@@ -96,7 +96,29 @@
     var t=document.querySelector('#cTrab button.on'),s=[].map.call(document.querySelectorAll('#cServ button.on'),function(b){return b.textContent});var o=$('cServOutro').value.trim();if(o)s.push(o);
     return {trabalho:t?t.dataset.v:null,servir_areas:s,servir_outro:o||null,_trabTxt:t?t.textContent:'',_serv:s.join(', ')};
   };
-  window.IPT_CAD_PREENCHER=function(d){
+  /* situação do cadastro: deixa claro que já foi enviado e o que acontece agora */
+  var CAD_ST=null;
+  function dataBr(x){if(!x)return '';var d=new Date(x);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
+  function status(){var f=document.getElementById('cadForm');if(!f)return;var b=document.getElementById('cadStatus');
+    if(!CAD_ST){if(b)b.remove();return}
+    if(!b){b=document.createElement('div');b.id='cadStatus';f.parentNode.insertBefore(b,f)}
+    var ok=CAD_ST.conferido;
+    b.style.cssText='margin:0 0 14px;padding:14px 16px;border-radius:16px;font-size:14.5px;line-height:1.45;'+(ok?'background:#EAF3EE;color:#1B3528':'background:#FBEFE6;color:#7A3F22');
+    b.innerHTML='<b style="display:block;font-size:15.5px;margin-bottom:2px">'+(ok?'Cadastro conferido pelo Conselho':'Cadastro enviado · em análise')+'</b>'+
+      (ok?'Seus dados estão no rol da igreja. Se algo mudou, atualize abaixo e toque em “Salvar alterações”.':'Recebemos seu cadastro'+(CAD_ST.em?' em '+dataBr(CAD_ST.em):'')+'. O Conselho vai conferir com os livros da igreja. Não precisa enviar de novo; se quiser corrigir algo, mude abaixo e toque em “Salvar alterações”.')}
+  window.IPT_CAD_STATUS=function(d){CAD_ST=d?{conferido:!!d.conferido,em:d.criado_em}:null;status();rotulo()};
+  function rotulo(){var b=document.getElementById('cadProx');if(b&&window.cadE===4&&CAD_ST&&!b.disabled)b.textContent='Salvar alterações'}
+  var irCad=window.cadIr;window.cadIr=function(d){var r=irCad.apply(this,arguments);rotulo();return r};
+  (function(){var fim=document.getElementById('cadFim');if(!fim)return;new MutationObserver(function(){if(!fim.hidden)fimNovo()}).observe(fim,{attributes:true,attributeFilter:['hidden']})})();
+  function fimNovo(){var fim=document.getElementById('cadFim');if(!fim||fim.dataset.novo)return;fim.dataset.novo='1';
+    var h=fim.querySelector('h3'),p=fim.querySelector('p');var atualizou=!!CAD_ST;
+    if(h)h.textContent=atualizou?'Cadastro atualizado!':'Cadastro enviado!';
+    if(p)p.innerHTML=atualizou?'Pronto, suas alterações foram salvas. O Conselho vê a versão nova.':'Recebemos seu cadastro e mandamos uma confirmação para o seu e-mail (se não aparecer, olhe o Spam). <b>Situação: em análise.</b> O Conselho vai conferir seus dados com os livros da igreja e liberar as áreas do app da sua função. Não precisa enviar de novo.';
+    var bs=document.createElement('div');bs.style.cssText='display:grid;gap:10px;margin-top:18px';
+    bs.innerHTML='<button class="bt-p" type="button" onclick="mostrar(\'inicio\')">Voltar ao início</button><button class="bt-s" type="button" onclick="abrirCadastro()">Ver ou editar meu cadastro</button>';
+    var v=fim.querySelector('div[style*="grid"]');if(v)v.remove();fim.appendChild(bs);CAD_ST=CAD_ST||{conferido:false,em:new Date().toISOString()};setTimeout(function(){fim.dataset.novo=''},50)}
+  var abrir0=window.abrirCadastro;window.abrirCadastro=function(){var r=abrir0.apply(this,arguments);var fim=document.getElementById('cadFim');if(fim){var x=fim.querySelector('div[style*="grid"]');if(x)x.remove()}status();return r};
+  window.IPT_CAD_PREENCHER=function(d){window.IPT_CAD_STATUS(d);
     if(d.trabalho){var b=document.querySelector('#cTrab [data-v="'+d.trabalho+'"]');if(b)b.click()}
     (d.servir_areas||[]).forEach(function(a){var b=[].filter.call(document.querySelectorAll('#cServ button'),function(x){return x.textContent===a})[0];if(b)b.classList.add('on')});
     if(d.servir_outro)$('cServOutro').value=d.servir_outro;
@@ -143,4 +165,39 @@
   var res0=window.cadResumo;
   if(res0)window.cadResumo=function(){res0.apply(this,arguments);var ex=IPT_CAD_EXTRA(),box=$('cResumo');if(!box)return;
     [['Trabalho',ex._trabTxt],['Quer servir em',ex._serv]].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.firstChild.textContent=r[0];d.lastChild.textContent=r[1]||'em branco';if(!r[1])d.lastChild.className='falta';box.appendChild(d)})};
+})();
+
+/* CEP: ao completar os 8 números, preenche bairro e rua (ViaCEP). A pessoa só completa o número da casa. */
+(function(){
+  var c=document.getElementById('cCep');if(!c)return;var ult='';
+  c.setAttribute('maxlength','9');c.setAttribute('placeholder','00000-000');
+  var dica=document.createElement('small');dica.id='cepDica';dica.style.cssText='display:block;margin-top:4px;font-size:12.5px;color:var(--t2)';c.parentNode.appendChild(dica);
+  c.addEventListener('input',function(){
+    var d=c.value.replace(/\D/g,'').slice(0,8);c.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;
+    if(d.length!==8){dica.textContent='';return}if(d===ult)return;ult=d;dica.textContent='Buscando o endereço…';
+    fetch('https://viacep.com.br/ws/'+d+'/json/').then(function(r){return r.json()}).then(function(j){
+      if(!j||j.erro){dica.textContent='Não achamos esse CEP. Preencha bairro e rua à mão.';return}
+      var b=document.getElementById('cBairro'),e=document.getElementById('cEnd');
+      if(b&&j.bairro)b.value=j.bairro;
+      if(e&&j.logradouro){var num=(e.value.match(/,\s*(\S.*)$/)||[])[1]||'';e.value=j.logradouro+', '+num;setTimeout(function(){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}},50)}
+      dica.textContent=(j.localidade?j.localidade+'-'+j.uf+' · ':'')+'Confira e complete com o número da casa.';
+      [b,e].forEach(function(x){if(x)x.classList.remove('cad-falta')});
+    }).catch(function(){dica.textContent='Sem conexão para buscar o CEP. Preencha à mão.'});
+  });
+})();
+
+/* Cônjuge: ao digitar o nome, sugere quem já tem cadastro no app e liga os dois cadastros.
+   Se não houver, segue como texto, como antes. */
+(function(){
+  var c=document.getElementById('cConj');if(!c)return;var id=null,nomeLig='',t=null;
+  var box=document.createElement('div');box.id='conjSug';box.style.cssText='display:grid;gap:6px;margin-top:6px';c.parentNode.appendChild(box);
+  var tag=document.createElement('small');tag.style.cssText='display:block;margin-top:5px;font-size:12.5px;color:var(--v2);font-weight:600';c.parentNode.appendChild(tag);
+  function marca(){tag.textContent=id?'✓ Ligado ao cadastro de '+nomeLig+' no app':''}
+  window.IPT_CONJ_ID=function(){return id&&c.value.trim()===nomeLig?id:null};
+  window.IPT_CONJ_SET=function(i,n){id=i;nomeLig=n||'';marca()};
+  function esc(x){return String(x).replace(/[&<>"]/g,function(k){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k]})}
+  c.addEventListener('input',function(){if(c.value.trim()!==nomeLig){id=null;marca()}clearTimeout(t);var q=c.value.trim();box.innerHTML='';if(q.length<3||!window.IPT_DB)return;
+    t=setTimeout(function(){IPT_SERV.banco.funcao('conjuge_sugestoes',{q:q}).then(function(l){l=l||[];if(c.value.trim()!==q)return;
+      box.innerHTML=l.length?'<small style="color:var(--t2);font-size:12.5px">Já tem cadastro no app? Toque no nome:</small>'+l.map(function(p,i){return '<button type="button" data-i="'+i+'" style="text-align:left;background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;color:var(--v3);box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)">'+esc(p.nome)+'</button>'}).join(''):'';
+      box.querySelectorAll('button').forEach(function(b){b.onclick=function(){var p=l[+b.dataset.i];c.value=p.nome;id=p.id;nomeLig=p.nome;box.innerHTML='';marca()}})}).catch(function(){})},300)});
 })();

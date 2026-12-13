@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
 
-<link rel="stylesheet" href="css/app.css?v=65">
+<link rel="stylesheet" href="css/app.css?v=66">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1B3528">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -69,22 +69,22 @@
       <div class="grade">
         <div class="bloco b-mural" aria-label="Mural">
           <div class="trilho" id="trilho">
-            <article class="slide s-graca" onclick="mostrar('servir');aba('graca')" style="cursor:pointer">
+            <article class="slide s-graca" role="button" tabindex="0" onclick="mostrar('servir');aba('graca')" style="cursor:pointer">
               <img class="tul" src="assets/tulipa-branca.png" alt="">
               <span class="tipo">Todo mês</span>
               <h3>De Graça</h3>
               <p>Uma manhã de cuidado para você.</p>
             </article>
-            <article class="slide s-pg">
+            <article class="slide s-pg" role="button" tabindex="0" onclick="window.open('https://wa.me/5582996210019?text='+encodeURIComponent('Olá! Quero participar de um PG da IPT.'),'_blank')" style="cursor:pointer">
               <span class="tipo">PGs</span>
               <h3>Um PG perto de você</h3>
               <p>Quartas, às 19h30, nas casas.</p>
             </article>
-            <article class="slide s-prog">
+            <article class="slide s-prog" role="button" tabindex="0" onclick="mostrar('mural');if(window.muAba)muAba('agenda')" style="cursor:pointer">
               <span class="tipo">Domingo</span>
               <ul><li><b>9h30</b>Culto</li><li><b>10h50</b>EBD</li><li><b>18h</b>Culto</li></ul>
             </article>
-            <article class="slide s-ajunt">
+            <article class="slide s-ajunt" role="button" tabindex="0" onclick="mostrar('mural')" style="cursor:pointer">
               <img src="assets/ajuntamento-branco.jpg" alt="Ajuntamento, acampamento IPT">
               <span class="tipo">Em breve</span>
             </article>
@@ -547,7 +547,7 @@
     <article class="cd-card" id="cdCard"></article>
     <div class="cd-fim" id="cdFim" hidden>
       <img src="assets/tulipa-cores.png" alt="">
-      <h3>Culto concluído</h3>
+      <h3>Culto em família feito!</h3>
       <p>Que a Palavra de hoje fique no coração da sua casa.</p>
       <span class="cd-ref">“Eu e a minha casa serviremos o SENHOR.” Js 24.15</span>
       <button class="cd-bt2" onclick="cdPasso=0;montarCulto()">Ver de novo</button>
@@ -1080,40 +1080,41 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=65"></script>
-<script src="js/app.js?v=65"></script>
-<script src="js/api.js?v=65"></script>
-<script src="js/auth.js?v=65"></script>
-<script src="js/painel.js?v=65"></script>
-<script src="js/pdf.js?v=65"></script>
-<script src="js/conselho.js?v=65"></script>
-<script src="js/presbiterio.js?v=65"></script>
-<script src="js/ofertas.js?v=65"></script>
-<script src="js/album.js?v=65"></script>
-<script src="js/reflexoes.js?v=65"></script>
-<script src="js/servir-dados.js?v=65"></script>
-<script src="js/calendario.js?v=65"></script>
-<script src="js/push.js?v=65"></script>
-<script src="js/chegar.js?v=65"></script>
-<script src="js/obra.js?v=65"></script>
-<script src="js/lideranca-avisos.js?v=65"></script>
-<script src="js/qs-lideranca.js?v=65"></script>
-<script src="js/partilha.js?v=65"></script>
-<script src="js/cadastro.js?v=65"></script>
-<script src="js/pregacoes.js?v=65"></script>
-<script src="js/player.js?v=65"></script>
-<script src="js/lancar.js?v=65"></script>
-<script src="js/metricas.js?v=65"></script>
-<script src="js/metricas-painel.js?v=65"></script>
-<script src="js/admin.js?v=65"></script>
-<script src="js/compartilhar.js?v=65"></script>
-<script src="js/permissoes.js?v=65"></script>
-<script src="js/diaconia.js?v=65"></script>
-<script src="js/dons.js?v=65"></script>
-<script src="js/escalas.js?v=65"></script>
-<script src="js/areas.js?v=65"></script>
-<script src="js/rol-fotos.js?v=65"></script>
-<script src="js/ficha.js?v=65"></script>
-<script src="js/escolhas.js?v=65"></script>
+<script src="js/config.js?v=66"></script>
+<script src="js/app.js?v=66"></script>
+<script src="js/api.js?v=66"></script>
+<script src="js/servicos.js?v=66"></script>
+<script src="js/auth.js?v=66"></script>
+<script src="js/painel.js?v=66"></script>
+<script src="js/pdf.js?v=66"></script>
+<script src="js/conselho.js?v=66"></script>
+<script src="js/presbiterio.js?v=66"></script>
+<script src="js/ofertas.js?v=66"></script>
+<script src="js/album.js?v=66"></script>
+<script src="js/reflexoes.js?v=66"></script>
+<script src="js/servir-dados.js?v=66"></script>
+<script src="js/calendario.js?v=66"></script>
+<script src="js/push.js?v=66"></script>
+<script src="js/chegar.js?v=66"></script>
+<script src="js/obra.js?v=66"></script>
+<script src="js/lideranca-avisos.js?v=66"></script>
+<script src="js/qs-lideranca.js?v=66"></script>
+<script src="js/partilha.js?v=66"></script>
+<script src="js/cadastro.js?v=66"></script>
+<script src="js/pregacoes.js?v=66"></script>
+<script src="js/player.js?v=66"></script>
+<script src="js/lancar.js?v=66"></script>
+<script src="js/metricas.js?v=66"></script>
+<script src="js/metricas-painel.js?v=66"></script>
+<script src="js/admin.js?v=66"></script>
+<script src="js/compartilhar.js?v=66"></script>
+<script src="js/permissoes.js?v=66"></script>
+<script src="js/diaconia.js?v=66"></script>
+<script src="js/dons.js?v=66"></script>
+<script src="js/escalas.js?v=66"></script>
+<script src="js/areas.js?v=66"></script>
+<script src="js/rol-fotos.js?v=66"></script>
+<script src="js/ficha.js?v=66"></script>
+<script src="js/escolhas.js?v=66"></script>
 </body>
 </html>

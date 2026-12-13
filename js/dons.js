@@ -57,12 +57,11 @@
       var i=(LD.pessoas||[]).findIndex(function(p){return p.id===b.dataset.id});if(i>=0)abrirFicha(i)}});
   }
   function carregar(){
-    var sb=window.IPT_DB;if(!sb||!pode())return;
-    sb.rpc('membros_servir').then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos carregar os dons');return}
-      lista=r.data||[];montar();
+    if(!window.IPT_SERV||!window.IPT_DB||!pode())return;
+    IPT_SERV.banco.funcao('membros_servir').then(function(d){lista=d||[];montar();
       var ps=lista.map(function(m){return m.foto_path}).filter(function(p){return p&&!fotos[p]});
-      if(ps.length&&IPT_PODE('rol'))sb.storage.from('fotos').createSignedUrls(ps,3600).then(function(x){(x.data||[]).forEach(function(u){if(u.signedUrl)fotos[u.path]=u.signedUrl});montar()});
-    });
+      if(ps.length&&IPT_PODE('rol'))IPT_SERV.arquivos.urlsPrivadas('fotos',ps).then(function(m){Object.keys(m).forEach(function(k){fotos[k]=m[k]});montar()}).catch(function(){});
+    }).catch(function(er){console.error(er);toast('Não conseguimos carregar os dons')});
   }
   window.IPT_DONS={carregar:carregar,montar:montar};
   function iniciar(){var a=aba();if(a&&pode()&&!a.sec.hidden)carregar()}

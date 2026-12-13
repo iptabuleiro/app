@@ -16,7 +16,7 @@
   document.querySelectorAll('.vista').forEach(function(el){new MutationObserver(function(){
     var v=el.id.slice(2);if(el.hidden||!VISTAS[v]||cur.v===v)return;cur.v=v;cur.sub=null;cur.folha=null;marcar(true)}).observe(el,{attributes:true,attributeFilter:['hidden']})});
   Object.keys(SUBS).forEach(function(v){var nome=SUBS[v],f=window[nome];if(typeof f!=='function')return;
-    window[nome]=function(a){var r=f.apply(this,arguments);var el=document.getElementById('v-'+v);if(cur.v===v||(el&&!el.hidden)){cur.v=v;cur.sub=a;marcar(false)}return r}});
+    window[nome]=function(a){var r=f.apply(this,arguments);var el=document.getElementById('v-'+v);if(cur.v===v||(el&&!el.hidden)){cur.v=v;cur.sub=a;marcar(false)}if(v==='quem')setTimeout(rotuloQuem,0);return r}});
   var ab=window.abrirSheet,fe=window.fecharSheet;
   window.abrirSheet=function(id){var r=ab.apply(this,arguments);var k=Object.keys(FOLHAS).filter(function(k){return FOLHAS[k][0]===id})[0];
     if(k){cur.folha=k;cur.extra=null;marcar(false)}else cur.extra=null;botaoFolha(id,k);return r};
@@ -106,8 +106,25 @@
   var css=document.createElement('style');
   css.textContent='.ib.cp svg{width:22px;height:22px}.sh-cp{position:absolute;top:14px;right:66px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--v2);background:rgba(44,133,99,.08)}.sh-cp svg{width:20px;height:20px}';
   document.head.appendChild(css);
-  var ic=document.querySelector('.topo .icones');
-  if(ic){var b=document.createElement('button');b.className='ib cp';b.setAttribute('aria-label','Compartilhar esta página');b.innerHTML=ICONE;b.onclick=compartilhar;ic.insertBefore(b,ic.firstChild)}
+  /* em vez de um botão fixo no topo (que confundia: compartilhava "a página"), cada parte do app tem o seu botão,
+     com o nome do que vai ser compartilhado */
+  css.textContent+='.cp-sec{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;margin:10px 0 4px;border-radius:999px;background:#fff;color:var(--v2);font-weight:600;font-size:14.5px;box-shadow:inset 0 0 0 1.5px rgba(44,133,99,.28)}.cp-sec svg{width:18px;height:18px}'+
+    '.cp-sec.cp-esc{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}.cp-fim{display:flex;justify-content:center;margin:6px 0 0}';
+  var SEC={servir:'Compartilhar o Servir',obra:'Compartilhar a obra',quem:'Compartilhar',mural:'Compartilhar o Mural',culto:'Compartilhar o culto em família',ouvir:'Compartilhar as pregações',ofertas:'Compartilhar o Pix da igreja',cad:'Convidar para o cadastro'};
+  var QSN={hist:'Compartilhar a nossa história',crer:'Compartilhar no que cremos',lid:'Compartilhar a liderança',vis:'Compartilhar como chegar'};
+  function rotuloQuem(){var b=document.querySelector('#v-quem .cp-sec');if(b)b.lastChild.textContent=QSN[cur.sub||'hist']||'Compartilhar'}
+  function porBotoes(){
+    Object.keys(SEC).forEach(function(v){var vi=document.getElementById('v-'+v);if(!vi||vi.querySelector('.cp-sec'))return;
+      var b=document.createElement('button');b.type='button';b.className='cp-sec';b.innerHTML=ICONE+'<span>'+SEC[v]+'</span>';
+      b.onclick=function(){if(cur.v!==v){cur.v=v;cur.sub=null}cur.folha=null;cur.extra=null;compartilhar()};
+      var ab=v==='quem'?vi.querySelector('.qs-abas'):null,h=vi.querySelector('h1');
+      if(ab){var w=document.createElement('div');w.className='cp-fim';w.appendChild(b);ab.insertAdjacentElement('afterend',w)}
+      else if(h){h.insertAdjacentElement('afterend',b);var esc=getComputedStyle(h).color;if(/255, 255, 255/.test(esc))b.classList.add('cp-esc')}});
+    // no fim da tela inicial: convidar alguém para o app
+    var ro=document.querySelector('#v-inicio .rodape');if(ro&&!ro.querySelector('.cp-sec')){var b2=document.createElement('button');b2.type='button';b2.className='cp-sec';b2.innerHTML=ICONE+'<span>Convidar alguém para o app</span>';b2.onclick=function(){cur.v='inicio';cur.sub='';cur.extra=null;compartilhar()};var w2=document.createElement('div');w2.className='cp-fim';w2.appendChild(b2);ro.insertBefore(w2,ro.firstChild)}
+    rotuloQuem()}
+  porBotoes();setTimeout(porBotoes,1500);window.addEventListener('hashchange',function(){setTimeout(rotuloQuem,50)});
+  document.addEventListener('click',function(e){if(e.target.closest('#v-quem .qs-abas button'))setTimeout(rotuloQuem,80)});
   function botaoFolha(id,k){var s=document.getElementById(id);if(!s)return;var b=s.querySelector('.sh-cp');
     if(!k){if(b)b.hidden=true;return}
     if(!b){b=document.createElement('button');b.type='button';b.className='sh-cp';b.setAttribute('aria-label','Compartilhar');b.innerHTML=ICONE;b.onclick=compartilhar;if(getComputedStyle(s).position==='static')s.style.position='fixed';s.appendChild(b)}
