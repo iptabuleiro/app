@@ -35,8 +35,12 @@
     aplicando=false;
   }
   // versículo do dia: o admin cadastra os 7 dias da semana (Configurações › Versículos da semana)
+  // domingo: rodízio dos versículos de adoração (o mesmo que a notificação usa)
+  function versoDomingo(dt){var l=C.versiculos_domingo&&C.versiculos_domingo.lista;if(!l||!l.length)return null;dt=dt||new Date();
+    var n=Math.floor(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/864e5/7);return l[n%l.length]}
+  window.IPT_VERSO_DOMINGO=versoDomingo;
   function versoDoDia(){
-    var vs=C.versiculos&&C.versiculos.dias,d=vs&&vs[new Date().getDay()];if(!d||!norm(d.texto))return;
+    var hj=new Date().getDay(),vs=C.versiculos&&C.versiculos.dias,d=hj===0?versoDomingo():(vs&&vs[hj]);if(!d||!norm(d.texto))return;
     var q=document.querySelector('#v-inicio .verso blockquote'),ci=document.querySelector('#v-inicio .verso cite');
     if(q){var t=norm(d.texto).replace(/^[“"]|[”"]$/g,'');if(q.textContent!==t){q.textContent=t;q.dataset.o=t}}
     if(ci&&norm(d.ref)){var r=norm(d.ref);if(ci.textContent!==r){ci.textContent=r;ci.dataset.o=r}}
@@ -207,12 +211,15 @@
     var vs=(C.versiculos&&C.versiculos.dias)||[],hoje=new Date().getDay();
     var q=document.querySelector('#v-inicio .verso blockquote'),ci=document.querySelector('#v-inicio .verso cite');
     c.innerHTML='<p class="ld-obs">Escreva o texto na NAA e a referência. O app mostra o do dia, e o compartilhamento usa o mesmo texto. Dia vazio mantém o versículo de sempre.</p>'+
-      DIAS.map(function(d,i){var v=vs[i]||{};return '<div class="adm-dia"><h4>'+d+(i===hoje?' · hoje':'')+'</h4>'+
+      DIAS.map(function(d,i){var v=vs[i]||{};
+        if(i===0){var pd=new Date();pd.setDate(pd.getDate()+((7-pd.getDay())%7));var vd=versoDomingo(pd)||{};
+          return '<div class="adm-dia"><h4>Domingo'+(hoje===0?' · hoje':'')+'</h4><p class="ld-obs" style="margin:0">Todo domingo o app usa um dos versículos de adoração, em rodízio, e a notificação diz “Hoje é dia do Senhor, vamos juntos adorá-lo”. '+(hoje===0?'Hoje':'No próximo domingo')+': <b>'+e(vd.ref||'')+'</b> · “'+e(vd.texto||'')+'”</p></div>'}
+        return '<div class="adm-dia"><h4>'+d+(i===hoje?' · hoje':'')+'</h4>'+
         '<textarea class="msg" data-vt="'+i+'" style="min-height:90px;width:100%" placeholder="'+(i===hoje&&q?e(q.textContent):'Texto do versículo')+'">'+e(v.texto||'')+'</textarea>'+
         '<input class="campo" data-vr="'+i+'" style="margin-top:6px;width:100%" placeholder="Referência (ex.: Romanos 11.36)" value="'+e(v.ref||'')+'"></div>'}).join('')+
       '<div class="cs-bar" style="position:sticky;bottom:0;background:var(--papel);padding:10px 0"><button class="bt-p" id="vsS" style="width:100%">Salvar a semana</button></div>';
     $('vsS').onclick=function(){
-      var dias=DIAS.map(function(d,i){return {texto:norm(c.querySelector('[data-vt="'+i+'"]').value),ref:norm(c.querySelector('[data-vr="'+i+'"]').value)}});
+      var dias=DIAS.map(function(d,i){if(i===0)return {texto:'',ref:''};return {texto:norm(c.querySelector('[data-vt="'+i+'"]').value),ref:norm(c.querySelector('[data-vr="'+i+'"]').value)}});
       var falta=dias.filter(function(x){return x.texto&&!x.ref}).length;if(falta){toast('Falta a referência em '+falta+' dia(s)');return}
       gravar('versiculos',{dias:dias}).then(function(ok){if(ok){versoDoDia();toast('Versículos da semana salvos');fecharSheet()}})};
     abrirSheet('sh-adm-vs');

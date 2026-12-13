@@ -3,7 +3,7 @@ function toast(m){var e=document.getElementById('toast');if(!e)return;e.textCont
 function abrirInicio(){document.getElementById('entrada').classList.add('escondida');document.getElementById('inicio').classList.remove('escondida');document.querySelector('meta[name=theme-color]').content='#F4EFE6';window.scrollTo(0,0);iniciarCarrossel();abrirPlayer()}
 function voltarEntrada(){document.getElementById('inicio').classList.add('escondida');document.getElementById('entrada').classList.remove('escondida');document.querySelector('meta[name=theme-color]').content='#0F2A1F'}
 var dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-document.getElementById('dia').textContent='Versículo do dia · '+dias[new Date().getDay()];
+document.getElementById('dia').textContent=new Date().getDay()===0?'Hoje é dia do Senhor · vamos juntos adorá-lo':'Versículo do dia · '+dias[new Date().getDay()];
 function copiar(txt,msg){try{navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){toast(msg)})}catch(e){toast(msg)}}
 /* Todo compartilhamento leva, embaixo, o nome da igreja e o link do app (para divulgar o app). */
 var APP_URL='https://iptabuleiro.github.io/app/';
