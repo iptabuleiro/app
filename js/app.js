@@ -1,5 +1,5 @@
 
-function toast(m){var e=document.getElementById('toast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},1800)}
+function toast(m,ms){var e=document.getElementById('toast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},ms||1800)}
 function abrirInicio(){document.getElementById('entrada').classList.add('escondida');document.getElementById('inicio').classList.remove('escondida');document.querySelector('meta[name=theme-color]').content='#F4EFE6';window.scrollTo(0,0);iniciarCarrossel();abrirPlayer()}
 function voltarEntrada(){document.getElementById('inicio').classList.add('escondida');document.getElementById('entrada').classList.remove('escondida');document.querySelector('meta[name=theme-color]').content='#0F2A1F'}
 var dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];

@@ -66,15 +66,17 @@
   function enviarCodigo(){
     emailAtual=$('enMail').value.trim().toLowerCase();if(!mailOk(emailAtual))return;
     var b=$('enEnviar');ocupado(b,true,'Enviando…');
-    sb.auth.signInWithOtp({email:emailAtual,options:{shouldCreateUser:true}}).then(function(r){
+    // o código sai pelo mesmo Gmail das boas-vindas (função "codigo")
+    sb.functions.invoke('codigo',{body:{email:emailAtual}}).then(function(r){
       ocupado(b,false,'Enviar código');
-      if(r.error){toast(r.error.status===429?'Muitos envios seguidos. Espere um pouco e tente de novo.':'Não conseguimos enviar o código agora.');console.error(r.error);return}
+      if(r.error){var st=r.error.context&&r.error.context.status;
+        toast(st===429?'Já enviamos um código há pouco. Confira seu e-mail (e o spam) ou espere 1 minuto.':'Não conseguimos enviar o código agora. Use o botão do Google, logo acima, que entra na hora.',6000);console.error(r.error);return}
       $('enPara').textContent=emailAtual;$('en-1').hidden=true;$('en-2').hidden=false;$('enCod').value='';$('enEntrar').disabled=true;setTimeout(function(){$('enCod').focus()},200);
     });
   }
   function entrar(){
     var cod=$('enCod').value;if(cod.length!==6)return;var b=$('enEntrar');ocupado(b,true,'Entrando…');
-    sb.auth.verifyOtp({email:emailAtual,token:cod,type:'email'}).then(function(r){
+    sb.auth.verifyOtp({email:emailAtual,token:cod,type:'email'}).then(function(r){return r.error?sb.auth.verifyOtp({email:emailAtual,token:cod,type:'magiclink'}):r}).then(function(r){
       ocupado(b,false,'Entrar');
       if(r.error){toast('Código inválido ou vencido. Confira ou peça outro.');console.error(r.error);return}
       sessao=r.data.session;carregarPerfil().then(function(){fecharSheet();var f=depois;depois=null;if(f)setTimeout(f,380)});
