@@ -113,8 +113,8 @@
   window.IPT_NIVEL=nivel;
   window.IPT_PAPEIS=papeis;
   /* permissões por função (o pastor e o admin decidem em Painel › Administração) */
-  var PERM_PADRAO={presbitero:['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','oficinas','atividades','enviar_aviso'],
-    diacono:['diaconia','servir','avisos'],tesoureiro:['financeiro'],comunicacao:['pregacoes','series','agenda','programacoes','enviar_aviso','versiculos','musicas'],
+  var PERM_PADRAO={presbitero:['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','oficinas','atividades','enviar_aviso','escalas','escalas_editar'],
+    diacono:['diaconia','servir','avisos','escalas'],recepcao:['escalas'],coral:['escalas'],tesoureiro:['financeiro'],comunicacao:['pregacoes','series','agenda','programacoes','enviar_aviso','versiculos','musicas'],
     dep_infantil:['atividades'],obra:['obra'],lider:['servir']};
   var PERMS=null;try{var pc=JSON.parse(localStorage.getItem('ipt_permissoes')||'null');if(pc&&pc.acessos)PERMS=pc}catch(e){}
   function carregarPerms(){if(!sb)return Promise.resolve();return sb.from('conteudo').select('valor').eq('chave','permissoes').maybeSingle().then(function(r){if(r.data&&r.data.valor&&r.data.valor.acessos){PERMS=r.data.valor;try{localStorage.setItem('ipt_permissoes',JSON.stringify(PERMS))}catch(e){}}}).catch(function(){})}
@@ -123,7 +123,7 @@
   window.IPT_PERMS_SET=function(v){PERMS=v;try{localStorage.setItem('ipt_permissoes',JSON.stringify(v))}catch(e){}atualizarMenu()};
   window.IPT_PODE=function(k){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;var ac=(PERMS&&PERMS.acessos)||PERM_PADRAO;
     return m.some(function(f){return (ac[f]||[]).indexOf(k)>=0})};
-  var PAINEL=['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos'];
+  var PAINEL=['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos','escalas','escalas_editar'];
   window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})};
   /* IPT_TEM('presbitero','pastor') ou IPT_TEM(['a','b']): a pessoa tem alguma dessas funções? */
   window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0})};

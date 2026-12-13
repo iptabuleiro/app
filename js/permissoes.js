@@ -5,7 +5,7 @@
   function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function adm(){return !!(window.IPT_TEM&&IPT_TEM('admin','pastor'))}
   var GRUPOS=[
-    ['No Painel da liderança',[['cuidado','Pedidos de oração e de visita'],['pessoas','Acompanhamento pastoral das pessoas'],['rol','Rol de membros (dados completos)'],['diaconia','Diaconia: necessidades e demandas'],['servir','Quem quer servir'],['avisos','Avisos do Mural e músicas da semana'],['reflexoes','Revisar e publicar reflexões'],['conselho','Conselho: reuniões, atas e documentos'],['financeiro','Financeiro'],['metricas','Métricas de acesso']]],
+    ['No Painel da liderança',[['cuidado','Pedidos de oração e de visita'],['pessoas','Acompanhamento pastoral das pessoas'],['rol','Rol de membros (dados completos)'],['diaconia','Diaconia: necessidades e demandas'],['servir','Quem quer servir'],['avisos','Avisos do Mural e músicas da semana'],['reflexoes','Revisar e publicar reflexões'],['conselho','Conselho: reuniões, atas e documentos'],['financeiro','Financeiro'],['metricas','Métricas de acesso'],['escalas','Ver as escalas de domingo'],['escalas_editar','Montar as escalas de domingo (todos os ministérios)']]],
     ['Para mexer no app (engrenagem)',[['pregacoes','Lançar pregações'],['series','Séries de pregações'],['agenda','Agenda da semana'],['musicas','Player e músicas'],['programacoes','Editar programações e álbuns de todos'],['enviar_aviso','Enviar notificação para todos'],['versiculos','Versículos da semana'],['atividades','Atividades das crianças'],['oficinas','Oficinas e De Graça'],['obra','Página da obra']]]
   ];
   var css=document.createElement('style');
