@@ -18,7 +18,8 @@
       '<div class="rodape-sheet"><button class="bt-s" type="button" onclick="fecharSheet()">Cancelar</button><button class="bt-p" id="enEnviar" type="button" disabled>Enviar código</button></div>'+
     '</div>'+
     '<div id="en-2" hidden>'+
-      '<p class="sub">Enviamos o código para <b id="enPara"></b>. Pode levar um minuto. Confira também o spam.</p>'+
+      '<p class="sub">Enviamos o código para <b id="enPara"></b>. Pode levar um minuto.</p>'+
+      '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:#FBEFE6;color:#7A3F22;font-size:14px;line-height:1.45"><b style="display:block;margin-bottom:2px">Não achou o e-mail? Olhe o Spam.</b>Muitas vezes ele cai na pasta <b>Spam</b> ou <b>Lixo eletrônico</b>. Se estiver lá, abra e toque em <b>“Não é spam”</b>: assim os próximos e-mails da igreja chegam na caixa de entrada.</div>'+
       '<div class="grupo" style="margin-top:14px"><label for="enCod">Código</label><input class="campo en-cod" id="enCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>'+
       '<div class="rodape-sheet"><button class="bt-s" type="button" id="enTrocar">Outro e-mail</button><button class="bt-p" id="enEntrar" type="button" disabled>Entrar</button></div>'+
       '<p class="ov-nota" style="text-align:center"><button type="button" class="link-termo" id="enReenviar">Reenviar código</button></p>'+
