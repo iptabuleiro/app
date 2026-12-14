@@ -44,7 +44,7 @@
     '.or-novo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:14px;border:1.5px dashed var(--v2);color:var(--v2);font-weight:600;margin-bottom:12px;background:transparent}'+
     '.or-vazio{text-align:center;color:var(--t2);padding:24px 12px;background:#fff;border-radius:18px;line-height:1.5}.or-vazio button{margin-top:12px}'+
     '.or-ant>summary{list-style:none;cursor:pointer;color:var(--v2);font-weight:600;padding:8px 2px}.or-ant>summary::-webkit-details-marker{display:none}'+
-    '.or-miss .or-loc{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:6px}.or-miss img{width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-bottom:10px}'+
+    '.or-miss .or-loc{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:6px}.or-miss img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 25%;border-radius:14px;margin-bottom:12px;background:var(--papel)}.or-pv{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-top:8px}'+
     '.or-chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--v3)}.or-chk input{width:20px;height:20px;accent-color:var(--v2)}'+
     '.or-qd{background:var(--papel);border-radius:16px;padding:12px;margin-bottom:4px}.or-qd .campo{background:#fff}.or-qdl{max-height:300px;overflow:auto;margin-top:8px}.or-qdl button{display:block;width:100%;text-align:left;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px}.or-qdl b{display:block;color:var(--v3);font-size:15px}.or-qdl span{color:var(--t2);font-size:13px}'+
     '#sh-orEd .grupo{margin-top:12px}#sh-orEd .cad-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}';
@@ -100,7 +100,7 @@
   function cardMissao(x){
     return '<div class="or-card or-miss">'+(x.restrito?'<span class="or-per" style="color:var(--t2)">Visível só para quem entrou no app</span>':'')+(x.imagem?'<img src="'+e(x.imagem)+'" alt="" loading="lazy">':'')+'<h3>'+e(x.titulo)+'</h3>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'<p>'+e(x.texto)+'</p>'+
       (x.resposta?'<div class="or-resp"><b>'+svg(I.luz,16)+'Notícias e respostas</b><p>'+e(x.resposta)+'</p></div>':'')+
-      '<div class="or-acoes">'+(membro()?botaoOrar(x,['Adotar em oração','Adotei em oração']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+'Conhecer o projeto</a>':'')+
+      '<div class="or-acoes">'+(membro()?botaoOrar(x,['Adotar em oração','Adotei em oração']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+(/apmt\.org\.br/.test(x.link)?'Ver no site da APMT':'Conhecer o projeto')+'</a>':'')+
       (lider()?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
   function precisaEntrar(txt){
     return '<div class="or-vazio">'+txt+'<br><button type="button" class="bt-p" id="orEntrar">Entrar no app</button></div>'}
@@ -168,9 +168,10 @@
       '<div class="cad-2">'+campo('oeI','Começa em',x.inicio,'date')+campo('oeF','Termina em',x.fim,'date')+'</div>'+campo('oeL','Link (opcional)',x.link,'url','https://')+
       (x.id?campo('oeR','Respostas de oração desta campanha (opcional)',x.resposta,'area','O que Deus já respondeu'):''):
       campo('oeT','Projeto ou missionário',x.titulo,'text','Nome do projeto ou da família missionária')+campo('oeLo','Onde serve',x.local,'text','Cidade, povo ou país')+
-      campo('oeX','Como orar por eles',x.texto,'area','Motivos de oração do projeto')+campo('oeL','Site ou rede do projeto (opcional)',x.link,'url','https://')+campo('oeIm','Link de uma foto (opcional)',x.imagem,'url','https://')+
+      campo('oeX','Como orar por eles',x.texto,'area','Motivos de oração do projeto')+campo('oeL','Página do missionário (link)',x.link,'url','https://')+campo('oeIm','Foto (link)',x.imagem,'url','Vem do site da APMT ao escolher da lista')+
       campo('oeR','Notícias e respostas (opcional)',x.resposta,'area','Novidades que chegaram do campo')+
       '<label class="or-chk"><input type="checkbox" id="oeRes"'+(x.restrito?' checked':'')+'> Só quem entrou no app vê (campo sensível)</label>';
+    if(!camp){var ie=$('oeIm');if(ie){ie.oninput=prever;if(x.imagem)prever()}}
     if(!camp&&!x.id){var qb=document.createElement('button');qb.type='button';qb.className='or-novo';qb.style.marginTop='12px';qb.innerHTML=svg(I.globo,18)+'Escolher do quadro da APMT';qb.onclick=quadro;$('orEdC').insertBefore(qb,$('orEdC').firstChild)}
     if(x.id){var tb=document.createElement('button');tb.type='button';tb.className='or-sec2';tb.style.cssText='color:#C8453B;font-weight:600;min-height:44px;margin-top:10px';tb.textContent='Tirar da página';
       tb.onclick=function(){if(!confirm('Tirar da página de oração?'))return;db().from('oracao_itens').update({ativo:false}).eq('id',x.id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}fecharSheet();carregar()})};$('orEdC').appendChild(tb)}
@@ -184,25 +185,40 @@
       q.then(function(r){if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();toast(x.id?'Salvo.':(camp?'Campanha lançada.':'Projeto acrescentado.'));carregar()})};
     abrirSheet('sh-orEd')}
 
-  // ---------- quadro de missionários da APMT 2025/26 (só nomes e campo; sem e-mails) ----------
-  var QUADRO=null;
+  // ---------- missionários da APMT: lista, foto, região e link vêm do site apmt.org.br (função "apmt") ----------
+  // Quem serve em campo sensível (aparece só com iniciais) não entra na lista, para protegê-lo.
+  var QUADRO=null,CFG=window.IPT_CFG||{};
+  var SENS=['Ásia','Oriente Médio','Norte da África','África do Norte'];
+  function sensivel(m){return SENS.indexOf(m.pais)>=0||/(^|\s)[A-ZÁ-Ú]\.(\s|$)/.test(m.nome)||/^[A-ZÁ-Ú]\./.test(m.nome)||m.nome.split(' ').length<2}
+  function apmt(q){return fetch(CFG.url+'/functions/v1/apmt'+(q||''),{headers:{apikey:CFG.anon}}).then(function(r){if(!r.ok)throw r;return r.json()})}
+  function carregaQuadro(){if(QUADRO)return Promise.resolve(QUADRO);
+    return apmt('').then(function(l){if(!Array.isArray(l)||!l.length)throw 0;QUADRO=l.filter(function(m){return !sensivel(m)});return QUADRO})
+      .catch(function(){return fetch('data/apmt-2025-2026.json').then(function(r){return r.json()}).then(function(j){QUADRO=j.map(function(m){return {nome:m[0],pais:m[1]}});return QUADRO})})}
   function quadro(){var box=$('orQd');if(box){box.remove();return}
     box=document.createElement('div');box.id='orQd';box.className='or-qd';
-    box.innerHTML='<input class="campo" id="orQdB" placeholder="Buscar por nome ou país" autocomplete="off"><div id="orQdL" class="or-qdl"><p class="or-dica">Carregando…</p></div>'+
-      '<p class="or-dica" style="font-size:12.5px">Quadro de Missionários APMT 2025/26. Quem serve em campos sensíveis aparece no quadro só com iniciais e não está nesta lista, para protegê-los. Para adotar um deles, escreva à mão e marque “Só quem entrou no app vê”.</p>';
+    box.innerHTML='<input class="campo" id="orQdB" placeholder="Buscar por nome ou país" autocomplete="off"><div id="orQdL" class="or-qdl"><p class="or-dica">Carregando os missionários da APMT…</p></div>'+
+      '<p class="or-dica" style="font-size:12.5px">Lista do site da APMT. Quem serve em campos sensíveis aparece lá só com iniciais e não está aqui, para protegê-los. Para adotar um deles, escreva à mão e marque “Só quem entrou no app vê”.</p>';
     var c=$('orEdC');c.insertBefore(box,c.children[1]||null);
-    var pr=QUADRO?Promise.resolve(QUADRO):fetch('data/apmt-2025-2026.json').then(function(r){return r.json()}).then(function(j){QUADRO=j;return j});
-    function sa(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+    function sa(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
     function lista(){var q=sa(val('orQdB')),L=$('orQdL');if(!L||!QUADRO)return;
-      var r=QUADRO.filter(function(m){return !q||sa(m[0]+' '+m[1]).indexOf(q)>=0}).slice(0,60);
-      L.innerHTML=r.length?r.map(function(m,i){return '<button type="button" data-q="'+QUADRO.indexOf(m)+'"><b>'+e(m[0])+'</b><span>'+e(m[1])+'</span></button>'}).join(''):'<p class="or-dica">Ninguém encontrado.</p>';
-      L.querySelectorAll('button').forEach(function(b){b.onclick=function(){var m=QUADRO[+b.dataset.q];
-        $('oeT').value=m[0];$('oeLo').value=m[1];
-        if(!val('oeX'))$('oeX').value='Missionários da APMT (Agência Presbiteriana de Missões Transculturais), da Igreja Presbiteriana do Brasil. Orem pela família, pela saúde, pelo sustento e pelas pessoas que eles servem.';
-        if(!val('oeL'))$('oeL').value='https://www.apmt.org.br';
-        box.remove();toast('Preenchido. Confira e complete os motivos de oração.')}})}
-    pr.then(lista).catch(function(){var L=$('orQdL');if(L)L.innerHTML='<p class="or-dica">Não foi possível abrir o quadro agora.</p>'});
+      var r=QUADRO.filter(function(m){return !q||sa(m.nome+' '+m.pais).indexOf(q)>=0}).slice(0,60);
+      L.innerHTML=r.length?r.map(function(m){return '<button type="button" data-q="'+QUADRO.indexOf(m)+'"><b>'+e(m.nome)+'</b><span>'+e(m.pais)+'</span></button>'}).join(''):'<p class="or-dica">Ninguém encontrado.</p>';
+      L.querySelectorAll('button').forEach(function(b){b.onclick=function(){escolher(QUADRO[+b.dataset.q],box)}})}
+    carregaQuadro().then(lista).catch(function(){var L=$('orQdL');if(L)L.innerHTML='<p class="or-dica">Não foi possível abrir a lista agora.</p>'});
     $('orQdB').oninput=lista;setTimeout(function(){$('orQdB').focus()},100)}
+  function escolher(m,box){
+    $('oeT').value=m.nome;$('oeLo').value=m.pais||'';
+    if(!val('oeX'))$('oeX').value='Missionários da APMT (Agência Presbiteriana de Missões Transculturais), da Igreja Presbiteriana do Brasil. Orem pela família, pela saúde, pelo sustento e pelas pessoas que eles servem.';
+    $('oeL').value=m.slug?'https://apmt.org.br/missionarios/'+m.slug:'https://apmt.org.br/missionarios';
+    box.remove();
+    if(!m.slug){toast('Preenchido. Confira e complete.');return}
+    toast('Buscando a foto e a região no site da APMT…');
+    apmt('?slug='+encodeURIComponent(m.slug)).then(function(d){
+      if(d.foto)$('oeIm').value=d.foto;if(d.regiao&&d.regiao.length>(m.pais||'').length)$('oeLo').value=d.regiao;
+      prever();toast(d.foto?'Foto, região e link preenchidos. Confira e salve.':'Região e link preenchidos. A APMT não tem foto deste missionário.')
+    }).catch(function(){toast('Preenchido. Não consegui buscar a foto agora.')})}
+  function prever(){var u=val('oeIm'),pv=$('oePv');if(!pv){pv=document.createElement('img');pv.id='oePv';pv.className='or-pv';pv.alt='';var g=$('oeIm');if(g)g.closest('.grupo').appendChild(pv)}
+    pv.hidden=!u;if(u)pv.src=u}
 
   // ---------- no formulário do motivo: mostrar para os irmãos orarem ----------
   var orComp=$('orComp');
