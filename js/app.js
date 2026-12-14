@@ -698,5 +698,16 @@ document.getElementById('cFoto').addEventListener('change',function(e){var f=e.t
   window.addEventListener('pageshow',ajeita);window.addEventListener('orientationchange',function(){setTimeout(ajeita,300)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)ajeita()});
   if(window.visualViewport)visualViewport.addEventListener('resize',function(){clearTimeout(ajeita.t);ajeita.t=setTimeout(ajeita,150)});
+  /* iPhone: depois que o teclado fecha, às vezes a "tela de layout" fica mais baixa que a tela de verdade e a barra sobe.
+     Compara com a área visível (visualViewport) e empurra a barra de volta para o rodapé; tira o empurrão quando volta ao normal. */
+  function encaixa(){var vv=window.visualViewport;if(!vv||window.innerWidth>=480){nav.style.transform='';return}
+    var teclado=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    var falta=Math.round(vv.height+vv.offsetTop-window.innerHeight);
+    nav.style.transform=(!teclado&&falta>2)?'translateY('+falta+'px)':''}
+  window.IPT_ENCAIXA_NAV=encaixa;
+  if(window.visualViewport){visualViewport.addEventListener('resize',encaixa);visualViewport.addEventListener('scroll',encaixa)}
+  document.addEventListener('focusout',function(){setTimeout(function(){window.scrollTo(window.scrollX,window.scrollY);ajeita();encaixa()},120);setTimeout(encaixa,450)});
+  window.addEventListener('pageshow',encaixa);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(encaixa,200)});
+  setInterval(function(){if(!document.hidden)encaixa()},1500);
   var tr=null;window.addEventListener('scroll',function(){clearTimeout(tr);tr=setTimeout(function(){var r=nav.getBoundingClientRect(),h=window.innerHeight;if(window.innerWidth<480&&Math.abs(r.bottom-h)>2&&!document.querySelector('.sheet.on'))ajeita()},180)},{passive:true});
 })();
