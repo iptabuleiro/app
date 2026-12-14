@@ -1,0 +1,229 @@
+/* Página de oração: o lugar para compartilhar motivos, registrar as respostas de Deus,
+   acompanhar campanhas de oração e adotar em oração projetos missionários.
+   - Motivos e respostas: só quem entrou no app (membro liberado) vê.
+   - Campanhas e missões: todos veem.
+   - Quem escreveu o motivo pode registrar a resposta ou tirar; a liderança (permissão "oracao") também,
+     e lança campanhas e projetos missionários.
+   Tabelas: oracao_itens (tipo motivo | campanha | missao) e oracao_orando ("Estou orando"). */
+(function(){
+  function $(id){return document.getElementById(id)}
+  function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function db(){return window.IPT_DB}
+  function eu(){return window.IPT_AUTH&&IPT_AUTH.sessao&&IPT_AUTH.sessao.user&&IPT_AUTH.sessao.user.id}
+  function membro(){return !!(eu()&&window.IPT_NIVEL&&IPT_NIVEL()>=1)}
+  function lider(){return !!(window.IPT_PODE&&IPT_PODE('oracao'))}
+  function dataBR(d){if(!d)return '';var x=new Date(String(d).length===10?d+'T12:00':d);return ('0'+x.getDate()).slice(-2)+'/'+('0'+(x.getMonth()+1)).slice(-2)}
+  function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function quando(t){var d=new Date(t),dif=(Date.now()-d)/864e5;if(dif<1)return 'hoje';if(dif<2)return 'ontem';if(dif<7)return 'há '+Math.floor(dif)+' dias';return dataBR(t)}
+  function svg(p,w){return '<svg width="'+(w||20)+'" height="'+(w||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
+  var I={
+    maos:'<path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/>',
+    ok:'<path d="M5 12l5 5L19 7"/>',
+    mais:'<path d="M12 5v14M5 12h14"/>',
+    globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    luz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    lapis:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+    pino:'<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+  };
+
+  var css=document.createElement('style');
+  css.textContent='#v-oracao .or-hero{padding:8px 20px 0}#v-oracao h1{font-family:var(--t-marca);font-size:28px;color:var(--v3);margin:4px 0 6px}#v-oracao .or-hero p{color:var(--t2);line-height:1.5}'+
+    '#v-oracao .or-vs{font-family:Lora,Georgia,serif;font-style:italic;color:var(--v3);margin:10px 0 0}#v-oracao .or-vs small{font-style:normal;color:var(--t2);font-size:13px;margin-left:4px}'+
+    '#v-oracao .or-env{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px);margin:16px 20px 4px;min-height:54px;border-radius:16px;background:var(--v2);color:#fff;font-weight:600;font-size:16px}'+
+    '#v-oracao .or-env small{display:block;font-weight:400;font-size:12.5px;opacity:.85}'+
+    '#v-oracao .or-abas{display:flex;gap:4px;margin:16px 20px 4px;background:#E9E3D7;border-radius:16px;padding:4px}#v-oracao .or-abas button{flex:1;min-height:44px;border-radius:12px;font-weight:600;font-size:13px;color:var(--t2);position:relative;padding:0 2px}#v-oracao .or-abas button.on{background:#fff;color:var(--v3);box-shadow:0 1px 3px rgba(0,0,0,.08)}'+
+    '#v-oracao .or-sec{padding:6px 20px 20px}#v-oracao .or-dica{color:var(--t2);font-size:14px;line-height:1.5;margin:8px 2px 12px}'+
+    '.or-card{background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:16px;margin-bottom:12px}.or-card .or-de{display:flex;justify-content:space-between;gap:8px;color:var(--t2);font-size:13px;margin-bottom:6px}.or-card .or-de b{color:var(--v3);font-weight:600}'+
+    '.or-card h3{font-family:var(--t-marca);font-weight:500;font-size:19px;color:var(--v3);margin:0 0 4px}.or-card p{margin:0;color:var(--texto,#1B3528);line-height:1.55;white-space:pre-line}'+
+    '.or-card .or-per{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--v2);font-weight:600;margin-bottom:6px}'+
+    '.or-card .or-resp{margin-top:12px;background:#EEF6F1;border-radius:14px;padding:12px}.or-card .or-resp b{display:flex;align-items:center;gap:6px;color:var(--v2);font-size:13px;margin-bottom:4px}'+
+    '.or-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.or-acoes button,.or-acoes a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--papel);color:var(--v3);font-weight:600;font-size:13.5px;text-decoration:none}'+
+    '.or-acoes .or-orar.on{background:var(--v2);color:#fff}.or-acoes .or-n{font-size:13px;color:var(--t2)}.or-acoes .or-sec2{background:none;color:var(--t2);padding:0 6px}'+
+    '.or-novo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:14px;border:1.5px dashed var(--v2);color:var(--v2);font-weight:600;margin-bottom:12px;background:transparent}'+
+    '.or-vazio{text-align:center;color:var(--t2);padding:24px 12px;background:#fff;border-radius:18px;line-height:1.5}.or-vazio button{margin-top:12px}'+
+    '.or-ant>summary{list-style:none;cursor:pointer;color:var(--v2);font-weight:600;padding:8px 2px}.or-ant>summary::-webkit-details-marker{display:none}'+
+    '.or-miss .or-loc{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:6px}.or-miss img{width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-bottom:10px}'+
+    '.or-chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--v3)}.or-chk input{width:20px;height:20px;accent-color:var(--v2)}'+
+    '.or-qd{background:var(--papel);border-radius:16px;padding:12px;margin-bottom:4px}.or-qd .campo{background:#fff}.or-qdl{max-height:300px;overflow:auto;margin-top:8px}.or-qdl button{display:block;width:100%;text-align:left;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px}.or-qdl b{display:block;color:var(--v3);font-size:15px}.or-qdl span{color:var(--t2);font-size:13px}'+
+    '#sh-orEd .grupo{margin-top:12px}#sh-orEd .cad-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}';
+  document.head.appendChild(css);
+
+  // ---------- a página ----------
+  var ob=$('v-obra');if(!ob)return;
+  var v=document.createElement('main');v.id='v-oracao';v.className='vista';v.hidden=true;
+  v.innerHTML='<button class="voltar" onclick="mostrar(\'inicio\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Início</button>'+
+    '<div class="or-hero"><h1>Oração</h1><p>Aqui oramos uns pelos outros, lembramos o que Deus já respondeu e nos unimos nas campanhas e pela obra missionária.</p>'+
+    '<p class="or-vs">“Orem sem cessar.”<small>1Tessalonicenses 5.17 (NAA)</small></p></div>'+
+    '<button type="button" class="or-env" onclick="abrirSheet(\'sh-oracao\')">'+svg(I.maos,22)+'<span>Enviar um motivo de oração</span></button>'+
+    '<div class="or-abas" role="tablist"><button data-a="motivos" class="on">Motivos</button><button data-a="respostas">Respostas</button><button data-a="campanhas">Campanhas</button><button data-a="missoes">Missões</button></div>'+
+    '<div class="or-sec" id="orSec"></div>';
+  ob.insertAdjacentElement('afterend',v);
+  var ABA='motivos',DADOS=[],ORANDO={},MEUS={};
+  v.querySelectorAll('.or-abas button').forEach(function(b){b.onclick=function(){window.orAba(b.dataset.a)}});
+  function abaOr(a){ABA=a||'motivos';v.querySelectorAll('.or-abas button').forEach(function(b){b.classList.toggle('on',b.dataset.a===ABA)});desenhar()}
+  window.orAba=abaOr;
+
+  // o bloco "Oração" do Início abre a página
+  var bl=document.querySelector('.bloco[onclick*="abrirOracao"]');
+  if(bl){bl.setAttribute('onclick',"mostrar('oracao');return false");var sp=bl.querySelector('span:last-child');if(sp)sp.textContent='Motivos, respostas e missões'}
+
+  function carregar(){var sb=db();if(!sb){desenhar();return Promise.resolve()}
+    return sb.from('oracao_itens').select('*').eq('ativo',true).order('criado_em',{ascending:false}).limit(200).then(function(r){
+      DADOS=r.data||[];
+      if(!membro()&&!lider()){ORANDO={};MEUS={};desenhar();return}
+      var ids=DADOS.map(function(x){return x.id});if(!ids.length){desenhar();return}
+      return sb.from('oracao_orando').select('item_id,user_id').in('item_id',ids).then(function(q){ORANDO={};MEUS={};
+        (q.data||[]).forEach(function(o){ORANDO[o.item_id]=(ORANDO[o.item_id]||0)+1;if(o.user_id===eu())MEUS[o.item_id]=1});desenhar()})
+    }).catch(function(x){console.error(x);desenhar()})}
+  window.IPT_ORACAO={carregar:carregar};
+  new MutationObserver(function(){if(!v.hidden)carregar()}).observe(v,{attributes:true,attributeFilter:['hidden']});
+
+  function botaoOrar(x,txt){var n=ORANDO[x.id]||0,on=!!MEUS[x.id];
+    return '<button type="button" class="or-orar'+(on?' on':'')+'" data-orar="'+x.id+'" aria-pressed="'+on+'">'+svg(on?I.ok:I.maos,18)+(on?(txt?txt[1]:'Estou orando'):(txt?txt[0]:'Vou orar'))+'</button>'+
+      (n?'<span class="or-n">'+n+(n===1?' irmão orando':' irmãos orando')+'</span>':'')}
+  function meu(x){return x.autor_id&&x.autor_id===eu()}
+  function cardMotivo(x,resp){
+    var nome=x.autor_nome?e(x.autor_nome):'Sem nome';
+    return '<div class="or-card"><div class="or-de"><b>'+nome+'</b><span>'+quando(x.criado_em)+'</span></div><p>'+e(x.texto)+'</p>'+
+      (x.respondido?'<div class="or-resp"><b>'+svg(I.luz,16)+'Deus respondeu'+(x.respondido_em?' · '+dataBR(x.respondido_em):'')+'</b><p>'+e(x.resposta||'')+'</p></div>':'')+
+      '<div class="or-acoes">'+(x.respondido?'':botaoOrar(x))+
+      ((meu(x)||lider())?(x.respondido?'<button type="button" class="or-sec2" data-resp="'+x.id+'">Editar a resposta</button>':'<button type="button" data-resp="'+x.id+'">'+svg(I.luz,18)+'Deus respondeu</button>')+'<button type="button" class="or-sec2" data-tirar="'+x.id+'">Tirar</button>':'')+
+      '</div></div>'}
+  function periodo(x){if(x.inicio&&x.fim)return dataBR(x.inicio)+' a '+dataBR(x.fim);if(x.inicio)return 'A partir de '+dataBR(x.inicio);if(x.fim)return 'Até '+dataBR(x.fim);return ''}
+  function cardCampanha(x){
+    return '<div class="or-card">'+(periodo(x)?'<span class="or-per">'+svg(I.cal,16)+periodo(x)+'</span>':'')+'<h3>'+e(x.titulo)+'</h3><p>'+e(x.texto)+'</p>'+
+      (x.respondido&&x.resposta?'<div class="or-resp"><b>'+svg(I.luz,16)+'Respostas de oração</b><p>'+e(x.resposta)+'</p></div>':'')+
+      '<div class="or-acoes">'+(membro()?botaoOrar(x,['Vou participar','Estou participando']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+'Saiba mais</a>':'')+
+      (lider()?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
+  function cardMissao(x){
+    return '<div class="or-card or-miss">'+(x.restrito?'<span class="or-per" style="color:var(--t2)">Visível só para quem entrou no app</span>':'')+(x.imagem?'<img src="'+e(x.imagem)+'" alt="" loading="lazy">':'')+'<h3>'+e(x.titulo)+'</h3>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'<p>'+e(x.texto)+'</p>'+
+      (x.resposta?'<div class="or-resp"><b>'+svg(I.luz,16)+'Notícias e respostas</b><p>'+e(x.resposta)+'</p></div>':'')+
+      '<div class="or-acoes">'+(membro()?botaoOrar(x,['Adotar em oração','Adotei em oração']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+'Conhecer o projeto</a>':'')+
+      (lider()?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
+  function precisaEntrar(txt){
+    return '<div class="or-vazio">'+txt+'<br><button type="button" class="bt-p" id="orEntrar">Entrar no app</button></div>'}
+
+  function desenhar(){var c=$('orSec');if(!c)return;var h='';
+    var mot=DADOS.filter(function(x){return x.tipo==='motivo'});
+    if(ABA==='motivos'){
+      if(!membro()&&!lider())h=precisaEntrar('Os motivos que os irmãos compartilham ficam visíveis só para quem entrou no app.<br>Você pode enviar o seu pelo botão acima: ele chega ao pastor e aos presbíteros.');
+      else{var ab=mot.filter(function(x){return !x.respondido});
+        h='<p class="or-dica">Toque em “Vou orar” para que o irmão saiba que a igreja está orando com ele. Para compartilhar o seu, use o botão acima e escolha mostrar aqui.</p>'+
+          (ab.length?ab.map(function(x){return cardMotivo(x)}).join(''):'<div class="or-vazio">Nenhum motivo compartilhado por enquanto.</div>')}
+    }else if(ABA==='respostas'){
+      if(!membro()&&!lider())h=precisaEntrar('As respostas de oração ficam visíveis só para quem entrou no app.');
+      else{var rs=mot.filter(function(x){return x.respondido}).sort(function(a,b){return String(b.respondido_em||'').localeCompare(String(a.respondido_em||''))});
+        h='<p class="or-dica">O que Deus já respondeu. Quem compartilhou o motivo, ou a liderança, registra aqui como Deus agiu.</p>'+
+          (rs.length?rs.map(function(x){return cardMotivo(x,true)}).join(''):'<div class="or-vazio">Quando um motivo for respondido, ele aparece aqui para darmos graças juntos.</div>')}
+    }else if(ABA==='campanhas'){
+      var cp=DADOS.filter(function(x){return x.tipo==='campanha'}),hj=hoje();
+      var at=cp.filter(function(x){return !x.fim||x.fim>=hj}),pa=cp.filter(function(x){return x.fim&&x.fim<hj});
+      h=(lider()?'<button type="button" class="or-novo" data-novo="campanha">'+svg(I.mais,18)+'Nova campanha de oração</button>':'')+
+        (at.length?at.map(cardCampanha).join(''):'<div class="or-vazio">Nenhuma campanha de oração agora.</div>')+
+        (pa.length?'<details class="or-ant"><summary>Campanhas anteriores ('+pa.length+')</summary>'+pa.map(cardCampanha).join('')+'</details>':'');
+    }else{
+      var ms=DADOS.filter(function(x){return x.tipo==='missao'});
+      h='<p class="or-dica">Projetos missionários que a igreja acompanha. Adote um em oração: ore pelos missionários, pela família e pelo povo que eles servem.</p>'+
+        (lider()?'<button type="button" class="or-novo" data-novo="missao">'+svg(I.mais,18)+'Novo projeto missionário</button>':'')+
+        (ms.length?ms.map(cardMissao).join(''):'<div class="or-vazio">Em breve, os projetos missionários que a igreja vai adotar em oração.</div>');
+    }
+    c.innerHTML=h;
+    var en=$('orEntrar');if(en)en.onclick=function(){if(window.exigirLogin)exigirLogin(function(){carregar()})};
+    c.querySelectorAll('[data-orar]').forEach(function(b){b.onclick=function(){orar(b.dataset.orar)}});
+    c.querySelectorAll('[data-resp]').forEach(function(b){b.onclick=function(){responder(b.dataset.resp)}});
+    c.querySelectorAll('[data-tirar]').forEach(function(b){b.onclick=function(){tirar(b.dataset.tirar)}});
+    c.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){editar(item(b.dataset.ed))}});
+    c.querySelectorAll('[data-novo]').forEach(function(b){b.onclick=function(){editar({tipo:b.dataset.novo})}});
+  }
+  function item(id){return DADOS.filter(function(x){return x.id===id})[0]}
+
+  function orar(id){var sb=db();if(!sb||!eu()){if(window.exigirLogin)exigirLogin(carregar);return}
+    var on=!!MEUS[id];
+    // muda na tela na hora; o banco acompanha
+    if(on){delete MEUS[id];ORANDO[id]=Math.max(0,(ORANDO[id]||1)-1)}else{MEUS[id]=1;ORANDO[id]=(ORANDO[id]||0)+1}desenhar();
+    (on?sb.from('oracao_orando').delete().eq('item_id',id).eq('user_id',eu()):sb.from('oracao_orando').insert({item_id:id})).then(function(r){
+      if(r.error){toast('Não foi possível salvar agora.');console.error(r.error);carregar()}else if(!on)toast('Que Deus ouça a nossa oração.')})}
+  function tirar(id){if(!confirm('Tirar este motivo da página de oração?'))return;
+    db().from('oracao_itens').update({ativo:false}).eq('id',id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}toast('Tirado da página.');carregar()})}
+
+  // ---------- folha para escrever (resposta, campanha, missão) ----------
+  function folha(){var s=$('sh-orEd');if(s)return s;s=document.createElement('div');s.className='sheet';s.id='sh-orEd';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');
+    s.innerHTML='<div class="alca"></div><h2 id="orEdT"></h2><div id="orEdC"></div><div class="rodape-sheet"><button type="button" class="bt-s" onclick="fecharSheet()">Cancelar</button><button type="button" class="bt-p" id="orEdOk">Salvar</button></div>';
+    document.body.appendChild(s);return s}
+  function campo(id,rot,val,tipo,ph){return '<div class="grupo"><label for="'+id+'">'+rot+'</label>'+(tipo==='area'?'<textarea class="msg" id="'+id+'" placeholder="'+e(ph||'')+'">'+e(val||'')+'</textarea>':'<input class="campo" id="'+id+'" type="'+(tipo||'text')+'" value="'+e(val||'')+'" placeholder="'+e(ph||'')+'">')+'</div>'}
+  function val(id){var x=$(id);return x?x.value.trim():''}
+  function responder(id){var x=item(id);if(!x)return;folha();
+    $('orEdT').textContent='Como Deus respondeu';
+    $('orEdC').innerHTML='<p class="or-dica" style="margin:6px 0 0">“'+e(x.texto.length>140?x.texto.slice(0,140)+'…':x.texto)+'”</p>'+campo('orResp','Conte como Deus respondeu',x.resposta,'area','Escreva com simplicidade, dando glória a Deus.');
+    $('orEdOk').onclick=function(){var t=val('orResp');if(!t){toast('Escreva a resposta.');return}
+      db().from('oracao_itens').update({respondido:true,resposta:t,respondido_em:x.respondido_em||new Date().toISOString()}).eq('id',id).then(function(r){
+        if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();toast('Registrado. Glória a Deus!');abaOr('respostas');carregar()})};
+    abrirSheet('sh-orEd')}
+  function editar(x){folha();var camp=x.tipo==='campanha';
+    $('orEdT').textContent=x.id?(camp?'Editar campanha de oração':'Editar projeto missionário'):(camp?'Nova campanha de oração':'Novo projeto missionário');
+    $('orEdC').innerHTML=camp?
+      campo('oeT','Nome da campanha',x.titulo,'text','Ex.: 21 dias de oração pela reforma')+campo('oeX','O que vamos pedir a Deus',x.texto,'area','Motivos, como participar, horário de oração…')+
+      '<div class="cad-2">'+campo('oeI','Começa em',x.inicio,'date')+campo('oeF','Termina em',x.fim,'date')+'</div>'+campo('oeL','Link (opcional)',x.link,'url','https://')+
+      (x.id?campo('oeR','Respostas de oração desta campanha (opcional)',x.resposta,'area','O que Deus já respondeu'):''):
+      campo('oeT','Projeto ou missionário',x.titulo,'text','Nome do projeto ou da família missionária')+campo('oeLo','Onde serve',x.local,'text','Cidade, povo ou país')+
+      campo('oeX','Como orar por eles',x.texto,'area','Motivos de oração do projeto')+campo('oeL','Site ou rede do projeto (opcional)',x.link,'url','https://')+campo('oeIm','Link de uma foto (opcional)',x.imagem,'url','https://')+
+      campo('oeR','Notícias e respostas (opcional)',x.resposta,'area','Novidades que chegaram do campo')+
+      '<label class="or-chk"><input type="checkbox" id="oeRes"'+(x.restrito?' checked':'')+'> Só quem entrou no app vê (campo sensível)</label>';
+    if(!camp&&!x.id){var qb=document.createElement('button');qb.type='button';qb.className='or-novo';qb.style.marginTop='12px';qb.innerHTML=svg(I.globo,18)+'Escolher do quadro da APMT';qb.onclick=quadro;$('orEdC').insertBefore(qb,$('orEdC').firstChild)}
+    if(x.id){var tb=document.createElement('button');tb.type='button';tb.className='or-sec2';tb.style.cssText='color:#C8453B;font-weight:600;min-height:44px;margin-top:10px';tb.textContent='Tirar da página';
+      tb.onclick=function(){if(!confirm('Tirar da página de oração?'))return;db().from('oracao_itens').update({ativo:false}).eq('id',x.id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}fecharSheet();carregar()})};$('orEdC').appendChild(tb)}
+    $('orEdOk').onclick=function(){
+      var d={tipo:x.tipo,titulo:val('oeT')||null,texto:val('oeX'),link:val('oeL')||null,resposta:val('oeR')||null};
+      if(camp){d.inicio=val('oeI')||null;d.fim=val('oeF')||null;if(d.inicio&&d.fim&&d.fim<d.inicio){toast('A data de término vem antes do começo.');return}}
+      else{d.local=val('oeLo')||null;d.imagem=val('oeIm')||null;d.restrito=!!($('oeRes')&&$('oeRes').checked)}
+      if(!d.titulo||!d.texto){toast('Preencha o nome e o texto.');return}
+      if(d.link&&!/^https?:\/\//.test(d.link))d.link='https://'+d.link;if(d.imagem&&!/^https?:\/\//.test(d.imagem))d.imagem=null;
+      var q=x.id?db().from('oracao_itens').update(d).eq('id',x.id):db().from('oracao_itens').insert(d);
+      q.then(function(r){if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();toast(x.id?'Salvo.':(camp?'Campanha lançada.':'Projeto acrescentado.'));carregar()})};
+    abrirSheet('sh-orEd')}
+
+  // ---------- quadro de missionários da APMT 2025/26 (só nomes e campo; sem e-mails) ----------
+  var QUADRO=null;
+  function quadro(){var box=$('orQd');if(box){box.remove();return}
+    box=document.createElement('div');box.id='orQd';box.className='or-qd';
+    box.innerHTML='<input class="campo" id="orQdB" placeholder="Buscar por nome ou país" autocomplete="off"><div id="orQdL" class="or-qdl"><p class="or-dica">Carregando…</p></div>'+
+      '<p class="or-dica" style="font-size:12.5px">Quadro de Missionários APMT 2025/26. Quem serve em campos sensíveis aparece no quadro só com iniciais e não está nesta lista, para protegê-los. Para adotar um deles, escreva à mão e marque “Só quem entrou no app vê”.</p>';
+    var c=$('orEdC');c.insertBefore(box,c.children[1]||null);
+    var pr=QUADRO?Promise.resolve(QUADRO):fetch('data/apmt-2025-2026.json').then(function(r){return r.json()}).then(function(j){QUADRO=j;return j});
+    function sa(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+    function lista(){var q=sa(val('orQdB')),L=$('orQdL');if(!L||!QUADRO)return;
+      var r=QUADRO.filter(function(m){return !q||sa(m[0]+' '+m[1]).indexOf(q)>=0}).slice(0,60);
+      L.innerHTML=r.length?r.map(function(m,i){return '<button type="button" data-q="'+QUADRO.indexOf(m)+'"><b>'+e(m[0])+'</b><span>'+e(m[1])+'</span></button>'}).join(''):'<p class="or-dica">Ninguém encontrado.</p>';
+      L.querySelectorAll('button').forEach(function(b){b.onclick=function(){var m=QUADRO[+b.dataset.q];
+        $('oeT').value=m[0];$('oeLo').value=m[1];
+        if(!val('oeX'))$('oeX').value='Missionários da APMT (Agência Presbiteriana de Missões Transculturais), da Igreja Presbiteriana do Brasil. Orem pela família, pela saúde, pelo sustento e pelas pessoas que eles servem.';
+        if(!val('oeL'))$('oeL').value='https://www.apmt.org.br';
+        box.remove();toast('Preenchido. Confira e complete os motivos de oração.')}})}
+    pr.then(lista).catch(function(){var L=$('orQdL');if(L)L.innerHTML='<p class="or-dica">Não foi possível abrir o quadro agora.</p>'});
+    $('orQdB').oninput=lista;setTimeout(function(){$('orQdB').focus()},100)}
+
+  // ---------- no formulário do motivo: mostrar para os irmãos orarem ----------
+  var orComp=$('orComp');
+  if(orComp){var g=document.createElement('div');g.className='grupo';g.id='orMuralG';
+    g.innerHTML='<span class="tit">Mostrar na página de oração para os irmãos orarem?</span><div class="chips" id="orMural"><button type="button" class="on" data-v="nao">Não mostrar</button><button type="button" data-v="anonimo">Sim, sem meu nome</button><button type="button" data-v="nome">Sim, com meu nome</button></div>'+
+      '<p class="or-dica" style="margin:6px 2px 0;font-size:13px">Só quem entrou no app vê. Você pode tirar quando quiser.</p>';
+    orComp.closest('.grupo').insertAdjacentElement('afterend',g);
+    g.querySelectorAll('button').forEach(function(b){b.onclick=function(){g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})}})}
+  function ajustaForm(){var g=$('orMuralG');if(g)g.hidden=!membro()}
+  var abS=window.abrirSheet;window.abrirSheet=function(id){var r=abS.apply(this,arguments);if(id==='sh-oracao')ajustaForm();return r};
+  var rs0=window.resetSheet;window.resetSheet=function(s){rs0(s);if(s.id==='sh-oracao'){var g=$('orMural');if(g)g.querySelectorAll('button').forEach(function(x,i){x.classList.toggle('on',i===0)})}};
+  var env0=window.enviarOracao;
+  window.enviarOracao=function(ev){
+    var b=$('orBtn');var pronto=b&&!b.disabled;
+    var esc=($('orMural')&&$('orMural').querySelector('.on')||{}).dataset;esc=esc?esc.v:'nao';
+    var texto=val('orMsg'),nome=val('orNome')||(IPT_AUTH.perfil&&IPT_AUTH.perfil.nome)||'';
+    var r=env0.apply(this,arguments);
+    if(pronto&&esc&&esc!=='nao'&&membro()&&texto&&db()){
+      db().from('oracao_itens').insert({tipo:'motivo',texto:texto,autor_nome:esc==='nome'?(nome.split(' ').slice(0,2).join(' ')||null):null}).then(function(q){
+        if(q.error){console.error(q.error);return}var ok=document.querySelector('#or-ok p');if(ok&&!$('orOkMural')){var p=document.createElement('p');p.id='orOkMural';p.textContent='Ele já aparece na página de oração para os irmãos orarem com você.';ok.insertAdjacentElement('afterend',p)}
+        if(!v.hidden)carregar()});
+    }else{var p=$('orOkMural');if(p)p.remove()}
+    return r};
+})();

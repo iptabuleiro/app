@@ -2,9 +2,9 @@
    O endereço acompanha a navegação; quem abre o link cai direto na página. */
 (function(){
   var BASE=location.origin+location.pathname;
-  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro · IPT',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',album:'Álbuns da IPT'};
-  var SUBS={quem:'qsAba',ouvir:'ovAba',mural:'muAba',servir:'aba'};
-  var FOLHAS={oracao:['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir']};
+  var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro · IPT',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',album:'Álbuns da IPT',oracao:'Oração · IPT'};
+  var SUBS={oracao:'orAba',quem:'qsAba',ouvir:'ovAba',mural:'muAba',servir:'aba'};
+  var FOLHAS={'motivo-oracao':['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir']};
   var cur={v:'inicio',sub:null,folha:null,extra:null},indo=false,ROTAS={};
 
   function rota(){return cur.extra?cur.extra.rota:cur.folha?cur.folha:(cur.v+(cur.sub?'/'+cur.sub:''))}
@@ -82,7 +82,8 @@
     ouvir:'Ouça as pregações e as músicas da Igreja Presbiteriana do Tabuleiro.',
     culto:'Um roteiro simples para o culto em família, ligado à pregação de domingo.',
     'quero-servir':'Quer servir na IPT? Faça seu cadastro pelo link: a equipe vai falar com você.',
-    oracao:'Tem um motivo de oração? Envie pelo link: chega só ao pastor e aos presbíteros, que vão orar com você.',
+    oracao:'Ore com a gente: motivos de oração, campanhas e missões da Igreja Presbiteriana do Tabuleiro.',
+    'motivo-oracao':'Tem um motivo de oração? Envie pelo link: chega só ao pastor e aos presbíteros, que vão orar com você.',
     visita:'Quer receber uma visita do pastor ou de um presbítero? Peça pelo link.'
   };
   function corpoDe(t){var r=rota();if(CORPO[r])return CORPO[r];var v=r.split('/')[0];if(CORPO[v]&&!cur.extra)return CORPO[v];

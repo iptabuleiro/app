@@ -127,7 +127,7 @@
   window.IPT_NIVEL=nivel;
   window.IPT_PAPEIS=papeis;
   /* permissões por função (o pastor e o admin decidem em Painel › Administração) */
-  var PERM_PADRAO={presbitero:['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','oficinas','atividades','enviar_aviso','escalas','escalas_editar'],
+  var PERM_PADRAO={presbitero:['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','oficinas','atividades','enviar_aviso','escalas','escalas_editar','oracao'],
     diacono:['diaconia','servir','avisos','escalas'],recepcao:['escalas'],coral:['escalas'],tesoureiro:['financeiro'],comunicacao:['pregacoes','series','agenda','programacoes','enviar_aviso','versiculos','musicas'],
     dep_infantil:['atividades'],obra:['obra'],lider:['servir']};
   var PERMS=null;try{var pc=JSON.parse(localStorage.getItem('ipt_permissoes')||'null');if(pc&&pc.acessos)PERMS=pc}catch(e){}
