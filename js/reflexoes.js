@@ -49,16 +49,16 @@
   var R={lista:[],meus:[],carregado:false};
   var abas=document.querySelector('.mu-abas'),av=$('mu-avisos');
   if(abas&&av){
-    var bt=document.createElement('button');bt.dataset.mu='reflexoes';bt.textContent='Reflexões';bt.onclick=function(){muAba('reflexoes')};abas.appendChild(bt);
-    abas.classList.remove('mu3');abas.classList.add('mu4');
-    var bp=abas.querySelector('[data-mu=prog]');if(bp)bp.textContent='Fotos';
-    var sec=document.createElement('section');sec.className='mu-painel';sec.id='mu-reflexoes';sec.hidden=true;
+    // as reflexões ficam na Biblioteca (categoria Reflexões); a seção é levada para lá por js/biblioteca.js
+    var sec=document.createElement('section');sec.className='bb-refl';sec.id='mu-reflexoes';sec.hidden=true;
     sec.innerHTML='<div id="rfLista"><p class="ld-vazio">Carregando…</p></div><div class="rf-meus" id="rfMeus"></div>'+
       '<div class="rf-convite"><b>Quer compartilhar uma reflexão?</b><span>Envie seu texto. O pastor lê, dá um retorno e, depois de revisado, ele aparece aqui.</span><button type="button" class="rf-link" id="rfEscrever">Enviar minha reflexão ›</button></div>';
     var ult=document.querySelector('.mu-painel:last-of-type');(ult||av).insertAdjacentElement('afterend',sec);
     $('rfEscrever').onclick=function(){window.exigirLogin?exigirLogin(function(){abrirForm()}):abrirForm()};
-    var mu0=window.muAba;window.muAba=function(a){mu0.apply(this,arguments);if(a==='reflexoes')carregar()};
+    var mu0=window.muAba;window.muAba=function(a){if(a==='reflexoes'){irRefl();return}mu0.apply(this,arguments)};
   }
+  function irRefl(){mostrar('biblioteca');if(window.bibCat)bibCat('reflexoes')}
+  window.IPT_REFLEXOES={carregar:function(){return carregar()},ir:irRefl};
   function carregar(){
     if(!sb){desenharLista();return Promise.resolve()}
     var uid=(window.IPT_AUTH||{}).uid;
@@ -197,8 +197,8 @@
   montarAtv();setTimeout(montarAtv,1500);var ab0=window.abrirSheet;window.abrirSheet=function(id){ab0.apply(this,arguments);if(id==='sh-perfil')setTimeout(montarAtv,50)};
 
   function reg(){if(!window.IPT_LINK)return;
-    IPT_LINK.registrar('reflexao',function(p){mostrar('mural');muAba('reflexoes');abrir(p[0])});
-    IPT_LINK.registrar('reflexoes',function(){mostrar('mural');muAba('reflexoes')});
+    IPT_LINK.registrar('reflexao',function(p){irRefl();abrir(p[0])});
+    IPT_LINK.registrar('reflexoes',irRefl);
     IPT_LINK.registrar('atividades',function(){if(podeVer())abrirAtv()})}
   if(window.IPT_LINK)reg();else document.addEventListener('DOMContentLoaded',reg);
 })();

@@ -3,7 +3,7 @@
    longos ficam em grade de duas colunas (ou uma, se o texto for muito grande). */
 (function(){
   function arrumar(g){
-    if(g.classList.contains('ld-filtro')||g.classList.contains('ob-filtro'))return;
+    if(g.classList.contains('ld-filtro')||g.classList.contains('ob-filtro')||g.hasAttribute('data-livre'))return;
     var bs=[].filter.call(g.children,function(b){return b.tagName==='BUTTON'});if(!bs.length)return;
     var tam=bs.map(function(b){return b.textContent.trim().length}),max=Math.max.apply(null,tam),soma=tam.reduce(function(a,b){return a+b},0);
     g.classList.remove('linha','grade','uma');
