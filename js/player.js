@@ -132,6 +132,7 @@
   function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}}
   function ytToca(){return !!(yt&&ytPronto&&yt.getPlayerState&&yt.getPlayerState()===1)}
   function pausarYT(){if(yt&&ytPronto){try{yt.pauseVideo()}catch(x){}}}
+  window.IPT_PAUSAR_PLAYER=function(){try{au.pause()}catch(x){}pausarYT()};
   function dica(){}
   // toca no YouTube na hora do toque (sem esperar nada antes)
   function ytPlay(){if(yt&&ytPronto){try{yt.playVideo()}catch(x){}return true}pendente=true;criarYT();toast('Carregando as músicas…');return false}

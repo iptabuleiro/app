@@ -443,6 +443,46 @@ function cdDados(d){var w=cdSemana(),fix=d<=3,P=fix?CD_PER[w]:CD_PER[w+1];
   var x=(fix?P.fix:P.prep)[(d-1)%3];return {fase:fix?'fix':'prep',ref:x[0],cap:P.cap,ideia:x[1],adulto:x[2],crianca:x[3],oracao:x[4],per:P.ref}}
 function cdMusica(fix){var m=CD_MUS[cdSemana()];var n=m?(fix?m[0]:m[1]):'';return n||(fix?'Música do último domingo':'Música do próximo domingo')}
 var CD_MUS_LINK=['',''];
+/* barra de música dentro do culto em família: toca ali mesmo, sem abrir o player nem outro app.
+   Aceita link do Spotify (barra do Spotify), do YouTube (vídeo pequeno) ou de um arquivo de áudio (.mp3, .m4a). */
+function musBarra(u,nome){var m;
+ function at(t){return String(t).replace(/"/g,'&quot;')}
+ if((m=/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/.exec(u)))
+  return '<div class="cd-mbar sp"><iframe src="https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator&theme=0" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Música da semana"></iframe></div>';
+ if((m=/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/.exec(u)))
+  return '<div class="cd-mbar ytb" data-v="'+m[1]+'"><button type="button" class="mb-pp" aria-label="Tocar a música"><svg class="i-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></button>'+
+   '<div class="mb-meio"><b class="mb-t">'+(nome?at(nome):'Música da semana')+'</b><div class="mb-bar"><i></i></div><span class="mb-tm">Toque para ouvir</span></div><div class="mb-yt" aria-hidden="true"></div></div>';
+ if(/\.(mp3|m4a|aac|ogg|wav)(\?|$)/i.test(u)||/\/storage\/v1\/object\/public\//.test(u))
+  return '<div class="cd-mbar au"><audio controls preload="none" src="'+at(u)+'" onplay="musSo(this)"></audio></div>';
+ return '<a class="cd-bt2" href="'+at(u)+'" target="_blank" rel="noopener">Ouvir a música</a>'}
+/* barra só de áudio para link do YouTube (o vídeo fica escondido, como no Grão Missão):
+   o iframe oficial é carregado antes e controlado por mensagens, para tocar já no primeiro toque no iPhone */
+function musYT(box){if(box._ok)return;box._ok=1;var id=box.dataset.v,fr=document.createElement('iframe'),info={},st=-1,pronto=false,quer=false;
+ var q='enablejsapi=1&playsinline=1&rel=0&controls=0&modestbranding=1&origin='+encodeURIComponent(location.origin);
+ fr.src='https://www.youtube.com/embed/'+id+'?'+q;fr.allow='autoplay; encrypted-media';fr.title='Música da semana';fr.tabIndex=-1;box.querySelector('.mb-yt').appendChild(fr);
+ function env(m){try{fr.contentWindow.postMessage(JSON.stringify(m),'https://www.youtube.com')}catch(x){}}
+ function cmd(f,a){env({event:'command',func:f,args:a||[],id:'mus'})}
+ var ouv=setInterval(function(){env({event:'listening',id:'mus',channel:'widget'})},400);
+ fr.addEventListener('load',function(){env({event:'listening',id:'mus',channel:'widget'})});
+ function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+ function pinta(){box.classList.toggle('tocando',st===1);var d=info.duration||0,c=info.currentTime||0;box.querySelector('.mb-bar i').style.width=(d?Math.min(100,c/d*100):0)+'%';
+  box.querySelector('.mb-tm').textContent=st===3&&!c?'Carregando…':(d?fmt(c)+' / '+fmt(d):(st===1?'Tocando':'Toque para ouvir'));
+  var vd=info.videoData,tt=box.querySelector('.mb-t');if(vd&&vd.title&&/^(Música da semana|Música do (último|próximo) domingo)$/.test(tt.textContent))tt.textContent=vd.title}
+ window.addEventListener('message',function(ev){if(ev.source!==fr.contentWindow)return;var d;try{d=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch(x){return}if(!d)return;
+  if(d.event==='onReady'){clearInterval(ouv);pronto=true;if(quer){quer=false;cmd('playVideo')}}
+  if((d.event==='infoDelivery'||d.event==='initialDelivery')&&d.info){for(var k in d.info)info[k]=d.info[k];if(d.info.playerState!=null)st=d.info.playerState;if(d.event==='initialDelivery'){clearInterval(ouv);pronto=true;if(quer){quer=false;cmd('playVideo')}}pinta()}
+  if(d.event==='onStateChange'){st=d.info;pinta()}
+  if(d.event==='onError'){box.querySelector('.mb-tm').textContent='O YouTube não deixou tocar este link.'}});
+ box.querySelector('.mb-pp').onclick=function(){if(st===1){cmd('pauseVideo');return}
+  document.querySelectorAll('audio,video').forEach(function(x){try{x.pause()}catch(e){}});try{if(window.IPT_PAUSAR_PLAYER)IPT_PAUSAR_PLAYER()}catch(e){}
+  if(pronto)cmd('playVideo');else{quer=true;box.querySelector('.mb-tm').textContent='Carregando…'}};
+ box.querySelector('.mb-bar').onclick=function(ev){var d=info.duration||0;if(!d)return;var r=this.getBoundingClientRect();cmd('seekTo',[Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*d,true])}}
+new MutationObserver(function(){document.querySelectorAll('.cd-mbar.ytb').forEach(musYT)}).observe(document.body,{childList:true,subtree:true});
+(function(){var st=document.createElement('style');st.textContent='.cd-mbar.ytb{position:relative;display:flex;align-items:center;gap:12px;background:var(--v3);color:#fff;border-radius:18px;padding:10px 14px 10px 10px;overflow:hidden}.mb-pp{flex:none;width:48px;height:48px;border-radius:50%;background:var(--v1);color:var(--v3);display:grid;place-items:center}.mb-pp .i-pause,.tocando .mb-pp .i-play{display:none}.tocando .mb-pp .i-pause{display:block}'+
+ '.mb-meio{flex:1;min-width:0}.mb-t{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mb-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.22);margin:7px 0 5px;cursor:pointer}.mb-bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--v1)}.mb-tm{font-size:12px;opacity:.8}'+
+ '.mb-yt{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;overflow:hidden;pointer-events:none}.mb-yt iframe{width:200px;height:200px;border:0}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='.cd-mbar{margin:10px 0 4px;border-radius:14px;overflow:hidden;background:#fff}.cd-mbar.sp iframe{display:block;width:100%;height:80px;border:0}.cd-mbar.yt{position:relative;aspect-ratio:16/9;background:#000}.cd-mbar.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.cd-mbar.au{background:none}.cd-mbar.au audio{width:100%;display:block}';document.head.appendChild(st)})();
+function musSo(me){document.querySelectorAll('audio,video').forEach(function(x){if(x!==me)try{x.pause()}catch(e){}})}
 function cdMusLink(fix){var l=(window.CD_MUS_LINK||[])[fix?0:1];return l&&/^https?:\/\//.test(l)?l:''}
 /* põe o link de ouvir nas músicas da semana (Ouvir e culto em família) */
 function musLinks(){[['ovMusFix',1],['ovMusPrep',0]].forEach(function(x){var el=document.getElementById(x[0]);if(!el)return;var l=cdMusLink(x[1]);var a=el.parentNode.querySelector('.mus-ouvir');
@@ -458,7 +498,7 @@ function montarCulto(){
   var passos=[
     ['Convocação','Comecem lendo juntos:','<p class="cd-verso">“'+conv[0]+'”</p><span class="cd-ref">'+conv[1]+'</span>'],
     ['Confissão','Alguém da família ora, em poucas palavras:','<p class="cd-txt">Senhor, perdoa nossos pecados de hoje. Obrigado porque Jesus morreu e ressuscitou por nós.</p><span class="cd-dica">Pode ser uma criança.</span>'],
-    ['Louvor','Cantem juntos a música da semana:','<p class="cd-mus">'+cdMusica(fix)+(cdMusLink(fix)?' <a class="mus-ouvir" href="'+cdMusLink(fix)+'" target="_blank" rel="noopener">Ouvir</a>':'')+'</p><p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p><button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>'],
+    ['Louvor','Cantem juntos a música da semana:','<p class="cd-mus">'+cdMusica(fix)+'</p>'+(cdMusLink(fix)?musBarra(cdMusLink(fix),cdMusica(fix)):'')+'<p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p>'+(cdMusLink(fix)?'':'<button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>')],
     ['Edificação','Leiam '+dd.ref+' e conversem:','<a class="cd-bt2" href="'+bib+'" target="_blank" rel="noopener">Ler '+dd.ref+' na Bíblia</a><p class="cd-txt">'+dd.ideia+'</p><div class="cd-perg"><small>Para os adultos</small><p>'+dd.adulto+'</p></div><div class="cd-perg kids"><small>Para as crianças</small><p>'+dd.crianca+'</p></div>'],
     ['Despedida','Orem e terminem com a bênção:','<p class="cd-txt">'+dd.oracao+'</p><p class="cd-verso">“O SENHOR os abençoe e os guarde; o SENHOR faça resplandecer o seu rosto sobre vocês e tenha misericórdia de vocês; o SENHOR sobre vocês levante o seu rosto e lhes dê a paz.”</p><span class="cd-ref">Nm 6.24-26</span>']
   ];
