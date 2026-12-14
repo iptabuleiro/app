@@ -190,3 +190,8 @@ revoke execute on function public.notif_versiculo(), public.notificacoes_enviar(
 -- limites de tamanho nos formulários públicos (NOT VALID): motivos_oracao, pedidos_visita, servir
 -- cônjuge ligado: membros.conjuge_id, conjuge_sugestoes(q), gatilho liga_conjuge; protege_membro ignora a ligação automática
 -- escalas de domingo: tabela escalas, pode_escala(m), escala_pessoas(); dons: membros_servir()
+
+-- 14/12 — sociedades internas e ministérios (participação, sem acesso no app)
+alter table public.membros add column if not exists sociedades text[] not null default '{}';
+alter table public.filhos add column if not exists sociedades text[] not null default '{}';
+-- funções de diretoria: ump, upa, saf, uph, ucp (nomes "Diretoria da …"); sociedade_membros(s), sociedades_contagem(); escala_pessoas inclui quem participa da Recepção/Coral/Louvor

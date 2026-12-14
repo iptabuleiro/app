@@ -23,14 +23,15 @@
     {k:'mural',t:'Mural',s:'Avisos, músicas da semana e reflexões',ic:IC.mural,abas:[['avisos','Avisos e músicas'],['reflexoes','Reflexões']]},
     {k:'escalas',t:'Escalas de domingo',s:'Diáconos, presbíteros, música e recepção',ic:IC.esc,abas:[['escalas','Escalas']]},
     {k:'membros',t:'Rol de membros',s:'Cadastros, fotos e PDF do rol',ic:IC.membros,abas:[['rol','Rol de membros']]},
+    {k:'sociedades',t:'Sociedades e ministérios',s:'Quem participa de cada sociedade interna e ministério',ic:IC.membros,abas:[['soc','Participantes']]},
     {k:'conselho',t:'Conselho',s:'Reuniões, atas e documentos ao Presbitério',ic:IC.conselho,abas:[['conselho','Reuniões e documentos']]},
     {k:'fin',t:'Financeiro',s:'Lançamentos, dízimos e relatórios',ic:IC.fin,abas:[['financeiro','Financeiro']]},
     {k:'metricas',t:'Métricas de acesso',s:'Quem usa o app, o que vê, lê e toca',ic:IC.metr,abas:[['metricas','Visão geral'],['mpessoas','Pessoas']]},
     {k:'admin',t:'Administração',s:'Funções das pessoas e o que cada função pode ver',ic:IC.adm,abas:[['acessos','Pessoas e funções'],['permissoes','Permissões por função']]}
   ];
   // o que cada aba exige (Administração › Permissões por função decide)
-  var PERM={cuidado:'cuidado',cuidadov:'cuidado',acomp:'pessoas',rol:'rol',servir:'servir',dons:'servir',escalas:'escalas',reflexoes:'reflexoes',avisos:'avisos',diaconia:'diaconia',conselho:'conselho',financeiro:'financeiro',metricas:'metricas',mpessoas:'metricas',acessos:'_adm',permissoes:'_adm'};
-  function podeAba(k){var p=PERM[k];if(!p)return true;if(p==='_adm')return !!(window.IPT_TEM&&IPT_TEM('admin','pastor'));return !!(window.IPT_PODE&&IPT_PODE(p))}
+  var PERM={cuidado:'cuidado',cuidadov:'cuidado',acomp:'pessoas',rol:'rol',servir:'servir',dons:'servir',escalas:'escalas',soc:'_soc',reflexoes:'reflexoes',avisos:'avisos',diaconia:'diaconia',conselho:'conselho',financeiro:'financeiro',metricas:'metricas',mpessoas:'metricas',acessos:'_adm',permissoes:'_adm'};
+  function podeAba(k){var p=PERM[k];if(!p)return true;if(p==='_soc')return !!(window.IPT_SOC_PODE&&IPT_SOC_PODE());if(p==='_adm')return !!(window.IPT_TEM&&IPT_TEM('admin','pastor'));return !!(window.IPT_PODE&&IPT_PODE(p))}
 
   var css=document.createElement('style');
   css.textContent='#v-lider .ld-abas{display:none!important}.pa-grade[hidden],#paArea[hidden],.pa-sub[hidden],.pa-volta[hidden],#v-lider .ld-resumo[hidden],#v-lider .ld-painel[hidden]{display:none!important}'+

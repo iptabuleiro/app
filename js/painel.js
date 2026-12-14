@@ -55,7 +55,7 @@
           adm:m.admissao_tipo||'',dt:m.admissao_ano||(m.admissao_data?String(m.admissao_data).slice(0,4):''),
           fam:m.familia||(m.conjuge?m.conjuge+' (cônjuge)':''),vis:m.visita_ano||'',pg:!!m.pg,serve:false,ok:!!m.conferido,
           trilha:m.trilha||(t==='visitante'?[false,false,false,false]:null),h:hist[m.id]||[],
-          sexo:m.sexo||'',admTipo:m.admissao_tipo||'',admData:m.admissao_data||'',demTipo:m.demissao_tipo||'',demData:m.demissao_data||'',saiu:!!m.demissao_tipo,foto:m.foto_path||null,fora:m.fora_do_rol||'',prof:m.profissao||'',trab:m.trabalho||'',servA:m.servir_areas||[],servO:m.servir_outro||'',esc:m.escolaridade||'',nat:m.naturalidade||'',mail:m.email||''};
+          sexo:m.sexo||'',admTipo:m.admissao_tipo||'',admData:m.admissao_data||'',demTipo:m.demissao_tipo||'',demData:m.demissao_data||'',saiu:!!m.demissao_tipo,foto:m.foto_path||null,fora:m.fora_do_rol||'',prof:m.profissao||'',trab:m.trabalho||'',servA:m.servir_areas||[],servO:m.servir_outro||'',esc:m.escolaridade||'',nat:m.naturalidade||'',mail:m.email||'',soc:m.sociedades||[]};
       });
       (r[5].data||[]).forEach(function(f){var pai=pais[f.responsavel_id];
         pes.push({id:null,fid:f.id,n:f.nome,t:'nao-comungante',dias:0,u:'',z:'',nasc:br(f.nascimento),civil:'',end:'',adm:f.batizado==='sim'?'Batismo infantil':'Batismo infantil (a realizar)',dt:'',fam:pai?'Filho(a) de '+pai.nome:'',vis:'',pg:false,serve:false,ok:true,h:[],
@@ -110,7 +110,7 @@
     var serv=(p.servA||[]).concat(p.servO?[p.servO]:[]).filter(function(x,i,l){return x&&l.indexOf(x)===i});
     var lin=function(r,v){return v?'<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--linha,#E3EAE5)"><span style="flex:0 0 42%;color:var(--t2);font-size:13.5px">'+r+'</span><b style="flex:1;font-weight:600;color:var(--v3);font-size:14.5px">'+esc(v)+'</b></div>':''};
     var dados='<h3 class="ld-h" style="margin-top:0">O que a pessoa preencheu</h3><div style="margin:0 0 18px">'+
-      lin('Trabalho',TRAB[p.trab]||p.trab)+lin('Profissão',p.prof)+lin('Quer servir em',serv.join(', '))+lin('Escolaridade',p.esc)+lin('Estado civil',p.civil)+lin('Nascimento',p.nasc)+lin('Naturalidade',p.nat)+lin('E-mail',p.mail)+
+      lin('Trabalho',TRAB[p.trab]||p.trab)+lin('Profissão',p.prof)+lin('Participa de',(p.soc||[]).join(', '))+lin('Quer servir em',serv.join(', '))+lin('Escolaridade',p.esc)+lin('Estado civil',p.civil)+lin('Nascimento',p.nasc)+lin('Naturalidade',p.nat)+lin('E-mail',p.mail)+
       (!p.trab&&!p.prof&&!serv.length?'<p class="ld-obs" style="margin:6px 0 0">Trabalho, profissão e área para servir aparecem aqui quando a pessoa atualizar o cadastro.</p>':'')+'</div>';
     box.innerHTML=dados+'<h3 class="ld-h" style="margin-top:0">Registro no rol</h3><p class="ld-obs">Usado no relatório estatístico ao Presbitério. '+(nc?'Membro não comungante.':'Membro comungante.')+'</p>'+
       '<div class="grupo"><span class="tit">Sexo</span><div class="ld-seg" id="frSexo"><button type="button" data-v="M">Masculino</button><button type="button" data-v="F">Feminino</button></div></div>'+
@@ -256,6 +256,7 @@
       if(r.data)r.data.sort(function(a,b){return (a.papel==='pendente'?0:1)-(b.papel==='pendente'?0:1)});
       if(!aviso(r,'Não conseguimos carregar os acessos.'))return;
       sec.innerHTML='<h3 class="ld-h">Quem acessa o quê</h3><p class="ld-obs">Aqui aparece quem já entrou no app pelo menos uma vez. Marque as funções de cada pessoa; ela pode ter mais de uma. Pastor e presbíteros veem tudo; diáconos veem nomes e contatos para o cuidado; a Comissão da reforma edita a página da obra.</p>'+
+        '<p class="ld-obs" style="margin:0 0 10px"><b>Funções dão acesso a áreas do app</b> (diretoria, liderança). Quem só participa de uma sociedade ou ministério não precisa de função: isso fica em Painel › Sociedades e ministérios.</p>'+
         '<input class="campo" id="acBusca" placeholder="Buscar pelo nome ou e-mail" style="margin:0 0 10px">'+
         '<div class="ld-lista ac-lista">'+(r.data||[]).map(function(p){var fs=funcoesDe(p);
           return '<details class="ld-card ac-p" data-busca="'+esc(((p.nome||'')+' '+p.email).toLowerCase())+'"><summary><span class="ac-q"><b>'+esc(p.nome||'Sem nome')+'</b><small>'+esc(p.email)+'</small>'+

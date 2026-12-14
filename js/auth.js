@@ -116,7 +116,13 @@
   // ---------- menu "Minha área" ----------
   var abS=window.abrirSheet;window.abrirSheet=function(id){abS(id);if(id==='sh-perfil'){atualizarMenu();if(sessao)carregarPerfil()}};
   var NIVEL={pendente:0,membro:1,lider:2,tesoureiro:3,diacono:3,presbitero:4,pastor:4,admin:4};
-  function papeis(){if(!sessao||!perfil)return [];return [perfil.papel].concat(perfil.funcoes||[]).filter(Boolean)}
+  function papeisReais(){if(!sessao||!perfil)return [];return [perfil.papel].concat(perfil.funcoes||[]).filter(Boolean)}
+  /* "Ver o app como": o admin/pastor vê o app como outra pessoa veria (só a tela; os dados do servidor continuam os dele) */
+  var VC=null;try{VC=sessionStorage.getItem('ipt_ver_como')}catch(e){}
+  function verComoAtivo(){if(!VC)return false;var r=papeisReais();return r.indexOf('admin')>=0||r.indexOf('pastor')>=0}
+  function papeis(){if(verComoAtivo()){if(VC==='visitante')return [];return VC==='pendente'?['pendente']:(VC==='membro'?['membro']:['membro',VC])}return papeisReais()}
+  window.IPT_VER_COMO=function(k){try{if(k)sessionStorage.setItem('ipt_ver_como',k);else sessionStorage.removeItem('ipt_ver_como')}catch(e){}location.reload()};
+  window.IPT_VC=function(){return verComoAtivo()?VC:null};
   function nivel(){return papeis().reduce(function(m,k){return Math.max(m,NIVEL[k]||0)},0)}
   window.IPT_NIVEL=nivel;
   window.IPT_PAPEIS=papeis;
@@ -126,22 +132,39 @@
     dep_infantil:['atividades'],obra:['obra'],lider:['servir']};
   var PERMS=null;try{var pc=JSON.parse(localStorage.getItem('ipt_permissoes')||'null');if(pc&&pc.acessos)PERMS=pc}catch(e){}
   function carregarPerms(){if(!sb)return Promise.resolve();return sb.from('conteudo').select('valor').eq('chave','permissoes').maybeSingle().then(function(r){if(r.data&&r.data.valor&&r.data.valor.acessos){PERMS=r.data.valor;try{localStorage.setItem('ipt_permissoes',JSON.stringify(PERMS))}catch(e){}}}).catch(function(){})}
-  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Comunicação'],['dep_infantil','Departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Recepção'],['coral','Regente do coral'],['ump','Diretoria UMP'],['saf','Diretoria SAF'],['lider','Líder de ministério']].map(function(x){return {k:x[0],n:x[1]}});
+  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Líder da comunicação'],['dep_infantil','Coordenação do departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Coordenação da recepção'],['coral','Regente do coral'],['ump','Diretoria da UMP'],['upa','Diretoria da UPA'],['saf','Diretoria da SAF'],['uph','Diretoria da UPH'],['ucp','Diretoria da UCP']].map(function(x){return {k:x[0],n:x[1]}});
   window.IPT_PERMS=function(){return PERMS||{acessos:PERM_PADRAO,funcoes:FUNC_PADRAO}};
   window.IPT_PERMS_SET=function(v){PERMS=v;try{localStorage.setItem('ipt_permissoes',JSON.stringify(v))}catch(e){}atualizarMenu()};
   window.IPT_PODE=function(k){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;var ac=(PERMS&&PERMS.acessos)||PERM_PADRAO;
     return m.some(function(f){return (ac[f]||[]).indexOf(k)>=0})};
   var PAINEL=['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos','escalas','escalas_editar'];
-  window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})};
+  var SOC_F=['ump','upa','saf','uph','ucp','recepcao','comunicacao','coral'];
+  window.IPT_SOC_PODE=function(){var m=papeis();return IPT_PODE('rol')||SOC_F.some(function(f){return m.indexOf(f)>=0})};
+  window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})||IPT_SOC_PODE()};
   /* IPT_TEM('presbitero','pastor') ou IPT_TEM(['a','b']): a pessoa tem alguma dessas funções? */
   window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0})};
+  var VC_N={visitante:'Visitante (sem entrar)',pendente:'Acabou de se cadastrar',membro:'Membro liberado',diacono:'Diácono',presbitero:'Presbítero',comunicacao:'Líder da comunicação',recepcao:'Coordenação da recepção',coral:'Regente do coral',ump:'Diretoria da UMP',saf:'Diretoria da SAF',dep_infantil:'Departamento infantil',tesoureiro:'Tesoureiro',obra:'Comissão da reforma'};
+  window.IPT_VC_NOMES=VC_N;
+  function faixaVC(){var f=document.getElementById('vcFaixa');if(!verComoAtivo()){if(f)f.remove();return}
+    if(!f){f=document.createElement('div');f.id='vcFaixa';f.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:#B5653F;color:#fff;font-size:13.5px;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;display:flex;align-items:center;gap:8px;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.15)';document.body.appendChild(f);document.body.style.paddingTop='44px'}
+    f.innerHTML='<span>Vendo o app como: <b>'+(VC_N[VC]||VC)+'</b></span><button type="button" style="background:#fff;color:#7A3F22;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px">Voltar ao meu acesso</button>';
+    f.querySelector('button').onclick=function(){IPT_VER_COMO(null)}}
+  function itemVerComo(){var l=document.querySelector('#sh-perfil .mu-lista');if(!l)return;var b=document.getElementById('vcItem'),r=papeisReais(),pode=r.indexOf('admin')>=0||r.indexOf('pastor')>=0;
+    if(!pode){if(b)b.remove();return}
+    if(!b){b=document.createElement('button');b.id='vcItem';b.className='mu-item';b.type='button';
+      b.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><small>Administração</small><b>Ver o app como outra pessoa</b><span>Visitante, membro ou cada função</span></div>';
+      b.onclick=function(){var opts=Object.keys(VC_N);var sh=document.getElementById('sh-vc');if(!sh){sh=document.createElement('div');sh.className='sheet';sh.id='sh-vc';sh.innerHTML='<div class="alca"></div><h2>Ver o app como</h2><p class="ld-obs" style="margin:0 0 12px">O app muda os menus, botões e áreas para mostrar o que essa pessoa vê. Para voltar, toque em “Voltar ao meu acesso” na faixa de cima.</p><div class="mu-lista" id="vcLista"></div>';document.body.appendChild(sh)}
+        document.getElementById('vcLista').innerHTML=opts.map(function(k){return '<button class="mu-item" type="button" data-k="'+k+'"><div><b>'+VC_N[k]+'</b></div></button>'}).join('');
+        document.getElementById('vcLista').querySelectorAll('button').forEach(function(x){x.onclick=function(){IPT_VER_COMO(x.dataset.k)}});
+        abrirSheet('sh-vc')};
+      l.appendChild(b)}}
   function atualizarMenu(){
     var itens=document.querySelectorAll('#sh-perfil .mu-item'),nota=document.querySelector('#sh-perfil .ov-nota');
-    var n=nivel();
+    var n=nivel();itemVerComo();faixaVC();
     if(itens[1])itens[1].hidden=!(sb&&n>=1)&&!!sb;
     if(itens[2])itens[2].hidden=!(sb&&window.IPT_PAINEL_PODE&&IPT_PAINEL_PODE())&&!!sb;
     if(!nota)return;
-    if(!sessao){nota.innerHTML='Comece pelo seu cadastro. Depois, o Conselho libera as outras áreas conforme a sua função. <button type="button" class="link-termo" onclick="exigirLogin(function(){})">Já tenho cadastro: entrar</button>';return}
+    if(!sessao||(verComoAtivo()&&VC==='visitante')){nota.innerHTML='Comece pelo seu cadastro. Depois, o Conselho libera as outras áreas conforme a sua função. <button type="button" class="link-termo" onclick="exigirLogin(function(){})">Já tenho cadastro: entrar</button>';return}
     var sair=' · <button type="button" class="link-termo" onclick="sair()">Sair</button>';
     if(n===0)nota.innerHTML='Entrou como <b>'+esc(sessao.user.email||'')+'</b>. Preencha o seu cadastro: depois o Conselho libera as outras áreas conforme a sua função.'+sair;
     else nota.innerHTML='Entrou como <b>'+esc(sessao.user.email||'')+'</b>'+sair;
@@ -193,7 +216,7 @@
       batismo_data:isoDe($('cBat').value),profissao_fe_data:isoDe($('cPf').value),batismo_igreja:$('cBatIg').value.trim(),
       conjuge:$('cConj').value.trim(),conjuge_id:(window.IPT_CONJ_ID&&IPT_CONJ_ID())||null,casamento_data:isoDe($('cCas').value),
       consentimento_em:new Date().toISOString(),consentimento_versao:'provisorio-2026-12'};
-    if(window.IPT_CAD_EXTRA){var ex=IPT_CAD_EXTRA();dados.trabalho=ex.trabalho;dados.servir_areas=ex.servir_areas;dados.servir_outro=ex.servir_outro}
+    if(window.IPT_CAD_EXTRA){var ex=IPT_CAD_EXTRA();dados.trabalho=ex.trabalho;dados.servir_areas=ex.servir_areas;dados.servir_outro=ex.servir_outro;if(ex.sociedades)dados.sociedades=ex.sociedades}
     var foto=arq?sb.storage.from('fotos').upload(uid+'/rosto.jpg',arq,{upsert:true,contentType:arq.type||'image/jpeg'}).then(function(r){if(r.error)throw r.error;dados.foto_path=uid+'/rosto.jpg'}):Promise.resolve();
     return foto.then(function(){
       var q=meuId?sb.from('membros').update(dados).eq('id',meuId).select('id').single():sb.from('membros').insert(dados).select('id').single();

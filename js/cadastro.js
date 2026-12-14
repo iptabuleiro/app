@@ -52,6 +52,17 @@
       if(b.dataset.v==='nao_sei'){var on=!b.classList.contains('on');gs.querySelectorAll('#cServ button').forEach(function(x){x.classList.remove('on')});b.classList.toggle('on',on)}
       else{b.classList.toggle('on');var n=gs.querySelector('[data-v="nao_sei"]');if(n)n.classList.remove('on')}}});
   }
+  /* sociedades internas e ministérios de que a pessoa PARTICIPA (não dá acesso a nada no app; é para o rol das sociedades).
+     Diretoria/liderança é outra coisa: é a "função", marcada pelo pastor em Pessoas e funções. */
+  var SOC=[['UCP','UCP · crianças'],['UPA','UPA · adolescentes'],['UMP','UMP · jovens'],['SAF','SAF · mulheres'],['UPH','UPH · homens'],['Coral','Coral'],['Louvor','Louvor'],['Recepção','Recepção'],['Comunicação','Comunicação'],['Departamento infantil','Departamento infantil (professores)']];
+  window.IPT_SOCIEDADES=SOC;
+  if(et2){
+    var gso=grupo('<span class="tit">De quais sociedades ou ministérios você participa? *</span><p class="cad-dica" style="margin:0 0 8px">Marque onde você participa hoje. Pode ser mais de um.</p><div class="chips" id="cSoc" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+SOC.map(function(x){return '<button type="button" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'<button type="button" data-v="nenhum">Nenhum por enquanto</button></div>');
+    var ref=$('cServ')?$('cServ').closest('.grupo'):et2.querySelector('.cad-dica');et2.insertBefore(gso,ref);
+    gso.querySelectorAll('#cSoc button').forEach(function(b){b.onclick=function(){
+      if(b.dataset.v==='nenhum'){var on=!b.classList.contains('on');gso.querySelectorAll('#cSoc button').forEach(function(x){x.classList.remove('on')});b.classList.toggle('on',on)}
+      else{b.classList.toggle('on');var n=gso.querySelector('[data-v="nenhum"]');if(n)n.classList.remove('on')}}});
+  }
   // só um por vez no trabalho
   if($('cTrab'))$('cTrab').querySelectorAll('button').forEach(function(b){b.onclick=function(){$('cTrab').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});marcarProf()}});
   function marcarProf(){var t=chip('cTrab'),l=gProf&&gProf.querySelector('label');if(l)l.textContent=t==='trabalho'?'Profissão *':'Profissão (se tiver)'}
@@ -75,7 +86,8 @@
       var t=chip('cTrab'),gp=gProf;var rp=t==='trabalho'&&!$('cProf').value.trim();marca(gp,rp);if(rp)faltam.push('cProf')}
     if(et===1){var em=$('cMail').value.trim();var rm=em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);if(rm){marca($('cMail').closest('.grupo'),true);faltam.push('cMail')}}
     if(et===2){var memb=chip('cSit')==='membro';var ra=memb&&vazio('cAdm');marca($('cAdm')&&$('cAdm').closest('.grupo'),ra);if(ra)faltam.push('cAdm');
-      var rs=!document.querySelector('#cServ button.on')&&!$('cServOutro').value.trim();marca($('cServ')&&$('cServ').closest('.grupo'),rs);if(rs)faltam.push('cServ')}
+      var rs=!document.querySelector('#cServ button.on')&&!$('cServOutro').value.trim();marca($('cServ')&&$('cServ').closest('.grupo'),rs);if(rs)faltam.push('cServ');
+      var rso=$('cSoc')&&!document.querySelector('#cSoc button.on');marca($('cSoc')&&$('cSoc').closest('.grupo'),rso);if(rso)faltam.push('cSoc')}
     if(et===3){var cas=$('cCivil').value==='Casado(a)';var rc=cas&&!$('cConj').value.trim();marca($('cConj').closest('.grupo'),rc);if(rc)faltam.push('cConj')}
     return faltam;
   }
@@ -94,7 +106,9 @@
   // resumo: mostra também trabalho e áreas
   window.IPT_CAD_EXTRA=function(){
     var t=document.querySelector('#cTrab button.on'),s=[].map.call(document.querySelectorAll('#cServ button.on'),function(b){return b.textContent});var o=$('cServOutro').value.trim();if(o)s.push(o);
-    return {trabalho:t?t.dataset.v:null,servir_areas:s,servir_outro:o||null,_trabTxt:t?t.textContent:'',_serv:s.join(', ')};
+    var so=[].map.call(document.querySelectorAll('#cSoc button.on'),function(b){return b.dataset.v}).filter(function(v){return v!=='nenhum'});
+    var nenhum=!!document.querySelector('#cSoc button.on[data-v="nenhum"]');
+    return {trabalho:t?t.dataset.v:null,servir_areas:s,servir_outro:o||null,sociedades:(so.length||nenhum)?so:null,_trabTxt:t?t.textContent:'',_serv:s.join(', '),_soc:so.length?so.join(', '):(nenhum?'Nenhum por enquanto':'')};
   };
   /* situação do cadastro: deixa claro que já foi enviado e o que acontece agora */
   var CAD_ST=null;
@@ -122,6 +136,8 @@
     if(d.trabalho){var b=document.querySelector('#cTrab [data-v="'+d.trabalho+'"]');if(b)b.click()}
     (d.servir_areas||[]).forEach(function(a){var b=[].filter.call(document.querySelectorAll('#cServ button'),function(x){return x.textContent===a})[0];if(b)b.classList.add('on')});
     if(d.servir_outro)$('cServOutro').value=d.servir_outro;
+    (d.sociedades||[]).forEach(function(a){var b=document.querySelector('#cSoc [data-v="'+a+'"]');if(b)b.classList.add('on')});
+    if(d.id&&d.sociedades&&!d.sociedades.length&&d.trabalho){var n=document.querySelector('#cSoc [data-v="nenhum"]');if(n)n.classList.add('on')}
   };
 
   // ---------- recorte da foto ----------
@@ -164,7 +180,7 @@
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='cFoto'){e.stopImmediatePropagation();var f=e.target.files&&e.target.files[0];if(f)abrirRecorte(f)}},true);
   var res0=window.cadResumo;
   if(res0)window.cadResumo=function(){res0.apply(this,arguments);var ex=IPT_CAD_EXTRA(),box=$('cResumo');if(!box)return;
-    [['Trabalho',ex._trabTxt],['Quer servir em',ex._serv]].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.firstChild.textContent=r[0];d.lastChild.textContent=r[1]||'em branco';if(!r[1])d.lastChild.className='falta';box.appendChild(d)})};
+    [['Trabalho',ex._trabTxt],['Participa de',ex._soc],['Quer servir em',ex._serv]].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.firstChild.textContent=r[0];d.lastChild.textContent=r[1]||'em branco';if(!r[1])d.lastChild.className='falta';box.appendChild(d)})};
 })();
 
 /* CEP: ao completar os 8 números, preenche bairro e rua (ViaCEP). A pessoa só completa o número da casa. */
