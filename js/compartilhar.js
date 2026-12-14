@@ -4,7 +4,7 @@
   var BASE=location.origin+location.pathname;
   var VISTAS={inicio:'Igreja Presbiteriana do Tabuleiro · IPT',servir:'Servir na IPT',obra:'Reforma do nosso espaço',quem:'Quem somos',mural:'Mural da IPT',culto:'Culto em família',ouvir:'Ouvir · pregações e músicas',membros:'Área do membro',lider:'Painel da liderança',cad:'Meu cadastro',ofertas:'Dízimos e ofertas',album:'Álbuns da IPT',oracao:'Oração · IPT'};
   var SUBS={oracao:'orAba',quem:'qsAba',ouvir:'ovAba',mural:'muAba',servir:'aba'};
-  var FOLHAS={'motivo-oracao':['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir'],ajuntamento:['sh-ajunt','Ajuntamento · acampamento da IPT']};
+  var FOLHAS={'motivo-oracao':['sh-oracao','Pedido de oração'],visita:['sh-visita','Pedir uma visita'],'quero-servir':['sh-servir','Quero servir'],'cuidado-pastoral':['sh-cuidado','Cuidado pastoral'],ajuntamento:['sh-ajunt','Ajuntamento · acampamento da IPT']};
   var cur={v:'inicio',sub:null,folha:null,extra:null},indo=false,ROTAS={};
 
   function rota(){return cur.extra?cur.extra.rota:cur.folha?cur.folha:(cur.v+(cur.sub?'/'+cur.sub:''))}

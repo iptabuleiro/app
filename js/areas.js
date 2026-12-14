@@ -17,7 +17,7 @@
   IC.adm='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
   IC.esc='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>';
   var AREAS=[
-    {k:'pastoral',t:'Cuidado pastoral',s:'Oração, visitas e acompanhamento das pessoas',ic:IC.acomp,abas:[['cuidado','Oração'],['cuidadov','Visitas'],['acomp','Pessoas']]},
+    {k:'pastoral',t:'Cuidado pastoral',s:'Oração, visitas, conversas e acompanhamento',ic:IC.acomp,abas:[['cuidado','Oração'],['cuidadov','Visitas'],['conversas','Conversas'],['acomp','Pessoas']]},
     {k:'diaconia',t:'Diaconia',s:'Necessidades, demandas e campanhas',ic:IC.diac,abas:[['diaconia','Necessidades e demandas']]},
     {k:'servir',t:'Servir',s:'Quem se ofereceu e os dons da igreja',ic:IC.servir,abas:[['servir','Quem quer servir'],['dons','Dons e profissões']]},
     {k:'mural',t:'Mural',s:'Avisos, músicas da semana e reflexões',ic:IC.mural,abas:[['avisos','Avisos e músicas'],['reflexoes','Reflexões']]},
@@ -30,7 +30,7 @@
     {k:'admin',t:'Administração',s:'Funções das pessoas e o que cada função pode ver',ic:IC.adm,abas:[['acessos','Pessoas e funções'],['permissoes','Permissões por função']]}
   ];
   // o que cada aba exige (Administração › Permissões por função decide)
-  var PERM={cuidado:'cuidado',cuidadov:'cuidado',acomp:'pessoas',rol:'rol',servir:'servir',dons:'servir',escalas:'escalas',soc:'_soc',reflexoes:'reflexoes',avisos:'avisos',diaconia:'diaconia',conselho:'conselho',financeiro:'financeiro',metricas:'metricas',mpessoas:'metricas',acessos:'_adm',permissoes:'_adm'};
+  var PERM={conversas:'conversa',cuidado:'cuidado',cuidadov:'cuidado',acomp:'pessoas',rol:'rol',servir:'servir',dons:'servir',escalas:'escalas',soc:'_soc',reflexoes:'reflexoes',avisos:'avisos',diaconia:'diaconia',conselho:'conselho',financeiro:'financeiro',metricas:'metricas',mpessoas:'metricas',acessos:'_adm',permissoes:'_adm'};
   function podeAba(k){var p=PERM[k];if(!p)return true;if(p==='_soc')return !!(window.IPT_SOC_PODE&&IPT_SOC_PODE());if(p==='_adm')return !!(window.IPT_TEM&&IPT_TEM('admin','pastor'));return !!(window.IPT_PODE&&IPT_PODE(p))}
 
   var css=document.createElement('style');

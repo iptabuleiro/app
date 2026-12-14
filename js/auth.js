@@ -137,7 +137,7 @@
   window.IPT_PERMS_SET=function(v){PERMS=v;try{localStorage.setItem('ipt_permissoes',JSON.stringify(v))}catch(e){}atualizarMenu()};
   window.IPT_PODE=function(k){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;var ac=(PERMS&&PERMS.acessos)||PERM_PADRAO;
     return m.some(function(f){return (ac[f]||[]).indexOf(k)>=0})};
-  var PAINEL=['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos','escalas','escalas_editar'];
+  var PAINEL=['conversa','cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos','escalas','escalas_editar'];
   var SOC_F=['ump','saf','uph','recepcao','comunicacao','coral'];
   window.IPT_SOC_PODE=function(){var m=papeis();return IPT_PODE('rol')||SOC_F.some(function(f){return m.indexOf(f)>=0})};
   window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})||IPT_SOC_PODE()};

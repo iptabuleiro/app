@@ -195,3 +195,7 @@ revoke execute on function public.notif_versiculo(), public.notificacoes_enviar(
 alter table public.membros add column if not exists sociedades text[] not null default '{}';
 alter table public.filhos add column if not exists sociedades text[] not null default '{}';
 -- funções de diretoria: ump, upa, saf, uph, ucp (nomes "Diretoria da …"); sociedade_membros(s), sociedades_contagem(); escala_pessoas inclui quem participa da Recepção/Coral/Louvor
+
+-- 2026-12-14: página de oração (oracao_itens, oracao_orando, permissão "oracao"), coluna restrito,
+-- conversas_pastorais (permissão "conversa": só pastor/admin por padrão) e aviso à liderança 'lid:conversa:*'.
+-- Função de borda "apmt" (supabase/functions/apmt) lê o site da APMT para foto, região e link dos missionários.

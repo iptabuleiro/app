@@ -369,7 +369,7 @@ function fecharObrigado(){document.getElementById('sh-obrigado').classList.remov
 function copiarPix(){agradecerPix(document.getElementById('pix').textContent.replace(/\D/g,''))}
 
 function baixarDoc(n){toast(n+': arquivo em PDF a cadastrar')}
-function irCremos(){mostrar('quem');qsAba('crer');var s=document.getElementById('qsSimb');if(s&&s.hidden)abrirSimbolos(document.querySelector('.qs-abre'));setTimeout(function(){var e=document.getElementById('qs-cremos');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-16,behavior:'smooth'})},60)}
+function irCremos(){mostrar('quem');qsAba('crer');var s=document.getElementById('qsSimb');if(s&&s.hidden)abrirSimbolos(document.querySelector('.qs-crer .qs-abre'));setTimeout(function(){var e=document.getElementById('qs-cremos');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-16,behavior:'smooth'})},60)}
 function abrirSimbolos(b){var s=document.getElementById('qsSimb'),a=s.hidden;s.hidden=!a;b.setAttribute('aria-expanded',a)}
 function qsAba(a){document.querySelectorAll('.qs-abas button').forEach(function(b){b.classList.toggle('on',b.dataset.qs===a)});document.querySelectorAll('.qs-painel').forEach(function(p){p.hidden=p.id!=='qs-'+a});document.querySelectorAll('.qs-hi').forEach(function(i){i.classList.toggle('on',i.dataset.qs===a)})}
 

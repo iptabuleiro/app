@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
 
-<link rel="stylesheet" href="css/app.css?v=71">
+<link rel="stylesheet" href="css/app.css?v=73">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1B3528">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -103,15 +103,11 @@
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></span>
           <b>Quem somos</b><span>Conheça a IPT</span>
         </a>
-        <a class="bloco b-esq e2" href="#" onclick="abrirOracao();return false">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>
-          <b>Oração</b><span>Envie seu motivo</span>
-        </a>
-        <a class="bloco b-esq e3" href="#" onclick="abrirVisita();return false">
+        <a class="bloco b-esq e2" href="#" onclick="abrirVisita();return false">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
           <b>Visita</b><span>Peça uma visita pastoral</span>
         </a>
-        <a class="bloco b-dir d3" href="#" onclick="comoChegar();return false">
+        <a class="bloco b-esq e3" href="#" onclick="comoChegar();return false">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
           <b>Venha nos visitar</b><span>Como chegar: Maps ou Waze</span>
         </a>
@@ -441,7 +437,7 @@
         <p>Somos uma igreja reformada, da <b>Igreja Presbiteriana do Brasil</b>. A Bíblia é nossa única regra de fé e prática, e a salvação é pela graça, por meio da fé, somente em Cristo.</p>
         <button class="qs-abre" aria-expanded="false" onclick="abrirSimbolos(this)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><div><b>Símbolos de Fé</b><span>Confissão e Catecismos</span></div><svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="qs-simb" id="qsSimb" hidden>
-          <p class="qs-nota">Escritos em Westminster (1646–1647), organizam de forma sistemática o que cremos que a Bíblia ensina. Estão sempre debaixo dela.</p>
+          <p class="qs-nota">“Símbolo” aqui quer dizer resumo da fé que a igreja confessa junto. Escritos pela Assembleia de Westminster, na Inglaterra (1643–1649), eles organizam de forma clara o que cremos que a Bíblia ensina. A IPB os adota como a sua exposição oficial da fé: os pastores, presbíteros e diáconos prometem crer e ensinar de acordo com eles. Mas estão sempre debaixo da Bíblia, que é a única regra infalível de fé e prática.</p>
           <div class="qs-docs">
             <button class="qs-doc" onclick="baixarDoc('Confissão de Fé')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><div><b>Confissão de Fé de Westminster</b><span>33 capítulos · toda a doutrina cristã</span></div><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></button>
             <button class="qs-doc" onclick="baixarDoc('Catecismo Maior')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div><b>Catecismo Maior</b><span>196 perguntas · para o ensino da igreja</span></div><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></button>
@@ -765,7 +761,7 @@
 
   <nav class="nav">
     <button class="on" data-v="inicio" onclick="mostrar('inicio')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Início</button>
-    <button data-v="quem" onclick="mostrar('quem')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.4-2.2 3.5-3.3 6-3.3s4.6 1.1 6 3.3"/></svg></span>Quem somos</button>
+    <button data-v="oracao" onclick="mostrar('oracao')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></span>Oração</button>
     <button data-v="servir" onclick="mostrar('servir')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/></svg></span>Servir</button>
     <button data-v="mural" onclick="mostrar('mural')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/></svg></span>Mural</button>
     <button data-v="ouvir" onclick="mostrar('ouvir')"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Ouvir</button>
@@ -1080,45 +1076,47 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=71"></script>
-<script src="js/app.js?v=71"></script>
-<script src="js/api.js?v=71"></script>
-<script src="js/servicos.js?v=71"></script>
-<script src="js/auth.js?v=71"></script>
-<script src="js/painel.js?v=71"></script>
-<script src="js/pdf.js?v=71"></script>
-<script src="js/conselho.js?v=71"></script>
-<script src="js/presbiterio.js?v=71"></script>
-<script src="js/ofertas.js?v=71"></script>
-<script src="js/oracao.js?v=71"></script>
-<script src="js/ajuntamento.js?v=71"></script>
-<script src="js/album.js?v=71"></script>
-<script src="js/reflexoes.js?v=71"></script>
-<script src="js/servir-dados.js?v=71"></script>
-<script src="js/calendario.js?v=71"></script>
-<script src="js/push.js?v=71"></script>
-<script src="js/chegar.js?v=71"></script>
-<script src="js/obra.js?v=71"></script>
-<script src="js/notifs.js?v=71"></script>
-<script src="js/lideranca-avisos.js?v=71"></script>
-<script src="js/qs-lideranca.js?v=71"></script>
-<script src="js/partilha.js?v=71"></script>
-<script src="js/cadastro.js?v=71"></script>
-<script src="js/pregacoes.js?v=71"></script>
-<script src="js/player.js?v=71"></script>
-<script src="js/lancar.js?v=71"></script>
-<script src="js/metricas.js?v=71"></script>
-<script src="js/metricas-painel.js?v=71"></script>
-<script src="js/admin.js?v=71"></script>
-<script src="js/compartilhar.js?v=71"></script>
-<script src="js/permissoes.js?v=71"></script>
-<script src="js/diaconia.js?v=71"></script>
-<script src="js/dons.js?v=71"></script>
-<script src="js/escalas.js?v=71"></script>
-<script src="js/sociedades.js?v=71"></script>
-<script src="js/areas.js?v=71"></script>
-<script src="js/rol-fotos.js?v=71"></script>
-<script src="js/ficha.js?v=71"></script>
-<script src="js/escolhas.js?v=71"></script>
+<script src="js/config.js?v=73"></script>
+<script src="js/app.js?v=73"></script>
+<script src="js/api.js?v=73"></script>
+<script src="js/servicos.js?v=73"></script>
+<script src="js/auth.js?v=73"></script>
+<script src="js/painel.js?v=73"></script>
+<script src="js/pdf.js?v=73"></script>
+<script src="js/conselho.js?v=73"></script>
+<script src="js/presbiterio.js?v=73"></script>
+<script src="js/ofertas.js?v=73"></script>
+<script src="js/oracao.js?v=73"></script>
+<script src="js/ajuntamento.js?v=73"></script>
+<script src="js/ipb.js?v=73"></script>
+<script src="js/conversa.js?v=73"></script>
+<script src="js/album.js?v=73"></script>
+<script src="js/reflexoes.js?v=73"></script>
+<script src="js/servir-dados.js?v=73"></script>
+<script src="js/calendario.js?v=73"></script>
+<script src="js/push.js?v=73"></script>
+<script src="js/chegar.js?v=73"></script>
+<script src="js/obra.js?v=73"></script>
+<script src="js/notifs.js?v=73"></script>
+<script src="js/lideranca-avisos.js?v=73"></script>
+<script src="js/qs-lideranca.js?v=73"></script>
+<script src="js/partilha.js?v=73"></script>
+<script src="js/cadastro.js?v=73"></script>
+<script src="js/pregacoes.js?v=73"></script>
+<script src="js/player.js?v=73"></script>
+<script src="js/lancar.js?v=73"></script>
+<script src="js/metricas.js?v=73"></script>
+<script src="js/metricas-painel.js?v=73"></script>
+<script src="js/admin.js?v=73"></script>
+<script src="js/compartilhar.js?v=73"></script>
+<script src="js/permissoes.js?v=73"></script>
+<script src="js/diaconia.js?v=73"></script>
+<script src="js/dons.js?v=73"></script>
+<script src="js/escalas.js?v=73"></script>
+<script src="js/sociedades.js?v=73"></script>
+<script src="js/areas.js?v=73"></script>
+<script src="js/rol-fotos.js?v=73"></script>
+<script src="js/ficha.js?v=73"></script>
+<script src="js/escolhas.js?v=73"></script>
 </body>
 </html>
