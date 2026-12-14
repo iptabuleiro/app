@@ -39,9 +39,16 @@
     // apaga o que passou de 12 meses (como diz a política de privacidade)
     var ano=new Date();ano.setFullYear(ano.getFullYear()-1);sb.from('acessos').delete().lt('criado_em',ano.toISOString()).then(function(){});
   }
+  // o servidor entrega no máximo 1000 linhas por vez: busca em páginas até trazer todo o período
+  // (antes vinham só as 1000 mais recentes, e os dias anteriores pareciam ter sido apagados)
+  function todosAcessos(desde){var tudo=[],P=1000;
+    function pag(i){return sb.from('acessos').select('aparelho,sessao,user_id,tipo,alvo,detalhe,criado_em').gte('criado_em',desde.toISOString()).order('criado_em',{ascending:false}).range(i,i+P-1).then(function(r){
+      if(r.error)return {error:r.error,data:tudo};tudo=tudo.concat(r.data||[]);if((r.data||[]).length<P||tudo.length>=100000)return {data:tudo};return pag(i+P)})}
+    var el=document.getElementById('mtGeral');if(el)el.innerHTML='<p class="ld-vazio">Carregando…</p>';
+    return pag(0)}
   function carregar(){
     var desde=new Date();desde.setHours(0,0,0,0);desde.setDate(desde.getDate()-(M.dias-1));
-    Promise.all([sb.from('acessos').select('aparelho,sessao,user_id,tipo,alvo,detalhe,criado_em').gte('criado_em',desde.toISOString()).order('criado_em',{ascending:false}).limit(20000),sb.from('perfis').select('id,nome,email,papel'),sb.from('metricas_ignorar').select('aparelho')]).then(function(r){
+    Promise.all([todosAcessos(desde),sb.from('perfis').select('id,nome,email,papel'),sb.from('metricas_ignorar').select('aparelho')]).then(function(r){
       if(r[0].error){$('mtGeral').innerHTML='<p class="ld-vazio">Não conseguimos carregar as métricas.</p>';return}
       // o administrador geral e os aparelhos dele não contam
       var ign={};(r[2].data||[]).forEach(function(x){ign[x.aparelho]=1});var adm={};(r[1].data||[]).forEach(function(p){if(p.papel==='admin')adm[p.id]=1});
