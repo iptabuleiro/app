@@ -21,7 +21,7 @@
     '<div id="en-2" hidden>'+
       '<p class="sub">Enviamos o código para <b id="enPara"></b>. Pode levar um minuto.</p>'+
       '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:#FBEFE6;color:#7A3F22;font-size:14px;line-height:1.45"><b style="display:block;margin-bottom:2px">Não achou o e-mail? Olhe o Spam.</b>Muitas vezes ele cai na pasta <b>Spam</b> ou <b>Lixo eletrônico</b>. Se estiver lá, abra e toque em <b>“Não é spam”</b>: assim os próximos e-mails da igreja chegam na caixa de entrada.</div>'+
-      '<div class="grupo" style="margin-top:14px"><label for="enCod">Código</label><input class="campo en-cod" id="enCod" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000"></div>'+
+      '<div class="grupo" style="margin-top:14px"><label for="enCod">Código</label><input class="campo en-cod" id="enCod" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="Código do e-mail"></div>'+
       '<div style="display:flex;justify-content:space-between;gap:10px;margin:-4px 0 8px"><button type="button" id="enColar" style="background:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0">Colar o código</button><button type="button" id="enReenviar" style="background:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0" disabled>Reenviar</button></div>'+
       '<div class="rodape-sheet"><button class="bt-s" type="button" id="enTrocar">Outro e-mail</button><button class="bt-p" id="enEntrar" type="button" disabled>Entrar</button></div>'+
       '<p class="ov-nota" style="text-align:center"><button type="button" class="link-termo" id="enReenviar">Reenviar código</button></p>'+
@@ -36,11 +36,11 @@
   $('enMail').addEventListener('input',function(){$('enEnviar').disabled=!mailOk(this.value.trim())});
   $('enMostrarMail').onclick=function(){$('enMailBox').hidden=false;this.style.display='none';setTimeout(function(){$('enMail').focus()},100)};
   $('enColar').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){$('enCod').focus();toast('Toque e segure no campo e escolha Colar');return}
-    navigator.clipboard.readText().then(function(t){var d=String(t||'').replace(/\D/g,'').slice(0,6);if(d.length!==6){toast('Copie os 6 números do e-mail e tente de novo');return}$('enCod').value=d;$('enCod').dispatchEvent(new Event('input'))}).catch(function(){$('enCod').focus();toast('Toque e segure no campo e escolha Colar')})};
+    navigator.clipboard.readText().then(function(t){var d=String(t||'').replace(/\D/g,'').slice(0,10);if(d.length<6){toast('Copie o código de números do e-mail e tente de novo');return}$('enCod').value=d;$('enCod').dispatchEvent(new Event('input'))}).catch(function(){$('enCod').focus();toast('Toque e segure no campo e escolha Colar')})};
   var reT=null;function contar(){var n=60,b=$('enReenviar');b.disabled=true;clearInterval(reT);b.textContent='Reenviar em 60s';reT=setInterval(function(){n--;if(n<=0){clearInterval(reT);b.disabled=false;b.textContent='Reenviar o código'}else b.textContent='Reenviar em '+n+'s'},1000)}
   window.__enContar=contar;
   $('enReenviar').onclick=function(){$('en-1').hidden=false;$('en-2').hidden=true;$('enMailBox').hidden=false;$('enMostrarMail').style.display='none';$('enMail').value=emailAtual||$('enMail').value;$('enEnviar').disabled=false;$('enEnviar').click()};
-  $('enCod').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,6);$('enEntrar').disabled=this.value.length!==6;if(this.value.length===6)entrar()});
+  $('enCod').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,10);$('enEntrar').disabled=this.value.length<6;if(this.value.length===8)entrar()});
   $('enTrocar').onclick=function(){$('en-2').hidden=true;$('en-1').hidden=false;$('enMail').focus()};
   $('enEnviar').onclick=enviarCodigo;$('enReenviar').onclick=enviarCodigo;
   $('enEntrar').onclick=entrar;
@@ -84,7 +84,7 @@
     });
   }
   function entrar(){
-    var cod=$('enCod').value;if(cod.length!==6)return;var b=$('enEntrar');ocupado(b,true,'Entrando…');
+    var cod=$('enCod').value;if(cod.length<6)return;var b=$('enEntrar');ocupado(b,true,'Entrando…');
     sb.auth.verifyOtp({email:emailAtual,token:cod,type:'email'}).then(function(r){return r.error?sb.auth.verifyOtp({email:emailAtual,token:cod,type:'magiclink'}):r}).then(function(r){
       ocupado(b,false,'Entrar');
       if(r.error){toast('Código inválido ou vencido. Confira ou peça outro.');console.error(r.error);return}
