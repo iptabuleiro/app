@@ -32,6 +32,10 @@
     '.bb-it p{margin:6px 0 0;font-size:14px;color:var(--t2);line-height:1.45}.bb-ac{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.bb-ac button,.bb-ac a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--v2);color:#fff;font-weight:600;font-size:14px;text-decoration:none}'+
     '.bb-ac .s{background:var(--papel);color:var(--v3)}.bb-ac .x{background:none;color:#C8453B;padding:0 6px}.bb-ac i{font-style:normal;font-size:12.5px;color:var(--t2)}.bb-sel{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FCEBDD;color:#B5653F;margin-left:6px;vertical-align:middle;letter-spacing:0;text-transform:none}'+
     '.bb-rf{width:100%;align-items:center}'+
+    '.bb-mom{margin:16px 2px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:600}.bb-atvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}'+
+    '.bb-atv{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sombra);text-decoration:none}.bb-atv img,.bb-atv-ph{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;background:var(--papel);display:grid;place-items:center;color:var(--v2);border-bottom:1px solid #EEE9DF}'+
+    '.bb-fx{align-self:flex-start;background:var(--v3);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:4px}.bb-atv-t{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px}'+
+    '.bb-atv-t small{font-size:12px;color:var(--t2)}.bb-atv-t b{font-size:14.5px;color:var(--v3);line-height:1.3}.bb-atv-t i{font-style:normal;font-size:13px;color:var(--t2);line-height:1.35}.bb-atv-t em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-weight:600;font-size:13.5px;color:var(--v2);margin-top:6px}'+
     '.bb-vazio{text-align:center;color:var(--t2);padding:28px 14px;background:#fff;border-radius:18px;line-height:1.5}'+
     '#sh-bibEnv #bbeC{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px}#sh-bibEnv #bbeC button{width:100%;padding:0 6px;white-space:nowrap}#sh-bibEnv .grupo{margin-top:12px}#sh-bibEnv .bb-arq{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px;font-size:14.5px;color:var(--v3)}#sh-bibEnv .bb-arq input{max-width:100%}'+
     '#sh-bibEnv label.bb-chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px;color:var(--v3);line-height:1.45}#sh-bibEnv label.bb-chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--v2)}'+
@@ -85,16 +89,24 @@
       '<div class="bb-ac">'+(trava?'<button type="button" class="s" data-entrar="1">'+svg(I.cad,16)+'Entrar para baixar</button>':
         '<button type="button" data-b="'+x.id+'">'+svg(x.arquivo?I.baixar:I.link,16)+(x.arquivo?'Baixar':'Abrir')+'</button>')+
       (x.tamanho?'<i>'+tam(x.tamanho)+'</i>':'')+(pend&&x.enviado_por===eu()?'<button type="button" class="x" data-tirar="'+x.id+'">Cancelar envio</button>':'')+'</div></div></div>'}
-  function itemAtv(a){
-    return a.arquivos.map(function(f){var t=/\.pdf(\?|$)/i.test(f.url)?'PDF':'IMG';
-      return '<div class="bb-it"><span class="bb-tp">'+t+'</span><div><small>Crianças · domingo '+ddmm(a.domingo)+'</small><b>'+e(f.rotulo||'Atividade')+(a.titulo?' · '+e(a.titulo):'')+'</b><span class="bb-au">'+e([a.ref,f.sub].filter(Boolean).join(' · '))+'</span>'+
-        '<div class="bb-ac"><a href="'+e(f.url)+'" target="_blank" rel="noopener">'+svg(I.baixar,16)+'Baixar</a></div></div></div>'}).join('')}
+  // atividades das crianças: separadas por momento, com a foto, a data e o texto abaixo
+  var MOM=[['culto','Culto'],['ebd','EBD'],['familia','Culto em família'],['outro','Outros momentos']];
+  var DSEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  function dataLonga(iso){var d=new Date(iso+'T12:00');return DSEM[d.getDay()]+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
+  function cardAtv(a,f){var foto=f.capa||(/\.(jpe?g|png)(\?|$)/i.test(f.url)?f.url:'');var faixa=(f.rotulo||'').replace('Crianças de ','');
+    return '<a class="bb-atv" href="'+e(f.url)+'" target="_blank" rel="noopener" aria-label="Baixar '+e((a.titulo||'atividade')+' · '+faixa)+'">'+
+      (foto?'<img src="'+e(foto)+'" alt="" loading="lazy">':'<span class="bb-atv-ph">'+svg(I.livros,30)+'</span>')+
+      '<span class="bb-atv-t"><span class="bb-fx">'+e(faixa)+'</span><small>'+dataLonga(a.domingo)+'</small>'+(a.ref?'<b>'+e(a.ref)+'</b>':'')+(a.titulo?'<i>'+e(a.titulo)+'</i>':'')+'<em>'+svg(I.baixar,15)+'Baixar</em></span></a>'}
+  function blocoAtv(lista,titulo){if(!lista.length)return '';var h='';
+    MOM.forEach(function(m){var g=lista.filter(function(a){return (a.momento||'culto')===m[0]});if(!g.length)return;
+      h+='<p class="bb-mom">'+(titulo?titulo+' · ':'')+m[1]+'</p><div class="bb-atvs">'+g.map(function(a){return a.arquivos.map(function(f){return cardAtv(a,f)}).join('')}).join('')+'</div>'});
+    return h}
   function desenhar(){var c=$('bbL');if(!c)return;
     var q=sa(val('bbBusca'));
     var l=DADOS.filter(function(x){return (CAT==='tudo'||x.categoria===CAT)&&(!q||sa(x.titulo+' '+x.autor+' '+x.descricao).indexOf(q)>=0)});
     var a=(CAT==='tudo'||CAT==='criancas')?ATV.filter(function(x){return !q||sa(x.titulo+' '+x.ref+' '+x.arquivos.map(function(f){return f.rotulo}).join(' ')).indexOf(q)>=0}):[];
-    if(CAT==='tudo')a=a.slice(0,2); // em "Tudo", só as atividades mais recentes
-    var h=(CAT==='tudo'&&!q?'<button type="button" class="bb-it bb-rf" onclick="bibCat(\'reflexoes\')"><span class="bb-tp">'+svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',20)+'</span><div style="text-align:left"><small>Reflexões</small><b>Textos dos irmãos da IPT</b><span class="bb-au">Para ler aqui mesmo, ou enviar a sua.</span></div></button>':'')+l.map(item).join('')+a.map(itemAtv).join('');
+    if(CAT==='tudo')a=a.slice(0,1); // em "Tudo", só a semana mais recente
+    var h=(CAT==='tudo'&&!q?'<button type="button" class="bb-it bb-rf" onclick="bibCat(\'reflexoes\')"><span class="bb-tp">'+svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',20)+'</span><div style="text-align:left"><small>Reflexões</small><b>Textos dos irmãos da IPT</b><span class="bb-au">Para ler aqui mesmo, ou enviar a sua.</span></div></button>':'')+l.map(item).join('')+blocoAtv(a,CAT==='tudo'?'Crianças':'');
     c.innerHTML=h||'<p class="bb-vazio">'+(q?'Nada encontrado com essa busca.':'Ainda não há material aqui. Tem uma aula, um estudo ou um texto seu? Toque em “Enviar um material”.')+'</p>';
     c.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){baixar(b.dataset.b,b)}});
     c.querySelectorAll('[data-entrar]').forEach(function(b){b.onclick=function(){if(window.exigirLogin)exigirLogin(carregar)}});

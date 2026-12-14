@@ -392,17 +392,27 @@
 
   // ---------- atividades das crianças ----------
   var FAIXAS=[{k:'a',rotulo:'Crianças de 2 a 5 anos'},{k:'b',rotulo:'Crianças de 6 a 11 anos'}];
+  var MOMENTOS=[['culto','Culto'],['ebd','EBD'],['familia','Culto em família'],['outro','Outro']];
+  // capa (foto da 1ª página) de um PDF, para a Biblioteca: usa o pdf.js só quando precisa
+  function capaPdf(f){return new Promise(function(ok,nao){
+    function vai(){var fr=new FileReader();fr.onload=function(){pdfjsLib.getDocument({data:new Uint8Array(fr.result)}).promise.then(function(d){return d.getPage(1)}).then(function(pg){
+      var v0=pg.getViewport({scale:1}),sc=700/v0.width,vp=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+      var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){cv.toBlob(function(b){b?ok(b):nao()},'image/jpeg',.8)})}).catch(nao)};fr.onerror=nao;fr.readAsArrayBuffer(f)}
+    if(window.pdfjsLib)return vai();
+    var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';vai()};sc.onerror=nao;document.head.appendChild(sc)})}
   function atividadesEd(){
     var s=sheet('sh-adm-atv','Atividades das crianças'),c=s.querySelector('.cs-corpo');
     var L=JSON.parse(JSON.stringify(((C.atividades||{}).lista)||[]));
     function hojeIso(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-    function ler(){[].forEach.call(c.querySelectorAll('.atv-w'),function(r){var x=L[+r.dataset.i];x.domingo=r.querySelector('.aw-d').value;x.ref=r.querySelector('.aw-r').value.trim();x.titulo=r.querySelector('.aw-t').value.trim();x.pais=r.querySelector('.aw-p').value.trim()})}
+    function ler(){[].forEach.call(c.querySelectorAll('.atv-w'),function(r){var x=L[+r.dataset.i];x.domingo=r.querySelector('.aw-d').value;x.momento=r.querySelector('.aw-m').value;x.ref=r.querySelector('.aw-r').value.trim();x.titulo=r.querySelector('.aw-t').value.trim();x.pais=r.querySelector('.aw-p').value.trim()})}
     function arq(x,f){return (x.arquivos||[]).filter(function(a){return a.k===f.k})[0]}
     function desenhar(){
       L.sort(function(a,b){return (a.domingo||'')<(b.domingo||'')?-1:1});
-      var h='<p class="ld-obs">Material interno, para imprimir e distribuir na igreja. Aparece para a liderança na Minha área › Atividades para imprimir. Envie PDF ou imagem (até 10 MB) para cada faixa.</p>';
+      var h='<p class="ld-obs">Para imprimir e distribuir na igreja. Também fica na Biblioteca › Crianças, com a foto, a data e o texto, para quem quiser baixar. Envie PDF ou imagem (até 10 MB) para cada faixa.</p>';
       h+=L.map(function(x,i){var pas=x.domingo&&x.domingo<hojeIso();return '<div class="atv-w" data-i="'+i+'" style="background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:var(--sombra)'+(pas?';opacity:.6':'')+'">'+
-        '<div class="grupo" style="margin:0"><label>Domingo</label><input type="date" class="campo aw-d" value="'+e(x.domingo||'')+'"></div><div class="grupo" style="margin:8px 0 0"><label>Texto bíblico</label><input class="campo aw-r" value="'+e(x.ref||'')+'" placeholder="1 Timóteo 5.17-19"></div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="grupo" style="margin:0"><label>Data</label><input type="date" class="campo aw-d" value="'+e(x.domingo||'')+'"></div><div class="grupo" style="margin:0"><label>Momento</label><select class="campo aw-m">'+MOMENTOS.map(function(m){return '<option value="'+m[0]+'"'+((x.momento||'culto')===m[0]?' selected':'')+'>'+m[1]+'</option>'}).join('')+'</select></div></div><div class="grupo" style="margin:8px 0 0"><label>Texto bíblico</label><input class="campo aw-r" value="'+e(x.ref||'')+'" placeholder="1 Timóteo 5.17-19"></div>'+
         '<div class="grupo" style="margin:8px 0 0"><label>Título</label><input class="campo aw-t" value="'+e(x.titulo||'')+'" placeholder="Ex.: Jesus cuida da sua igreja"></div>'+
         '<div class="grupo" style="margin:8px 0 0"><label>Recado para os pais (opcional)</label><textarea class="msg aw-p" style="min-height:60px">'+e(x.pais||'')+'</textarea></div>'+
         FAIXAS.map(function(f){var a=arq(x,f);return '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--papel,#F4EFE6);border-radius:12px;padding:8px 10px"><span style="flex:1;font-size:14px"><b style="display:block;color:var(--v3)">'+f.rotulo+'</b><small style="color:var(--t2)">'+(a?'<a href="'+e(a.url)+'" target="_blank" rel="noopener">Arquivo enviado · abrir</a>':'Nenhum arquivo')+'</small></span>'+
@@ -419,10 +429,15 @@
           var fx=FAIXAS.filter(function(z){return z.k===inp.dataset.k})[0],ext=f.type==='application/pdf'?'pdf':f.type==='image/png'?'png':'jpg';
           var cam='atividades/'+(x.domingo||'sem-data')+'-'+(fx.k==='a'?'2a5':'6a11')+'-'+Date.now().toString(36)+'.'+ext;toast('Enviando…');
           sb.storage.from('site').upload(cam,f,{contentType:f.type,upsert:true}).then(function(rr){if(rr.error)throw rr.error;var u=sb.storage.from('site').getPublicUrl(cam).data.publicUrl;
-            x.arquivos=(x.arquivos||[]).filter(function(a){return a.k!==fx.k});x.arquivos.push({k:fx.k,rotulo:fx.rotulo,sub:ext==='pdf'?'PDF para imprimir':'Imagem',url:u});
-            x.arquivos.sort(function(a,b){return a.k<b.k?-1:1});desenhar();toast('Arquivo enviado. Toque em Salvar.')}).catch(function(er){console.error(er);toast('Não deu para enviar o arquivo')})}});
+            var novo={k:fx.k,rotulo:fx.rotulo,sub:ext==='pdf'?'PDF para imprimir':'Imagem',url:u,capa:ext==='pdf'?null:u};
+            x.arquivos=(x.arquivos||[]).filter(function(a){return a.k!==fx.k});x.arquivos.push(novo);
+            x.arquivos.sort(function(a,b){return a.k<b.k?-1:1});desenhar();
+            if(ext!=='pdf'){toast('Arquivo enviado. Toque em Salvar.');return}
+            toast('Arquivo enviado. Preparando a foto da capa…');
+            capaPdf(f).then(function(bl){var cc=cam.replace(/\.pdf$/,'-capa.jpg');return sb.storage.from('site').upload(cc,bl,{contentType:'image/jpeg',upsert:true}).then(function(r2){if(r2.error)throw r2.error;novo.capa=sb.storage.from('site').getPublicUrl(cc).data.publicUrl;toast('Pronto. Toque em Salvar.')})})
+              .catch(function(){toast('Arquivo enviado (sem foto da capa). Toque em Salvar.')})}).catch(function(er){console.error(er);toast('Não deu para enviar o arquivo')})}});
       });
-      $('awAdd').onclick=function(){ler();L.push({domingo:'',ref:'',titulo:'',pais:'',arquivos:[]});desenhar()};
+      $('awAdd').onclick=function(){ler();L.push({domingo:'',momento:'culto',ref:'',titulo:'',pais:'',arquivos:[]});desenhar()};
       if($('awSerie'))$('awSerie').onclick=function(){ler();var h0=hojeIso(),n=0;
         CD_PER.forEach(function(p,k){var d=new Date(CD_INICIO.getTime()+(7*k-1)*864e5);var iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
           if(iso<h0||L.some(function(x){return x.domingo===iso}))return;L.push({domingo:iso,ref:p.ref.replace(/^1Tm /,'1 Timóteo '),titulo:'',pais:'',arquivos:[]});n++});
