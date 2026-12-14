@@ -69,12 +69,6 @@
       <div class="grade">
         <div class="bloco b-mural" aria-label="Mural">
           <div class="trilho" id="trilho">
-            <article class="slide s-graca" role="button" tabindex="0" onclick="mostrar('servir');aba('graca')" style="cursor:pointer">
-              <img class="tul" src="assets/tulipa-branca.png" alt="">
-              <span class="tipo">Todo mês</span>
-              <h3>De Graça</h3>
-              <p>Uma manhã de cuidado para você.</p>
-            </article>
             <article class="slide s-servir" role="button" tabindex="0" onclick="abrirVisaoServir()" style="cursor:pointer">
               <span class="tipo">De Graça e Oficinas</span>
               <h3>Servir com o que Deus nos deu</h3>
@@ -87,7 +81,13 @@
             </article>
             <article class="slide s-prog" role="button" tabindex="0" onclick="mostrar('mural');if(window.muAba)muAba('agenda')" style="cursor:pointer">
               <span class="tipo">Domingo</span>
-              <ul><li><b>9h30</b>Culto</li><li><b>10h50</b>EBD</li><li><b>18h</b>Culto</li></ul>
+              <span class="pg-quando" id="pgQuando"></span>
+              <div class="pg-linha" id="pgLinha">
+                <div class="pg-it" data-i="930" data-f="1045"><b>9h30</b><span>Culto</span></div>
+                <div class="pg-it" data-i="1050" data-f="1200"><b>10h50</b><span>EBD</span></div>
+                <div class="pg-it" data-i="1800" data-f="1930"><b>18h</b><span>Culto</span></div>
+              </div>
+              <p class="pg-pe"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Quartas, 19h30 · PGs nas casas</p>
             </article>
             <article class="slide s-ajunt" role="button" tabindex="0" onclick="abrirAjuntamento()" style="cursor:pointer">
               <img src="assets/ajuntamento-branco.jpg" alt="Ajuntamento, acampamento IPT">

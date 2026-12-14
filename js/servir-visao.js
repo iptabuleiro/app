@@ -26,8 +26,9 @@
     '<div class="vs-vs">“Vocês receberam de graça; portanto, deem de graça.”<small>Mateus 10.8 (NAA)</small></div>'+
     '<h3>O que é o De Graça</h3>'+
     '<div class="vs-c"><b class="t"><span>'+svg(I.cal)+'</span>Um sábado por mês</b><p>Uma manhã em que a igreja abre as portas para cuidar das pessoas do bairro, de graça. Cada irmão serve com o que sabe fazer: um corta cabelo, outro atende como dentista, outro dá orientação jurídica, outros cuidam das crianças, recebem as famílias, servem um café, conversam e oram com quem chega.</p>'+
-    '<div class="vs-tags"><i>Corte de cabelo</i><i>Dentista</i><i>Orientação jurídica</i><i>Espaço das crianças</i><i>Bazar</i><i>Acolhida e oração</i></div>'+
-    '<p style="margin-top:10px;font-size:14px;color:var(--t2)">Tudo é de graça, menos o bazar, que tem preços camaradas. O nome vem das palavras de Jesus: de graça recebemos, de graça damos.</p></div>'+
+    '<div class="vs-tags"><i>Corte de cabelo</i><i>Dentista</i><i>Orientação jurídica</i><i>Espaço das crianças</i><i>Bazar</i><i>Acolhida e oração</i><i>e outros serviços</i></div>'+
+    '<p style="margin-top:10px;font-size:14px;color:var(--t2)">Tudo é de graça, menos o bazar, que tem preços camaradas. O nome vem das palavras de Jesus: de graça recebemos, de graça damos.</p>'+
+    '<p style="margin:10px 0 0;font-size:15px"><b style="color:var(--v3)">E não para por aí.</b> O De Graça também está aberto a outros tipos de serviço. Se o Senhor te deu um dom, uma profissão ou uma habilidade que pode abençoar alguém, conte pra gente: fazer pequenos consertos, orientar sobre currículo, ensinar algo útil, o que for. A gente conversa e vê juntos como encaixar.</p></div>'+
     '<h3>O que são as Oficinas</h3>'+
     '<div class="vs-c"><b class="t"><span>'+svg(I.mao)+'</span>Toda semana, de segunda a sábado</b><p>Encontros abertos ao bairro, em que um irmão ensina aquilo que sabe. Não é só uma aula: é uma amizade que começa, uma porta aberta para conhecer a igreja e ouvir do evangelho.</p>'+
     '<div class="vs-tags"><i>Reforço escolar</i><i>Música</i><i>Informática</i><i>Culinária</i><i>Trabalhos manuais</i><i>e o que mais Deus colocar no coração dos irmãos</i></div></div>'+
@@ -50,7 +51,7 @@
   document.getElementById('vsZap').href='https://wa.me/5582996210019?text='+encodeURIComponent('Olá! Li sobre o De Graça e as oficinas no app e quero conversar sobre como servir.');
   window.abrirVisaoServir=function(){abrirSheet('sh-visao');sh.scrollTop=0};
 
-  // cartão no carrossel do Início (o slide está no index.html, depois do De Graça)
+  // cartão no carrossel do Início (o slide está no index.html)
   var st=document.createElement('style');st.textContent='.s-servir{background:radial-gradient(120% 100% at 85% 0%,#C9774E 0%,var(--tijolo,#B5653F) 45%,#8E4A2B 100%)}';document.head.appendChild(st);
 
   // atalho no Servir, perto do "Quero servir"

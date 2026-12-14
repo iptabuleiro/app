@@ -36,6 +36,14 @@ function reiniciar(){clearInterval(timer);timer=setInterval(function(){ir((atual
 tr.addEventListener('pointerdown',reiniciar);
 function iniciarCarrossel(){if(iniciado)return;iniciado=true;marcar(0);reiniciar()}
 marcar(0);
+/* painel da programação: destaca o próximo momento do domingo */
+function progDomingo(){var q=document.getElementById('pgQuando');if(!q)return;var its=document.querySelectorAll('#pgLinha .pg-it'),d=new Date(),hm=d.getHours()*100+d.getMinutes(),dom=d.getDay()===0,alvo=-1,agora=false;
+  its.forEach(function(e,k){e.classList.remove('prox','foi');if(!dom)return;var i=+e.dataset.i,f=+e.dataset.f;if(hm>=f)e.classList.add('foi');else if(alvo<0){alvo=k;agora=hm>=i}});
+  if(alvo>=0)its[alvo].classList.add('prox');
+  var dias=(7-d.getDay())%7,txt;if(dom&&alvo>=0)txt=agora?'Acontecendo agora':'Hoje';else if(dom||dias===0)txt='Domingo que vem';else if(dias===1)txt='Amanhã';else txt='Em '+dias+' dias';
+  if(dom&&alvo<0){dias=7;its.forEach(function(e){e.classList.remove('foi')})}
+  q.textContent=txt;q.classList.toggle('agora',agora)}
+progDomingo();setInterval(progDomingo,60000);
 
 var plTimer;
 function recolherPlayer(){clearTimeout(plTimer);document.getElementById('player').classList.add('recolhido');document.getElementById('plAba').classList.add('on')}
