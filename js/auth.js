@@ -132,17 +132,17 @@
     dep_infantil:['atividades'],obra:['obra'],lider:['servir']};
   var PERMS=null;try{var pc=JSON.parse(localStorage.getItem('ipt_permissoes')||'null');if(pc&&pc.acessos)PERMS=pc}catch(e){}
   function carregarPerms(){if(!sb)return Promise.resolve();return sb.from('conteudo').select('valor').eq('chave','permissoes').maybeSingle().then(function(r){if(r.data&&r.data.valor&&r.data.valor.acessos){PERMS=r.data.valor;try{localStorage.setItem('ipt_permissoes',JSON.stringify(PERMS))}catch(e){}}}).catch(function(){})}
-  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Líder da comunicação'],['dep_infantil','Coordenação do departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Coordenação da recepção'],['coral','Regente do coral'],['ump','Diretoria da UMP'],['saf','Diretoria da SAF'],['uph','Diretoria da UPH']].map(function(x){return {k:x[0],n:x[1]}});
+  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Líder da comunicação'],['dep_infantil','Coordenação do departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Líder da recepção'],['musica','Líder da música'],['coral','Regente do coral'],['acampamento','Comissão do acampamento'],['ump','Diretoria da UMP'],['saf','Diretoria da SAF'],['uph','Diretoria da UPH']].map(function(x){return {k:x[0],n:x[1]}});
   window.IPT_PERMS=function(){return PERMS||{acessos:PERM_PADRAO,funcoes:FUNC_PADRAO}};
   window.IPT_PERMS_SET=function(v){PERMS=v;try{localStorage.setItem('ipt_permissoes',JSON.stringify(v))}catch(e){}atualizarMenu()};
   window.IPT_PODE=function(k){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;var ac=(PERMS&&PERMS.acessos)||PERM_PADRAO;
-    return m.some(function(f){return (ac[f]||[]).indexOf(k)>=0})};
+    return m.some(function(f){return (ac[f]||ac[String(f).split(':')[0]]||[]).indexOf(k)>=0})};
   var PAINEL=['biblioteca','conversa','cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos','escalas','escalas_editar'];
   var SOC_F=['ump','saf','uph','recepcao','comunicacao','coral'];
-  window.IPT_SOC_PODE=function(){var m=papeis();return IPT_PODE('rol')||SOC_F.some(function(f){return m.indexOf(f)>=0})};
+  window.IPT_SOC_PODE=function(){var m=papeis().map(function(f){return String(f).split(':')[0]});return IPT_PODE('rol')||SOC_F.some(function(f){return m.indexOf(f)>=0})};
   window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})||IPT_SOC_PODE()};
   /* IPT_TEM('presbitero','pastor') ou IPT_TEM(['a','b']): a pessoa tem alguma dessas funções? */
-  window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0})};
+  window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0||m.some(function(x){return String(x).split(':')[0]===k})})};
   var VC_N={visitante:'Visitante (sem entrar)',pendente:'Acabou de se cadastrar',membro:'Membro liberado',diacono:'Diácono',presbitero:'Presbítero',comunicacao:'Líder da comunicação',recepcao:'Coordenação da recepção',coral:'Regente do coral',ump:'Diretoria da UMP',saf:'Diretoria da SAF',uph:'Diretoria da UPH',dep_infantil:'Departamento infantil',tesoureiro:'Tesoureiro',obra:'Comissão da reforma'};
   window.IPT_VC_NOMES=VC_N;
   function faixaVC(){var f=document.getElementById('vcFaixa');if(!verComoAtivo()){if(f)f.remove();return}

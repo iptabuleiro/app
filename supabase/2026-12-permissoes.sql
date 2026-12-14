@@ -207,3 +207,7 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- 2026-12-14: editor das páginas. e_editor_paginas() (admin, pastor, presbítero, diácono, lider ou qualquer função);
 -- pode_conteudo libera pg:(ajuntamento|quem|servir|oracao|mural) e t:/i:/h: dessas páginas; bucket site/paginas/ para fotos;
 -- lideranca_publica inclui as funções ump, saf, uph, recepcao, comunicacao, coral, dep_infantil, lider_pg.
+
+-- 2026-12-14: cargos das diretorias como 'ump:presidente', 'saf:tesoureiro' etc. (Manual Unificado, art. 17).
+-- pode() e tem_papel() contam o cargo como a sociedade ('ump'); novas funções musica e acampamento;
+-- lideranca_publica devolve os cargos e as lideranças dos ministérios.

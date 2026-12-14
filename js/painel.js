@@ -145,12 +145,41 @@
   var NIV=['membro','lider','tesoureiro','diacono','presbitero','pastor','admin'];
   /* várias funções por pessoa: a principal (papel) é a de maior nível; todas ficam em funcoes */
   var FUNC_FIXAS=['membro','pastor','admin'];
+  // cargos das diretorias (Manual Unificado das Sociedades Internas, art. 17): a permissão vem da sociedade (ump, saf, uph)
+  var SOC_CARGOS=[['ump','UMP',[['presidente','Presidente'],['vice','Vice-presidente'],['secretario1','1º secretário'],['secretario2','2º secretário'],['tesoureiro','Tesoureiro']]],
+    ['saf','SAF',[['presidente','Presidente'],['vice','Vice-presidente'],['secretario1','1ª secretária'],['secretario2','2ª secretária'],['tesoureiro','Tesoureira']]],
+    ['uph','UPH',[['presidente','Presidente'],['vice','Vice-presidente'],['secretario1','1º secretário'],['secretario2','2º secretário'],['tesoureiro','Tesoureiro']]]];
+  function cargoSoc(k){var p=String(k).split(':');if(p.length<2)return null;var s=SOC_CARGOS.filter(function(x){return x[0]===p[0]})[0];if(!s)return null;var c=s[2].filter(function(x){return x[0]===p[1]})[0];return c?{soc:s[1],n:c[1]}:null}
+  window.IPT_SOC_CARGOS=SOC_CARGOS;
   function FUNCL(){var cfg=window.IPT_PERMS?IPT_PERMS():{},l=(cfg.funcoes||[]).map(function(f){return f.k});if(!l.length)l=['lider','lider_pg','recepcao','dep_infantil','coral','ump','saf','comunicacao','tesoureiro','diacono','presbitero','obra'];return ['membro'].concat(l.filter(function(k){return FUNC_FIXAS.indexOf(k)<0}),['pastor','admin'])}
-  function nomeF(k){if(k==='membro')return 'Acesso liberado (membro)';if(k==='pastor')return 'Pastor';if(k==='admin')return 'Administrador';var cfg=window.IPT_PERMS?IPT_PERMS():{},f=(cfg.funcoes||[]).filter(function(x){return x.k===k})[0];return f?f.n:(NOMES_F[k]||k)}
+  function nomeF(k){var cs=cargoSoc(k);if(cs)return cs.n+' da '+cs.soc;if(k==='membro')return 'Acesso liberado (membro)';if(k==='pastor')return 'Pastor';if(k==='admin')return 'Administrador';var cfg=window.IPT_PERMS?IPT_PERMS():{},f=(cfg.funcoes||[]).filter(function(x){return x.k===k})[0];return f?f.n:(NOMES_F[k]||k)}
   var PESO={membro:1,lider:2,tesoureiro:3,diacono:3,presbitero:4,pastor:5,admin:6};
   function funcoesDe(pf){var l=(pf&&pf.funcoes||[]).slice();if(pf&&pf.papel&&pf.papel!=='pendente'&&l.indexOf(pf.papel)<0)l.unshift(pf.papel);return l}
   function principal(l){var m='pendente',w=0;l.forEach(function(k){if((PESO[k]||0)>w){w=PESO[k];m=k}});if(m==='pendente'&&l.length)m='membro';return m}
-  function chipsFuncoes(id,l){if(l.length&&l.indexOf('membro')<0)l=['membro'].concat(l);return '<div class="cs-chk fc-func" id="'+id+'">'+FUNCL().map(function(k){return '<label'+(k==='membro'?' style="font-weight:700;width:100%"':'')+'><input type="checkbox" value="'+k+'"'+(l.indexOf(k)>=0?' checked':'')+'> '+nomeF(k)+'</label>'}).join('')+'</div>'}
+  // "Participa de": sociedades e ministérios de que a pessoa faz parte (rol de cada sociedade). Não dá acesso a nada.
+  var PART=[['UMP','UMP'],['SAF','SAF'],['UPH','UPH'],['Coral','Coral'],['Louvor','Louvor'],['Recepção','Recepção'],['Comunicação','Comunicação'],['Departamento infantil','Departamento infantil']];
+  function participacoes(sec,ids){if(!ids.length)return;
+    sb.from('membros').select('id,user_id,sociedades').in('user_id',ids).then(function(r){if(r.error){console.error(r.error);return}
+      var M={};(r.data||[]).forEach(function(m){M[m.user_id]=m});
+      sec.querySelectorAll('.fc-func[data-perfil]').forEach(function(box){var uid=box.dataset.perfil,m=M[uid],d=document.createElement('div');d.className='ld-acoes';d.style.display='block';
+        if(!m){d.innerHTML='<p class="fc-gr">Participa de</p><p class="ld-obs" style="margin:4px 0 0">Ainda não fez o cadastro no rol. Depois do cadastro dá para marcar aqui de qual sociedade ou ministério participa.</p>'}
+        else{var l=m.sociedades||[];d.innerHTML='<p class="fc-gr">Participa de <span style="text-transform:none;letter-spacing:0;font-weight:500">(é membro da sociedade; não dá acesso no app)</span></p><div class="cs-chk fc-func fc-part">'+
+          PART.map(function(x){return '<label><input type="checkbox" value="'+esc(x[0])+'"'+(l.indexOf(x[0])>=0?' checked':'')+'> '+x[1]+'</label>'}).join('')+'</div>';
+          d.querySelector('.fc-part').onchange=function(){var box2=this,sel=Array.prototype.map.call(box2.querySelectorAll('input:checked'),function(i){return i.value});
+            var novo=(l.filter(function(x){return !PART.some(function(p){return p[0]===x})})).concat(sel);
+            sb.from('membros').update({sociedades:novo}).eq('id',m.id).select('id').then(function(q){if(q.error||!q.data||!q.data.length){toast('Não foi possível salvar. Confira a internet e tente de novo.',4500);console.error(q.error);return}l=novo;m.sociedades=novo;toast('Salvo: '+(sel.length?sel.join(', '):'nenhuma sociedade'))})}}
+        box.parentNode.appendChild(d)})})}
+  function chipsFuncoes(id,l){if(l.length&&l.indexOf('membro')<0)l=['membro'].concat(l);
+    function ck(k,rot,cheio){return '<label'+(cheio?' style="font-weight:700;width:100%"':'')+'><input type="checkbox" value="'+k+'"'+(l.indexOf(k)>=0?' checked':'')+'> '+rot+'</label>'}
+    function tit(t){return '<p class="fc-gr">'+t+'</p>'}
+    var socK=SOC_CARGOS.map(function(s){return s[0]}),base=FUNCL().filter(function(k){return socK.indexOf(k)<0}),usados={};
+    var h=ck('membro',nomeF('membro'),true);usados.membro=1;
+    h+=tit('Ofícios, ministérios e gestão')+base.filter(function(k){return k!=='membro'}).map(function(k){usados[k]=1;return ck(k,nomeF(k))}).join('');
+    SOC_CARGOS.forEach(function(s){h+=tit('Diretoria da '+s[1])+s[2].map(function(c){var k=s[0]+':'+c[0];usados[k]=1;return ck(k,c[1])}).join('')});
+    // funções antigas que a pessoa ainda tem (ex.: "Diretoria da SAF" sem cargo) aparecem para poder desmarcar
+    var resto=l.filter(function(k){return !usados[k]});if(resto.length)h+=tit('Outras')+resto.map(function(k){return ck(k,nomeF(k))}).join('');
+    return '<div class="cs-chk fc-func" id="'+id+'">'+h+'</div>'}
+  (function(){var st=document.createElement('style');st.textContent='.fc-gr{width:100%;margin:12px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:700}';document.head.appendChild(st)})();
   function lerFuncoes(box){var l=Array.prototype.map.call(box.querySelectorAll('input:checked'),function(i){return i.value});if(l.length>1&&l.indexOf('membro')<0)l.unshift('membro');return l}
   var NOMES_F={membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',comunicacao:'Comunicação',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador'};
   function nomesDe(l){return l.length?l.map(nomeF).join(', '):'Aguardando liberação'}
@@ -267,6 +296,7 @@
         '.ac-q{flex:1;min-width:0}.ac-q b{display:block;color:var(--v3);font-size:16px}.ac-q small{display:block;color:var(--t2);font-size:13px;overflow:hidden;text-overflow:ellipsis}'+
         '.ac-f{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--v2);background:rgba(44,133,99,.08);padding:3px 10px;border-radius:999px}.ac-f.pend{color:#fff;background:var(--tijolo,#B5653F)}'+
         '.ac-seta{font-style:normal;color:var(--v2);font-size:22px;transition:transform .2s}.ac-p[open] .ac-seta{transform:rotate(90deg)}.ac-corpo{padding:0 16px 14px;border-top:1px solid var(--linha,#E3EAE5)}</style>';
+      participacoes(sec,(r.data||[]).map(function(p){return p.id}));
       var bu=document.getElementById('acBusca');if(bu)bu.oninput=function(){var q=bu.value.trim().toLowerCase();sec.querySelectorAll('.ac-p').forEach(function(d){d.hidden=q&&d.dataset.busca.indexOf(q)<0})};
       sec.querySelectorAll('input[data-nome]').forEach(function(x){x.onchange=function(){
         sb.from('perfis').update({nome:x.value.trim()||null}).eq('id',x.dataset.nome).then(function(r){if(aviso(r,'Não conseguimos salvar o nome.')){NOME[x.dataset.nome]=x.value.trim();toast('Nome salvo');var d=x.closest('.ac-p');if(d)d.querySelector('.ac-q b').textContent=x.value.trim()||'Sem nome'}})}});
