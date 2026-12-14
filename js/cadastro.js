@@ -38,7 +38,7 @@
   function grupo(html){var d=document.createElement('div');d.className='grupo';d.innerHTML=html;return d}
   var prof=$('cProf'),gProf=prof&&prof.closest('.grupo');
   if(gProf){
-    var gt=grupo('<span class="tit">Trabalho *</span><div class="chips" id="cTrab"><button type="button" data-v="trabalho">Trabalho</button><button type="button" data-v="desempregado">Desempregado(a)</button><button type="button" data-v="estudante">Estudante</button><button type="button" data-v="aposentado">Aposentado(a)</button><button type="button" data-v="do_lar">Do lar</button></div>');
+    var gt=grupo('<span class="tit">Trabalho *</span><div class="chips" id="cTrab"><button type="button" data-v="trabalho">Trabalho</button><button type="button" data-v="desempregado">Desempregado(a)</button><button type="button" data-v="estudante">Estudante</button><button type="button" data-v="aposentado">Aposentado(a)</button><button type="button" data-v="do_lar">Em casa</button></div>');
     gProf.parentNode.insertBefore(gt,gProf);
     prof.placeholder='Ex.: professora, eletricista, vendedor';
   }

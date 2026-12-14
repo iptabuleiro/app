@@ -106,7 +106,7 @@
     if(!p||(!p.id&&!p.fid)||!(window.IPT_PODE||function(){return false})('rol')||p.t==='visitante'){box.hidden=true;return}
     box.hidden=false;var nc=!!p.fid||p.t==='nao-comungante',A=nc?ADM_N:ADM_C,D=nc?DEM_N:DEM_C;
     function op(l,v,vazio){return (vazio?'<option value="">'+vazio+'</option>':'')+l.map(function(k){return '<option'+(k===v?' selected':'')+'>'+k+'</option>'}).join('')+(v&&l.indexOf(v)<0?'<option selected>'+esc(v)+'</option>':'')}
-    var TRAB={trabalho:'Trabalha',desempregado:'Desempregado(a)',estudante:'Estudante',aposentado:'Aposentado(a)',do_lar:'Do lar'};
+    var TRAB={trabalho:'Trabalha',desempregado:'Desempregado(a)',estudante:'Estudante',aposentado:'Aposentado(a)',do_lar:'Trabalha em casa'};
     var serv=(p.servA||[]).concat(p.servO?[p.servO]:[]).filter(function(x,i,l){return x&&l.indexOf(x)===i});
     var lin=function(r,v){return v?'<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--linha,#E3EAE5)"><span style="flex:0 0 42%;color:var(--t2);font-size:13.5px">'+r+'</span><b style="flex:1;font-weight:600;color:var(--v3);font-size:14.5px">'+esc(v)+'</b></div>':''};
     var dados='<h3 class="ld-h" style="margin-top:0">O que a pessoa preencheu</h3><div style="margin:0 0 18px">'+

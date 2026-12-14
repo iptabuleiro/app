@@ -7,7 +7,7 @@
   function norm(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
   function ini(n){var p=String(n||'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1]:'')[0]||'')}
   function cap(t){t=String(t||'').trim();return t?t.charAt(0).toUpperCase()+t.slice(1):''}
-  var TRAB={trabalho:'Trabalha',desempregado:'Desempregado(a)',estudante:'Estudante',aposentado:'Aposentado(a)',do_lar:'Do lar'};
+  var TRAB={trabalho:'Trabalha',desempregado:'Desempregado(a)',estudante:'Estudante',aposentado:'Aposentado(a)',do_lar:'Trabalha em casa'};
   var modo='area',busca='',lista=[],fotos={};
   var css=document.createElement('style');
   css.textContent='#ld-dons .dn-modo{display:flex;gap:6px;margin:0 0 10px}#ld-dons .dn-modo button{flex:1;min-height:40px;border-radius:999px;background:#fff;font-weight:600;color:var(--t2);font-size:14px;box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)}#ld-dons .dn-modo button.on{background:var(--v3);color:#fff;box-shadow:none}'+
