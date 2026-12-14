@@ -54,7 +54,7 @@
   }
   /* sociedades internas e ministérios de que a pessoa PARTICIPA (não dá acesso a nada no app; é para o rol das sociedades).
      Diretoria/liderança é outra coisa: é a "função", marcada pelo pastor em Pessoas e funções. */
-  var SOC=[['UCP','UCP · crianças'],['UPA','UPA · adolescentes'],['UMP','UMP · jovens'],['SAF','SAF · mulheres'],['UPH','UPH · homens'],['Coral','Coral'],['Louvor','Louvor'],['Recepção','Recepção'],['Comunicação','Comunicação'],['Departamento infantil','Departamento infantil (professores)']];
+  var SOC=[['UMP','UMP · jovens'],['SAF','SAF · mulheres'],['UPH','UPH · homens'],['Coral','Coral'],['Louvor','Louvor'],['Recepção','Recepção'],['Comunicação','Comunicação'],['Departamento infantil','Departamento infantil (professores)']];
   window.IPT_SOCIEDADES=SOC;
   if(et2){
     var gso=grupo('<span class="tit">De quais sociedades ou ministérios você participa? *</span><p class="cad-dica" style="margin:0 0 8px">Marque onde você participa hoje. Pode ser mais de um.</p><div class="chips" id="cSoc" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+SOC.map(function(x){return '<button type="button" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'<button type="button" data-v="nenhum">Nenhum por enquanto</button></div>');

@@ -132,18 +132,18 @@
     dep_infantil:['atividades'],obra:['obra'],lider:['servir']};
   var PERMS=null;try{var pc=JSON.parse(localStorage.getItem('ipt_permissoes')||'null');if(pc&&pc.acessos)PERMS=pc}catch(e){}
   function carregarPerms(){if(!sb)return Promise.resolve();return sb.from('conteudo').select('valor').eq('chave','permissoes').maybeSingle().then(function(r){if(r.data&&r.data.valor&&r.data.valor.acessos){PERMS=r.data.valor;try{localStorage.setItem('ipt_permissoes',JSON.stringify(PERMS))}catch(e){}}}).catch(function(){})}
-  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Líder da comunicação'],['dep_infantil','Coordenação do departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Coordenação da recepção'],['coral','Regente do coral'],['ump','Diretoria da UMP'],['upa','Diretoria da UPA'],['saf','Diretoria da SAF'],['uph','Diretoria da UPH'],['ucp','Diretoria da UCP']].map(function(x){return {k:x[0],n:x[1]}});
+  var FUNC_PADRAO=[['presbitero','Presbítero'],['diacono','Diácono'],['tesoureiro','Tesoureiro'],['comunicacao','Líder da comunicação'],['dep_infantil','Coordenação do departamento infantil'],['obra','Comissão da reforma'],['lider_pg','Líder de PG'],['recepcao','Coordenação da recepção'],['coral','Regente do coral'],['ump','Diretoria da UMP'],['saf','Diretoria da SAF'],['uph','Diretoria da UPH']].map(function(x){return {k:x[0],n:x[1]}});
   window.IPT_PERMS=function(){return PERMS||{acessos:PERM_PADRAO,funcoes:FUNC_PADRAO}};
   window.IPT_PERMS_SET=function(v){PERMS=v;try{localStorage.setItem('ipt_permissoes',JSON.stringify(v))}catch(e){}atualizarMenu()};
   window.IPT_PODE=function(k){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;var ac=(PERMS&&PERMS.acessos)||PERM_PADRAO;
     return m.some(function(f){return (ac[f]||[]).indexOf(k)>=0})};
   var PAINEL=['cuidado','pessoas','rol','servir','reflexoes','avisos','conselho','financeiro','diaconia','metricas','acessos','escalas','escalas_editar'];
-  var SOC_F=['ump','upa','saf','uph','ucp','recepcao','comunicacao','coral'];
+  var SOC_F=['ump','saf','uph','recepcao','comunicacao','coral'];
   window.IPT_SOC_PODE=function(){var m=papeis();return IPT_PODE('rol')||SOC_F.some(function(f){return m.indexOf(f)>=0})};
   window.IPT_PAINEL_PODE=function(){var m=papeis();if(m.indexOf('admin')>=0||m.indexOf('pastor')>=0)return true;return PAINEL.some(function(k){return IPT_PODE(k)})||IPT_SOC_PODE()};
   /* IPT_TEM('presbitero','pastor') ou IPT_TEM(['a','b']): a pessoa tem alguma dessas funções? */
   window.IPT_TEM=function(){var l=Array.prototype.slice.call(arguments);if(Array.isArray(l[0]))l=l[0];var m=papeis();return l.some(function(k){return m.indexOf(k)>=0})};
-  var VC_N={visitante:'Visitante (sem entrar)',pendente:'Acabou de se cadastrar',membro:'Membro liberado',diacono:'Diácono',presbitero:'Presbítero',comunicacao:'Líder da comunicação',recepcao:'Coordenação da recepção',coral:'Regente do coral',ump:'Diretoria da UMP',saf:'Diretoria da SAF',dep_infantil:'Departamento infantil',tesoureiro:'Tesoureiro',obra:'Comissão da reforma'};
+  var VC_N={visitante:'Visitante (sem entrar)',pendente:'Acabou de se cadastrar',membro:'Membro liberado',diacono:'Diácono',presbitero:'Presbítero',comunicacao:'Líder da comunicação',recepcao:'Coordenação da recepção',coral:'Regente do coral',ump:'Diretoria da UMP',saf:'Diretoria da SAF',uph:'Diretoria da UPH',dep_infantil:'Departamento infantil',tesoureiro:'Tesoureiro',obra:'Comissão da reforma'};
   window.IPT_VC_NOMES=VC_N;
   function faixaVC(){var f=document.getElementById('vcFaixa');if(!verComoAtivo()){if(f)f.remove();return}
     if(!f){f=document.createElement('div');f.id='vcFaixa';f.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:#B5653F;color:#fff;font-size:13.5px;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;display:flex;align-items:center;gap:8px;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.15)';document.body.appendChild(f);document.body.style.paddingTop='44px'}
@@ -178,7 +178,7 @@
         m('lider')},'lider');return}
       if(v==='membros'&&sb){exigirLogin(function(){if(nivel()<1){toast('O Conselho libera esta área depois de conferir o seu cadastro');return}m('membros')},'membros');return}
       m(v)};
-    sb.auth.getSession().then(function(r){sessao=r.data.session;carregarPerfil().then(function(){
+    sb.auth.getSession().then(function(r){sessao=r.data.session;carregarPerfil().then(function(){if(window.IPT_NOTIF)IPT_NOTIF.carregar();
       // voltou do Google: segue para onde a pessoa queria ir
       var d=null;try{d=sessionStorage.getItem('ipt_depois');sessionStorage.removeItem('ipt_depois')}catch(e){}
       if(sessao&&d){if(window.abrirInicio)abrirInicio();setTimeout(function(){if(d==='cad')abrirCadastro();else mostrar(d)},300)}

@@ -1,4 +1,4 @@
-/* Painel › Sociedades e ministérios: quem PARTICIPA de cada sociedade interna (UCP, UPA, UMP, SAF, UPH)
+/* Painel › Sociedades e ministérios: quem PARTICIPA de cada sociedade interna (UMP, SAF, UPH)
    e de cada ministério (coral, louvor, recepção, comunicação, departamento infantil).
    Participar não dá acesso a nada no app; acesso vem da "função" (diretoria/liderança), em Pessoas e funções.
    O Conselho vê e organiza todas; cada diretoria vê a lista da sua. */
@@ -7,7 +7,7 @@
   function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function tem(){return window.IPT_TEM?IPT_TEM.apply(null,arguments):false}
   function rol(){return !!(window.IPT_PODE&&IPT_PODE('rol'))}
-  var SOC=[['UCP','UCP · crianças','ucp'],['UPA','UPA · adolescentes','upa'],['UMP','UMP · jovens','ump'],['SAF','SAF · mulheres','saf'],['UPH','UPH · homens','uph'],
+  var SOC=[['UMP','UMP · jovens','ump'],['SAF','SAF · mulheres','saf'],['UPH','UPH · homens','uph'],
     ['Coral','Coral','coral'],['Louvor','Louvor','coral'],['Recepção','Recepção','recepcao'],['Comunicação','Comunicação','comunicacao'],['Departamento infantil','Departamento infantil','dep_infantil']];
   function minhas(){return SOC.filter(function(s){return rol()||tem(s[2])})}
   var atual=null,cont={},lista=[],busca='',todos=null;

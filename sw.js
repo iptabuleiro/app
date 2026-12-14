@@ -1,5 +1,5 @@
-const V='ipt-v68';
-const BASE=['js/obra.js','js/ficha.js','js/rol-fotos.js','js/permissoes.js','js/diaconia.js','js/dons.js','js/escalas.js','js/sociedades.js','js/servicos.js','js/cadastro.js','js/partilha.js','assets/marca/logo-branco-reduzido.png','assets/marca/logo-verde2-reduzido.png','js/qs-lideranca.js','js/lideranca-avisos.js','./','index.html','css/app.css','js/app.js','js/api.js','js/auth.js','js/painel.js','js/pdf.js','js/conselho.js','js/presbiterio.js','js/ofertas.js','js/album.js','js/pregacoes.js','js/player.js','js/lancar.js','js/metricas.js','js/metricas-painel.js','js/admin.js','js/compartilhar.js','assets/doc/logo-cores-horizontal.jpg','assets/doc/logo-cores-reduzido.jpg','assets/doc/logo-ipb.jpg','js/areas.js','js/escolhas.js','js/reflexoes.js','js/servir-dados.js','js/calendario.js','js/push.js','js/chegar.js','js/config.js','manifest.webmanifest'];
+const V='ipt-v69';
+const BASE=['js/obra.js','js/ficha.js','js/rol-fotos.js','js/permissoes.js','js/diaconia.js','js/dons.js','js/escalas.js','js/sociedades.js','js/servicos.js','js/cadastro.js','js/partilha.js','assets/marca/logo-branco-reduzido.png','assets/marca/logo-verde2-reduzido.png','js/qs-lideranca.js','js/notifs.js','js/lideranca-avisos.js','./','index.html','css/app.css','js/app.js','js/api.js','js/auth.js','js/painel.js','js/pdf.js','js/conselho.js','js/presbiterio.js','js/ofertas.js','js/album.js','js/pregacoes.js','js/player.js','js/lancar.js','js/metricas.js','js/metricas-painel.js','js/admin.js','js/compartilhar.js','assets/doc/logo-cores-horizontal.jpg','assets/doc/logo-cores-reduzido.jpg','assets/doc/logo-ipb.jpg','js/areas.js','js/escolhas.js','js/reflexoes.js','js/servir-dados.js','js/calendario.js','js/push.js','js/chegar.js','js/config.js','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
@@ -11,11 +11,16 @@ self.addEventListener('fetch',e=>{
 // notificações
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(x){d={titulo:'IPT',corpo:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.titulo||'Igreja Presbiteriana do Tabuleiro',{body:d.corpo||'',icon:'assets/icon-192.png',badge:'assets/icon-192.png',tag:d.tag||'ipt',renotify:true,data:{url:d.url||'./'}}));
+  // contador no ícone do app: soma 1 a cada notificação até a pessoa ler no app
+  const conta=caches.open('ipt-badge').then(c=>c.match('n').then(r=>r?r.text():'0').then(t=>{const n=(parseInt(t,10)||0)+1;return c.put('n',new Response(String(n))).then(()=>{if(self.navigator.setAppBadge)return self.navigator.setAppBadge(n).catch(()=>{})})})).catch(()=>{});
+  e.waitUntil(Promise.all([conta,self.registration.showNotification(d.titulo||'Igreja Presbiteriana do Tabuleiro',{body:d.corpo||'',icon:'assets/icon-192.png',badge:'assets/icon-192.png',tag:d.tag||'ipt',renotify:true,data:{url:d.url||'./',chave:d.tag||''}})]));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  const alvo=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
+  let alvo=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
+  // avisa o app qual notificação foi aberta, para marcar como lida
+  const ch=e.notification.data&&e.notification.data.chave;
+  if(ch&&alvo.startsWith(self.registration.scope)){const u=new URL(alvo);u.searchParams.set('nl',ch);alvo=u.href}
   // endereço no mapa (link de fora do app): abre direto
   if(!alvo.startsWith(self.registration.scope)){e.waitUntil(self.clients.openWindow(alvo));return}
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{

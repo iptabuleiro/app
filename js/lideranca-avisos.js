@@ -12,9 +12,10 @@
   /* lidas: base (tudo antes disso já foi visto) + chaves tocadas uma a uma */
   function base(){var b=ls('ipt_lid_base');if(!b){b=ls('ipt_lid_visto')||new Date(Date.now()-7*864e5).toISOString();ls('ipt_lid_base',b)}return b}
   function lidas(){try{return JSON.parse(ls('ipt_lid_lidas')||'[]')}catch(e){return []}}
-  function lida(n){return n.criado_em<=base()||lidas().indexOf(n.chave)>=0}
-  function marcarLida(k){var l=lidas();if(l.indexOf(k)<0){l.unshift(k);ls('ipt_lid_lidas',JSON.stringify(l.slice(0,200)))}}
-  function todasLidas(){ls('ipt_lid_base',new Date().toISOString());ls('ipt_lid_lidas','[]')}
+  // o que foi lido é o mesmo do sino de notificações (js/notifs.js)
+  function lida(n){return window.IPT_NOTIF?IPT_NOTIF.lida(n):(n.criado_em<=base()||lidas().indexOf(n.chave)>=0)}
+  function marcarLida(k){if(window.IPT_NOTIF)IPT_NOTIF.marcar(k)}
+  function todasLidas(){if(!window.IPT_NOTIF)return;IPT_NOTIF.naoLidas().filter(function(n){return n.tipo==='lideranca'}).forEach(function(n){IPT_NOTIF.marcar(n.chave)})}
   function buscar(){return sb.from('notificacoes').select('chave,titulo,corpo,url,criado_em').eq('tipo','lideranca').not('chave','like','lid:teste:%').gt('criado_em',new Date(Date.now()-14*864e5).toISOString()).order('criado_em',{ascending:false}).limit(30).then(function(r){return r.data||[]})}
   function verificar(){
     if(!lider()){return}
@@ -23,7 +24,9 @@
     });
   }
   function marcar(n){
-    var b=document.querySelector('.ib[aria-label="Minha área"]');if(!b)return;var p=b.querySelector('.lid-pt');
+    // o número agora fica no sino de notificações; aqui só limpa o antigo
+    var b=document.querySelector('.ib[aria-label="Minha área"]');if(b){var p0=b.querySelector('.lid-pt');if(p0)p0.remove()}return;
+    var p=b.querySelector('.lid-pt');
     if(!n){if(p)p.remove();return}
     if(!p){p=document.createElement('span');p.className='lid-pt';b.appendChild(p)}p.textContent=n>9?'9+':n;
   }
