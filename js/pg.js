@@ -5,7 +5,7 @@
   /* z vazio = contato ainda não cadastrado (mostra "Contato em breve").
      lat/lng: localização do PG (a preencher), para a área de membro sugerir o PG mais perto de casa. */
   var PGS=[
-    {reg:'Benedito Bentes',sub:'Região do Antares',lid:'Alberto',z:'5582996699073',lat:null,lng:null},
+    {reg:'Benedito Bentes',sub:'Região do Antares',lid:'Albertinho',z:'5582996699073',lat:null,lng:null},
     {reg:'Tabuleiro',sub:'Região do Carajás',lid:'Lucas e Rafael',z:'',lat:null,lng:null},
     {reg:'Perto da igreja',sub:'Nas casas ao redor da IPT',lid:'Cícero e Cláudio',z:'',lat:null,lng:null}
   ];
