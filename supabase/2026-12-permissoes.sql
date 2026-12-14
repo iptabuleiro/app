@@ -199,3 +199,11 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- 2026-12-14: página de oração (oracao_itens, oracao_orando, permissão "oracao"), coluna restrito,
 -- conversas_pastorais (permissão "conversa": só pastor/admin por padrão) e aviso à liderança 'lid:conversa:*'.
 -- Função de borda "apmt" (supabase/functions/apmt) lê o site da APMT para foto, região e link dos missionários.
+
+-- 2026-12-14 (correção): oracao_itens, oracao_orando e biblioteca_itens estavam sem GRANT para anon/authenticated.
+-- A regra bib_arq_ver lia biblioteca_itens direto e, sem permissão, derrubava a leitura de TODOS os buckets
+-- (álbum e fotos do rol). Agora usa a função security definer bib_arquivo_visivel(name).
+
+-- 2026-12-14: editor das páginas. e_editor_paginas() (admin, pastor, presbítero, diácono, lider ou qualquer função);
+-- pode_conteudo libera pg:(ajuntamento|quem|servir|oracao|mural) e t:/i:/h: dessas páginas; bucket site/paginas/ para fotos;
+-- lideranca_publica inclui as funções ump, saf, uph, recepcao, comunicacao, coral, dep_infantil, lider_pg.
