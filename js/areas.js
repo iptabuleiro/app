@@ -74,7 +74,7 @@
     var GR=[['Pessoas',['pastoral','membros','sociedades']],['Serviço',['escalas','servir','diaconia']],['Comunicação',['mural']],['Gestão',['conselho','fin','metricas','admin']]];
     var usados={},html='';
     function tile(d,i){var q=nl[d.a.k]||0;usados[d.a.k]=1;return '<button type="button" class="pa-card pa-tile" data-i="'+i+'" aria-label="'+d.a.t+'. '+d.a.s+(q?'. '+q+' não lidas':'')+'">'+(q?'<em class="pa-nb">'+(q>9?'9+':q)+'</em>':'')+'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d.a.ic+'</svg></span><b>'+d.a.t+'</b>'+(cont[d.a.k]?'<em class="pa-cont">'+cont[d.a.k]+'</em>':'')+'</button>'}
-    GR.forEach(function(g){var it=ds.map(function(d,i){return {d:d,i:i}}).filter(function(x){return g[1].indexOf(x.d.a.k)>=0});if(!it.length)return;
+    GR.forEach(function(g){var it=ds.map(function(d,i){return {d:d,i:i}}).filter(function(x){return g[1].indexOf(x.d.a.k)>=0}).sort(function(a,b){return a.d.a.t.localeCompare(b.d.a.t,'pt')});if(!it.length)return;
       html+='<p class="pa-gr">'+g[0]+'</p><div class="pa-g2">'+it.map(function(x){return tile(x.d,x.i)}).join('')+'</div>'});
     var resto=ds.map(function(d,i){return {d:d,i:i}}).filter(function(x){return !usados[x.d.a.k]});
     if(resto.length)html+='<p class="pa-gr">Outros</p><div class="pa-g2">'+resto.map(function(x){return tile(x.d,x.i)}).join('')+'</div>';

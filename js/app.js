@@ -64,6 +64,7 @@ document.addEventListener('click',function(e){var p=document.getElementById('tam
 aplicarTam();
 /* ===== navegação entre vistas ===== */
 function mostrar(v){
+  if(v==='culto'&&!cdDia&&typeof abrirCulto==='function'){abrirCulto();return}
   document.querySelectorAll('.vista').forEach(function(m){m.hidden=(m.id!=='v-'+v)});
   document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
   window.scrollTo(0,0);

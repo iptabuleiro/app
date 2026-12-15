@@ -62,9 +62,9 @@
   var css=document.createElement('style');
   css.textContent='body:has(.sheet.on) .adm-faixa{display:none}.adm-gear svg{width:23px;height:23px}.adm-faixa{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;background:var(--v3);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px}.adm-faixa[hidden]{display:none}.adm-faixa b{flex:1}.adm-faixa button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--v1);color:var(--v3);font-weight:700}'+
     '.pg-escondido{display:none!important}body.pg-editando .pg-escondido{display:block!important;opacity:.35;outline:2px dashed #C8453B}body.adm-editando .vista *:not(.adm-ui *),body.adm-editando .sheet *:not(.adm-ui *){cursor:text}body.adm-editando .adm-alvo{outline:2px dashed var(--v1);outline-offset:2px;border-radius:4px}'+
-    '.adm-menu{display:flex;flex-direction:column;gap:8px}.adm-menu button{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sombra);width:100%}.adm-menu b{display:block;color:var(--v3)}.adm-menu small{color:var(--t2);font-size:13px}.adm-menu .ic{flex:0 0 40px;height:40px;border-radius:12px;background:#E4ECE2;color:var(--v2);display:grid;place-items:center;font-size:18px}'+
+    '.adm-menu{display:flex;flex-direction:column;gap:8px}.adm-menu button{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sombra);width:100%}.adm-menu b{display:block;color:var(--v3)}.adm-menu small{color:var(--t2);font-size:13px}.adm-menu .ic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#E4ECE2;color:var(--v2);display:grid;place-items:center;font-size:18px}'+
     '.adm-dia{background:#fff;border-radius:16px;padding:12px;margin-top:8px;box-shadow:var(--sombra)}.adm-dia h4{margin:0 0 6px;color:var(--v3)}.adm-it{display:grid;grid-template-columns:70px 1fr 28px;gap:6px;margin-top:6px}.adm-it input{min-height:40px;border-radius:10px;background:var(--papel);border:0;padding:0 10px;font:inherit;min-width:0}.adm-it .det{grid-column:2/3}.adm-it .x{color:var(--tijolo);font-weight:700}'+
-    '.adm-menu button[hidden],.adm-gr[hidden]{display:none}.adm-gr{margin:12px 2px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:600}.adm-gr:first-child{margin-top:0}.adm-mud{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}.adm-mud span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mud button{color:var(--tijolo);font-weight:600;font-size:13px}';
+    '.adm-menu button[hidden],.adm-gr[hidden]{display:none}.adm-gr{display:flex;align-items:center;gap:6px;margin:18px 2px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:600}.adm-gr:first-child{margin-top:0}.adm-mud{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}.adm-mud span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-mud button{color:var(--tijolo);font-weight:600;font-size:13px}';
   document.head.appendChild(css);
   function sheet(id,t){var s=$(id);if(!s){s=document.createElement('div');s.className='sheet adm-ui';s.id=id;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.innerHTML='<div class="alca"></div><h2></h2><div class="cs-corpo"></div>';document.body.appendChild(s)}s.querySelector('h2').textContent=t;return s}
 
@@ -96,10 +96,25 @@
     if(!admin())['admTxt','admRv','admMud'].concat(Object.keys(PERM)).forEach(function(id){var b=$(id);if(b)b.hidden=!(PERM[id]&&pode(PERM[id]))});
     // organiza em grupos (as métricas ficam só no Painel)
     var mt=$('admMt');if(mt)mt.hidden=true;
-    var GRUPOS=[['Domingo e pregações',['admCf','admPr','admSr','admPl','admVs','admRv']],['Agenda e avisos',['admAv','admAg','admProg']],['Servir e crianças',['admSv','admAtv']],['Textos e imagens do app',['admTxt','admMud']]];
-    var mn=c.querySelector('.adm-menu');GRUPOS.forEach(function(g){var bs=g[1].map(function(id){return $(id)}).filter(Boolean);if(!bs.length)return;
-      var h=document.createElement('p');h.className='adm-gr';h.textContent=g[0];mn.appendChild(h);bs.forEach(function(b){mn.appendChild(b)});
-      h.hidden=bs.every(function(b){return b.hidden})});
+    // organizado pelo lugar do app onde a coisa aparece, em ordem alfabética dentro de cada grupo
+    var GRUPOS=[['Início',['admAg','admCf','admVs'],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'],
+      ['Ouvir',['admPl','admPr','admSr'],'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
+      ['Servir e crianças',['admAtv','admSv'],'<path d="M12 21V11"/><path d="M12 11C12 7 9 4 5 4c0 4 3 7 7 7z"/><path d="M12 13c0-3 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6z"/>'],
+      ['Mural e avisos',['admAv','admProg'],'<path d="M4 5h16v11H8l-4 4z"/>'],
+      ['Todo o app',['admTxt','admMud','admRv'],'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>']];
+    var mn=c.querySelector('.adm-menu');
+    var bus=document.createElement('div');bus.className='adm-busca';bus.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="O que você quer editar?" aria-label="Buscar">';
+    mn.parentNode.insertBefore(bus,mn);
+    var nomes={admTxt:'Textos, imagens e links'},subs={admTxt:'Toque em qualquer parte da tela para trocar',admCf:'Músicas e roteiro da semana',admPl:'Podcast e playlist do YouTube',admSr:'Pastas, capas e mensagens',admAtv:'Arquivos de 2 a 5 e de 6 a 11 anos',admSv:'Oficinas, sábados e inscrições',admAv:'Aviso direto no celular',admProg:'Programações e álbuns de fotos',admMud:'Ver e desfazer edições',admRv:'Corrigir textos bíblicos (NAA)'};
+    GRUPOS.forEach(function(g){var bs=g[1].map(function(id){return $(id)}).filter(Boolean);if(!bs.length)return;
+      bs.sort(function(a,b){return a.querySelector('b').textContent.localeCompare(b.querySelector('b').textContent,'pt')});
+      var h=document.createElement('p');h.className='adm-gr';h.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+g[2]+'</svg>'+g[0];mn.appendChild(h);
+      var gr=document.createElement('div');gr.className='adm-g2';mn.appendChild(gr);bs.forEach(function(b){if(nomes[b.id])b.querySelector('b').textContent=nomes[b.id];if(subs[b.id])b.querySelector('small').textContent=subs[b.id];gr.appendChild(b)});
+      h.hidden=gr.hidden=bs.every(function(b){return b.hidden})});
+    if(window.IPT_TEM&&IPT_TEM('diacono','presbitero','pastor','admin')){var pl=document.createElement('button');pl.type='button';pl.className='adm-painel';pl.innerHTML='<span><b>Painel da liderança</b><small>Cuidado pastoral, membros, escalas, Conselho e financeiro</small></span><i>›</i>';pl.onclick=function(){fecharSheet();setTimeout(function(){mostrar('lider')},350)};mn.appendChild(pl)}
+    var inp=bus.querySelector('input');inp.oninput=function(){var q=inp.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+      mn.querySelectorAll('.adm-g2').forEach(function(gr){var vis=0;gr.querySelectorAll('button').forEach(function(b){if(b.dataset.semAcesso)return;var t=b.textContent.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();var ok=!q||t.indexOf(q)>=0;b.hidden=!ok;if(ok)vis++});gr.hidden=gr.previousSibling.hidden=!vis})};
+    mn.querySelectorAll('.adm-g2 button[hidden]').forEach(function(b){b.dataset.semAcesso=1});
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
     $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admCf').onclick=depois(cultoEd);$('admRv').onclick=depois(revisarVersos);
@@ -225,6 +240,13 @@
   window.IPT_ADM_SERVIR=function(pre){if(!pode('oficinas')){toast('Sua função não abre oficinas');return}servirEd(pre)};
 
   // ---------- aviso manual ----------
+  css.textContent+='.adm-menu{gap:0!important}.adm-g2{background:#fff;border-radius:18px;box-shadow:var(--sombra);overflow:hidden}.adm-g2[hidden]{display:none}'+
+    '.adm-g2 button{box-shadow:none!important;border-radius:0!important;background:none!important;padding:12px 14px!important;min-height:64px;gap:12px!important}.adm-g2 button+button{border-top:1px solid #EDF0EC}.adm-g2 button:active{background:#F3F6F2!important}'+
+    '.adm-g2 button>span:last-child{flex:1;min-width:0}.adm-g2 button::after{content:"›";color:var(--v2);font-size:22px;margin-left:4px}.adm-g2 .ic{flex:0 0 38px!important;width:38px;height:38px!important}'+
+    '.adm-g2 b{font-family:var(--t-marca);font-weight:500;font-size:16px;line-height:1.25}.adm-g2 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;margin-top:1px}'+
+    '.adm-busca{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 14px;min-height:48px;margin:2px 0 4px;color:var(--t2);box-shadow:var(--sombra)}.adm-busca input{flex:1;border:0;background:none;font:inherit;font-size:16px;min-height:46px;outline:none;color:var(--v3)}'+
+    '.adm-painel{display:flex!important;align-items:center;gap:10px;margin-top:22px;background:var(--v3)!important;color:#fff;border-radius:16px;padding:16px!important;width:100%;text-align:left}.adm-painel b{color:#fff!important;font-family:var(--t-marca);font-weight:500;font-size:16px}.adm-painel small{color:rgba(255,255,255,.75)!important}.adm-painel i{margin-left:auto;font-style:normal;font-size:24px}';
+
   // ---------- culto em família: músicas da semana e roteiro dos dias ----------
   function cultoEd(){
     var s=sheet('sh-adm-cf','Culto em família'),c=s.querySelector('.cs-corpo');
