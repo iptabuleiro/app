@@ -215,3 +215,9 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v87: culto em família editável pela engrenagem (conteudo 'culto_familia' com pode('musicas'); musicas_semana também aceita pode('musicas'))
 -- pode_conteudo: when k in ('musicas','podcast','culto_familia') then public.pode('musicas')
 -- policy musicas_escrever: using/with check (public.e_lideranca() or public.pode('musicas'))
+
+-- v91: lembrete do cadastro de membro e revisão da semana
+-- eu_tenho_cadastro(): true se existe linha em membros com user_id = auth.uid() ou o mesmo e-mail (só authenticated)
+-- membros_sem_cadastro(): nomes de quem está marcado como membro e não tem cadastro (só pode('rol') ou admin)
+-- notif_revisao(): aviso 'Revisão da semana no app' para quem tem a função 'revisao'; cron 'ipt-revisao' às quartas 10:00 UTC (7h em Maceió)
+-- cron 'ipt-versiculo' mudou de 30 9 (6h30) para 0 8 (5h em Maceió)

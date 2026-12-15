@@ -105,6 +105,7 @@
     var mn=c.querySelector('.adm-menu');
     var bus=document.createElement('div');bus.className='adm-busca';bus.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="O que você quer editar?" aria-label="Buscar">';
     mn.parentNode.insertBefore(bus,mn);
+    if(tem('admin','pastor','revisao')&&window.abrirRevisao){var rv=document.createElement('button');rv.type='button';rv.className='adm-painel adm-rev';rv.innerHTML='<span><b>Revisão da semana</b><small>Toda quarta: o que conferir no app, na gestão e no pastoreio</small></span><i>›</i>';rv.onclick=function(){fecharSheet();setTimeout(abrirRevisao,380)};bus.parentNode.insertBefore(rv,bus)}
     var nomes={admTxt:'Textos, imagens e links'},subs={admTxt:'Toque em qualquer parte da tela para trocar',admCf:'Músicas e roteiro da semana',admPl:'Podcast e playlist do YouTube',admSr:'Pastas, capas e mensagens',admAtv:'Arquivos de 2 a 5 e de 6 a 11 anos',admSv:'Oficinas, sábados e inscrições',admAv:'Aviso direto no celular',admProg:'Programações e álbuns de fotos',admMud:'Ver e desfazer edições',admRv:'Corrigir textos bíblicos (NAA)'};
     GRUPOS.forEach(function(g){var bs=g[1].map(function(id){return $(id)}).filter(Boolean);if(!bs.length)return;
       bs.sort(function(a,b){return a.querySelector('b').textContent.localeCompare(b.querySelector('b').textContent,'pt')});
@@ -245,8 +246,10 @@
     '.adm-g2 button>span:last-child{flex:1;min-width:0}.adm-g2 button::after{content:"›";color:var(--v2);font-size:22px;margin-left:4px}.adm-g2 .ic{flex:0 0 38px!important;width:38px;height:38px!important}'+
     '.adm-g2 b{font-family:var(--t-marca);font-weight:500;font-size:16px;line-height:1.25}.adm-g2 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;margin-top:1px}'+
     '.adm-busca{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 14px;min-height:48px;margin:2px 0 4px;color:var(--t2);box-shadow:var(--sombra)}.adm-busca input{flex:1;border:0;background:none;font:inherit;font-size:16px;min-height:46px;outline:none;color:var(--v3)}'+
-    '.adm-painel{display:flex!important;align-items:center;gap:10px;margin-top:22px;background:var(--v3)!important;color:#fff;border-radius:16px;padding:16px!important;width:100%;text-align:left}.adm-painel b{color:#fff!important;font-family:var(--t-marca);font-weight:500;font-size:16px}.adm-painel small{color:rgba(255,255,255,.75)!important}.adm-painel i{margin-left:auto;font-style:normal;font-size:24px}';
+    '.adm-painel{display:flex!important;align-items:center;gap:10px;margin-top:22px;background:var(--v3)!important;color:#fff;border-radius:16px;padding:16px!important;width:100%;text-align:left}.adm-painel b{color:#fff!important;font-family:var(--t-marca);font-weight:500;font-size:16px}.adm-painel small{color:rgba(255,255,255,.75)!important}.adm-painel i{margin-left:auto;font-style:normal;font-size:24px}.adm-rev{margin:2px 0 12px!important;background:var(--v2)!important}.adm-painel b,.adm-painel small{display:block}';
 
+  // atalhos para a Revisão da semana abrir os editores direto
+  window.IPT_ADM_ABRIR=function(q){var f={vs:versSemana,cf:cultoEd,pr:pregEd,atv:atividadesEd,ag:agendaEd,av:avisoEd,sr:seriesEd}[q];if(f){fecharSheet();setTimeout(f,380)}};
   // ---------- culto em família: músicas da semana e roteiro dos dias ----------
   function cultoEd(){
     var s=sheet('sh-adm-cf','Culto em família'),c=s.querySelector('.cs-corpo');
