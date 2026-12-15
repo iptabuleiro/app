@@ -256,7 +256,7 @@
     function campo(r,k,v,ph,area){return '<div class="grupo" style="margin:8px 0 0"><label>'+r+'</label>'+(area?'<textarea class="msg" data-k="'+k+'" style="min-height:70px;width:100%" placeholder="'+e(ph)+'">'+e(v)+'</textarea>':'<input class="campo" data-k="'+k+'" value="'+e(v)+'" placeholder="'+e(ph)+'">')+'</div>'}
     var dias='';for(var d=1;d<=6;d++){var b=window.cdDadosBase?cdDadosBase(d):{},o=(cf.dias||{})[d]||{};
       dias+='<details class="adm-dia cf-dia" data-d="'+d+'"'+(d===(hoje||1)?' open':'')+'><summary><b>'+DN[d]+'</b> · '+e(o.ref||b.ref||'')+(d===hoje?' · hoje':'')+'</summary>'+
-        campo('Leitura','ref',o.ref||'',b.ref||'')+campo('Ideia principal','ideia',o.ideia||'',b.ideia||'',1)+campo('Pergunta para os adultos','adulto',o.adulto||'',b.adulto||'',1)+
+        campo('Convocação (texto na NAA)','conv',o.conv||'',b.conv||'',1)+campo('Referência da convocação','convRef',o.convRef||'',b.convRef||'')+campo('Leitura da edificação','ref',o.ref||'',b.ref||'')+campo('Ideia principal','ideia',o.ideia||'',b.ideia||'',1)+campo('Pergunta para os adultos','adulto',o.adulto||'',b.adulto||'',1)+
         campo('Pergunta para as crianças','crianca',o.crianca||'',b.crianca||'',1)+campo('Pedido da oração final','oracao',o.oracao||'',b.oracao||'',1)+'</details>'}
     c.innerHTML='<div class="ld-form" style="padding:0;box-shadow:none;background:none">'+
       '<h3 class="ld-h" style="margin-top:0">Músicas da semana</h3><p class="ld-obs">Tocam na barra do passo Louvor e aparecem em Ouvir. Cole o link do YouTube.</p><div class="cf-dia">'+
