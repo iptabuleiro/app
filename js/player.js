@@ -18,6 +18,7 @@
 
   // ---------- estado ----------
   var au=new Audio();au.preload='none';
+  au.addEventListener('play',function(){try{if(modo==='audio')sessao()}catch(x){}});
   var L={lista:[],pronta:false},atual=MUSICA,parte=0,modo='musica',yt=null,ytPronto=false,ytTocou=false,ytConteudo=null,vel=1;
   window.IPT_PLAYER={get lista(){return L.lista},tocarItem:tocarItem,carregar:carregarLista,abrir:abrirTela,musicas:function(){tocarMusicas()},faixa:function(i){tocarFaixa(i)},desenharMusicas:function(){desenharMusicas()},atualizar:function(){var pl=playlist();if(yt&&ytCriadoCom!==pl&&!ytToca()){yt=null;ytPronto=false;ytConteudo=null;criarYT()}desenharMusicas();desenharLista()},recriar:function(){yt=null;ytPronto=false;ytConteudo=null;pendente=false;criarYT()}};
 
@@ -125,13 +126,22 @@
     var pl=playlist();dbg('criarYT pl='+pl+' yt='+!!yt);if(yt||!pl)return;ytCriadoCom=pl;
     yt=new YTp($('ptYT'),{playlist:pl,events:{
       onReady:function(){dbg('pronto');ytPronto=true;ytConteudo='p:'+pl;try{yt.setVolume(100)}catch(x){}if(pendente!==false){var pi=pendente;pendente=false;if(typeof pi==='number')yt.playVideoAt(pi);else yt.playVideo()}estado()},
-      onStateChange:function(ev){dbg('estado '+ev.data);setTimeout(desenharMusicas,50);if(ev.data===1){ytTocou=true;if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
+      onStateChange:function(ev){dbg('estado '+ev.data);setTimeout(desenharMusicas,50);if(ev.data===1)ytQuer=true;if(ev.data===2&&ytQuer&&document.hidden)retomarYT();if(ev.data===1){ytTocou=true;if(modo==='audio'){au.pause();modo=ytConteudo&&ytConteudo[0]==='v'?'video':'musica';desenharTela()}}estado();tituloYT()},
       onIndex:function(){desenharMusicas()},onError:function(ev){dbg('erro yt '+ev.data);toast('O YouTube não deixou tocar esta faixa. Pulando para a próxima.');setTimeout(function(){yt.nextVideo()},600)}}});
   }
   function tituloYT(){if(modo==='audio'||!yt||!ytPronto)return;try{var d=yt.getVideoData();if(d&&!d.title&&d.video_id){var fx=(cont('musicas').faixas||[]).filter(function(x){return x.v===d.video_id})[0];if(fx)d={title:fx.t}}if(d&&d.title){var f=$('faixa');if(f)f.textContent=d.title;var t=$('ptT');if(t)t.textContent=d.title;sessaoYT(d.title)}}catch(x){}}
-  function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}}
+  function sessaoYT(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:modo==='musica'?'Cante Conosco · IPT':'IPT',artwork:[{src:'assets/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(x){}
+    var ms=navigator.mediaSession,h=function(a,f){try{ms.setActionHandler(a,f)}catch(x){}};
+    h('play',function(){ytQuer=true;try{yt.playVideo()}catch(x){}});h('pause',function(){pausarYT()});
+    h('nexttrack',function(){try{yt.nextVideo()}catch(x){}});h('previoustrack',function(){try{yt.previousVideo()}catch(x){}});
+    try{ms.playbackState='playing'}catch(x){}}
   function ytToca(){return !!(yt&&ytPronto&&yt.getPlayerState&&yt.getPlayerState()===1)}
-  function pausarYT(){if(yt&&ytPronto){try{yt.pauseVideo()}catch(x){}}}
+  function pausarYT(){ytQuer=false;if(yt&&ytPronto){try{yt.pauseVideo()}catch(x){}}}
+  /* Celular bloqueado ou app minimizado: o navegador costuma pausar o vídeo do YouTube.
+     Se a pessoa não pediu para pausar, tentamos retomar a música algumas vezes. */
+  var ytQuer=false,ytTent=0;
+  function retomarYT(){if(!yt||!ytPronto||!ytQuer||ytTent>4)return;ytTent++;setTimeout(function(){if(ytQuer&&!ytToca()){try{yt.playVideo()}catch(x){}}},350*ytTent)}
+  document.addEventListener('visibilitychange',function(){ytTent=0;if(document.hidden&&ytQuer){setTimeout(function(){if(ytQuer&&!ytToca())retomarYT()},600)}});
   window.IPT_PAUSAR_PLAYER=function(){try{au.pause()}catch(x){}pausarYT()};
   function dica(){}
   // toca no YouTube na hora do toque (sem esperar nada antes)
