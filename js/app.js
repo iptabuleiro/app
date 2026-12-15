@@ -438,7 +438,10 @@ var CD_MUS=[['Salvador Maravilhoso · Gerson Borges','Reina em mim · PC Baruk']
 /* ===== Culto em família ===== */
 var cdDia=null,cdPasso=0;
 function cdSemana(){var hoje=new Date();var w=Math.floor((hoje-CD_INICIO)/(7*864e5));return Math.max(0,Math.min(CD_PER.length-1,w))}
-function cdDados(d){var w=cdSemana(),fix=d<=3,P=fix?CD_PER[w]:CD_PER[w+1];
+function cdSegunda(){var d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
+/* ajustes da semana feitos na engrenagem › Culto em família */
+function cdDados(d){var r=cdDadosBase(d);try{var c=(window.IPT_CONTEUDO||{}).culto_familia,o=c&&c.semana===cdSegunda()&&c.dias&&c.dias[d];if(o)['ref','ideia','adulto','crianca','oracao'].forEach(function(k){if(o[k]&&String(o[k]).trim())r[k]=String(o[k]).trim()})}catch(x){}return r}
+function cdDadosBase(d){var w=cdSemana(),fix=d<=3,P=fix?CD_PER[w]:CD_PER[w+1];
   if(!fix&&!P){var u=CD_PER[w].fix[2];return {fase:'prep',ref:u[0],cap:6,ideia:'A série terminou. Revisem juntos o que Deus ensinou em 1 Timóteo e orem pela próxima série.',adulto:u[2],crianca:u[3],oracao:'Ore pela próxima série da IPT.',per:'1 Timóteo'}}
   var x=(fix?P.fix:P.prep)[(d-1)%3];return {fase:fix?'fix':'prep',ref:x[0],cap:P.cap,ideia:x[1],adulto:x[2],crianca:x[3],oracao:x[4],per:P.ref}}
 function cdMusica(fix){var m=CD_MUS[cdSemana()];var n=m?(fix?m[0]:m[1]):'';return n||(fix?'Música do último domingo':'Música do próximo domingo')}
@@ -499,7 +502,7 @@ function montarCulto(){
     ['Convocação','Comecem lendo juntos:','<p class="cd-verso">“'+conv[0]+'”</p><span class="cd-ref">'+conv[1]+'</span>'],
     ['Confissão','Alguém da família ora, em poucas palavras:','<p class="cd-txt">Senhor, perdoa nossos pecados de hoje. Obrigado porque Jesus morreu e ressuscitou por nós.</p><span class="cd-dica">Pode ser uma criança.</span>'],
     ['Louvor','Cantem juntos a música da semana:','<p class="cd-mus">'+cdMusica(fix)+'</p>'+(cdMusLink(fix)?musBarra(cdMusLink(fix),cdMusica(fix)):'')+'<p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p>'+(cdMusLink(fix)?'':'<button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>')],
-    ['Edificação','Leiam '+dd.ref+' e conversem:','<a class="cd-bt2" href="'+bib+'" target="_blank" rel="noopener">Ler '+dd.ref+' na Bíblia</a><p class="cd-txt">'+dd.ideia+'</p><div class="cd-perg"><small>Para os adultos</small><p>'+dd.adulto+'</p></div><div class="cd-perg kids"><small>Para as crianças</small><p>'+dd.crianca+'</p></div>'],
+    ['Edificação','Leiam '+dd.ref+' e conversem:',(/^1\s?Tm/i.test(dd.ref)?'<a class="cd-bt2" href="'+bib+'" target="_blank" rel="noopener">Ler '+dd.ref+' na Bíblia</a>':'')+'<p class="cd-txt">'+dd.ideia+'</p><div class="cd-perg"><small>Para os adultos</small><p>'+dd.adulto+'</p></div><div class="cd-perg kids"><small>Para as crianças</small><p>'+dd.crianca+'</p></div>'],
     ['Oração final','Terminem orando juntos:','<p class="cd-txt">'+dd.oracao+'</p><span class="cd-dica">Um de vocês ora agradecendo pelo que aprenderam hoje e entregando a família nas mãos do Senhor.</span>']
   ];
   var p=passos[cdPasso];

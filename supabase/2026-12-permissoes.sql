@@ -211,3 +211,7 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- 2026-12-14: cargos das diretorias como 'ump:presidente', 'saf:tesoureiro' etc. (Manual Unificado, art. 17).
 -- pode() e tem_papel() contam o cargo como a sociedade ('ump'); novas funções musica e acampamento;
 -- lideranca_publica devolve os cargos e as lideranças dos ministérios.
+
+-- v87: culto em família editável pela engrenagem (conteudo 'culto_familia' com pode('musicas'); musicas_semana também aceita pode('musicas'))
+-- pode_conteudo: when k in ('musicas','podcast','culto_familia') then public.pode('musicas')
+-- policy musicas_escrever: using/with check (public.e_lideranca() or public.pode('musicas'))

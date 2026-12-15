@@ -9,7 +9,7 @@
   function admin(){return (window.IPT_TEM||function(){return false})('admin')}
   function tem(){return (window.IPT_TEM||function(){return false}).apply(null,arguments)}
   /* o que cada função vê na engrenagem (o admin vê tudo) */
-  var PERM={admAg:'agenda',admPr:'pregacoes',admAv:'enviar_aviso',admSv:'oficinas',admAtv:'atividades',admSr:'series',admPl:'musicas',admProg:'programacoes',admMt:'metricas',admVs:'versiculos'};
+  var PERM={admAg:'agenda',admPr:'pregacoes',admAv:'enviar_aviso',admSv:'oficinas',admAtv:'atividades',admSr:'series',admPl:'musicas',admProg:'programacoes',admMt:'metricas',admVs:'versiculos',admCf:'musicas'};
   function pode(k){return !!(window.IPT_PODE&&IPT_PODE(k))}
   function gearPode(){return admin()||Object.keys(PERM).some(function(id){return pode(PERM[id])})}
   function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
@@ -89,19 +89,20 @@
       '<button id="admPl"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>Player e músicas</b><small>Podcast do Spotify e playlist do YouTube</small></span></button>'+
       '<button id="admProg"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
       '<button id="admMt"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Métricas de acesso</b><small>Quem usa, o que vê, lê e toca</small></span></button>'+
+      '<button id="admCf"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span><span><b>Culto em família</b><small>Músicas da semana com o link e o roteiro de cada dia</small></span></button>'+
       '<button id="admVs"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-2 5-4 6"/><path d="M14 7h4v4c0 3-2 5-4 6"/></svg></span><span><b>Versículos da semana</b><small>O versículo do dia de domingo a sábado</small></span></button>'+
       '<button id="admRv"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg></span><span><b>Revisar versículos</b><small>Ver e corrigir todos os textos bíblicos do app (NAA)</small></span></button>'+
       '<button id="admMud"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-8.5L4 10"/></svg></span><span><b>Mudanças feitas</b><small>Ver e desfazer o que já foi editado</small></span></button></div>';
     if(!admin())['admTxt','admRv','admMud'].concat(Object.keys(PERM)).forEach(function(id){var b=$(id);if(b)b.hidden=!(PERM[id]&&pode(PERM[id]))});
     // organiza em grupos (as métricas ficam só no Painel)
     var mt=$('admMt');if(mt)mt.hidden=true;
-    var GRUPOS=[['Domingo e pregações',['admPr','admSr','admPl','admVs','admRv']],['Agenda e avisos',['admAv','admAg','admProg']],['Servir e crianças',['admSv','admAtv']],['Textos e imagens do app',['admTxt','admMud']]];
+    var GRUPOS=[['Domingo e pregações',['admCf','admPr','admSr','admPl','admVs','admRv']],['Agenda e avisos',['admAv','admAg','admProg']],['Servir e crianças',['admSv','admAtv']],['Textos e imagens do app',['admTxt','admMud']]];
     var mn=c.querySelector('.adm-menu');GRUPOS.forEach(function(g){var bs=g[1].map(function(id){return $(id)}).filter(Boolean);if(!bs.length)return;
       var h=document.createElement('p');h.className='adm-gr';h.textContent=g[0];mn.appendChild(h);bs.forEach(function(b){mn.appendChild(b)});
       h.hidden=bs.every(function(b){return b.hidden})});
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
-    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admRv').onclick=depois(revisarVersos);
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admCf').onclick=depois(cultoEd);$('admRv').onclick=depois(revisarVersos);
     $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
     $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
     abrirSheet('sh-adm');
@@ -224,6 +225,42 @@
   window.IPT_ADM_SERVIR=function(pre){if(!pode('oficinas')){toast('Sua função não abre oficinas');return}servirEd(pre)};
 
   // ---------- aviso manual ----------
+  // ---------- culto em família: músicas da semana e roteiro dos dias ----------
+  function cultoEd(){
+    var s=sheet('sh-adm-cf','Culto em família'),c=s.querySelector('.cs-corpo');
+    var seg=window.cdSegunda?cdSegunda():'',cf=C.culto_familia&&C.culto_familia.semana===seg?C.culto_familia:{dias:{}},hoje=new Date().getDay();
+    var CM=window.CD_MUS&&window.cdSemana?(CD_MUS[cdSemana()]||['','']):['',''],L=window.CD_MUS_LINK||['',''];
+    var DN=['','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+    function campo(r,k,v,ph,area){return '<div class="grupo" style="margin:8px 0 0"><label>'+r+'</label>'+(area?'<textarea class="msg" data-k="'+k+'" style="min-height:70px;width:100%" placeholder="'+e(ph)+'">'+e(v)+'</textarea>':'<input class="campo" data-k="'+k+'" value="'+e(v)+'" placeholder="'+e(ph)+'">')+'</div>'}
+    var dias='';for(var d=1;d<=6;d++){var b=window.cdDadosBase?cdDadosBase(d):{},o=(cf.dias||{})[d]||{};
+      dias+='<details class="adm-dia cf-dia" data-d="'+d+'"'+(d===(hoje||1)?' open':'')+'><summary><b>'+DN[d]+'</b> · '+e(o.ref||b.ref||'')+(d===hoje?' · hoje':'')+'</summary>'+
+        campo('Leitura','ref',o.ref||'',b.ref||'')+campo('Ideia principal','ideia',o.ideia||'',b.ideia||'',1)+campo('Pergunta para os adultos','adulto',o.adulto||'',b.adulto||'',1)+
+        campo('Pergunta para as crianças','crianca',o.crianca||'',b.crianca||'',1)+campo('Pedido da oração final','oracao',o.oracao||'',b.oracao||'',1)+'</details>'}
+    c.innerHTML='<div class="ld-form" style="padding:0;box-shadow:none;background:none">'+
+      '<h3 class="ld-h" style="margin-top:0">Músicas da semana</h3><p class="ld-obs">Tocam na barra do passo Louvor e aparecem em Ouvir. Cole o link do YouTube.</p><div class="cf-dia">'+
+      '<div class="grupo"><label for="cfMa">Seg a qua (último domingo)</label><input class="campo" id="cfMa" placeholder="Nome da música · cantor" value="'+e(CM[0]||'')+'"><input class="campo" id="cfLa" style="margin-top:6px" inputmode="url" placeholder="Link do YouTube" value="'+e(L[0]||'')+'"></div>'+
+      '<div class="grupo"><label for="cfMb">Qui a sáb (próximo domingo)</label><input class="campo" id="cfMb" placeholder="Nome da música · cantor" value="'+e(CM[1]||'')+'"><input class="campo" id="cfLb" style="margin-top:6px" inputmode="url" placeholder="Link do YouTube" value="'+e(L[1]||'')+'"></div></div>'+
+      '<h3 class="ld-h" style="margin-top:18px">Roteiro desta semana</h3><p class="ld-obs">Já vem preenchido com a série. Só escreva o que quiser trocar; campo vazio mantém o texto que aparece em cinza. Vale só para esta semana. Textos bíblicos na NAA.</p>'+dias+
+      '<button class="bt-p" id="cfSalvar" style="margin-top:16px;width:100%">Salvar culto em família</button></div>';
+    sb.from('musicas_semana').select('*').eq('semana',seg).maybeSingle().then(function(r){var m=r.data;if(!m)return;
+      [['cfMa',m.fixacao],['cfLa',m.fixacao_link],['cfMb',m.preparacao],['cfLb',m.preparacao_link]].forEach(function(x){var f=$(x[0]);if(f&&!f.dataset.mexeu)f.value=x[1]||''})});
+    ['cfMa','cfLa','cfMb','cfLb'].forEach(function(id){$(id).oninput=function(){this.dataset.mexeu=1}});
+    $('cfSalvar').onclick=function(){
+      var ma=$('cfMa').value.trim(),mb=$('cfMb').value.trim(),la=$('cfLa').value.trim(),lb=$('cfLb').value.trim();
+      if((la&&!/^https?:\/\//.test(la))||(lb&&!/^https?:\/\//.test(lb))){toast('O link precisa começar com https://');return}
+      var nd={};c.querySelectorAll('.cf-dia').forEach(function(x){var o={};x.querySelectorAll('[data-k]').forEach(function(f){var v=f.value.trim();if(v)o[f.dataset.k]=v});if(Object.keys(o).length)nd[x.dataset.d]=o});
+      var bt=this;bt.disabled=true;bt.textContent='Salvando…';
+      var pm=sb.from('musicas_semana').upsert({semana:seg,fixacao:ma||null,preparacao:mb||null,fixacao_link:la||null,preparacao_link:lb||null}).then(function(r){if(r.error){console.error(r.error);return false}return true},function(){return false});
+      Promise.all([pm,gravar('culto_familia',{semana:seg,dias:nd})]).then(function(ok){bt.disabled=false;bt.textContent='Salvar culto em família';
+        if(ok[0]){if(window.CD_MUS&&window.cdSemana)CD_MUS[cdSemana()]=[ma,mb];window.CD_MUS_LINK=[la,lb];
+          var x=document.getElementById('ovMusFix');if(x)x.textContent=ma||'A definir';var y=document.getElementById('ovMusPrep');if(y)y.textContent=mb||'A definir';if(window.musLinks)musLinks()}
+        else toast('As músicas não foram salvas. Confira a internet e tente de novo.',5000);
+        if(ok[0]&&ok[1]){toast('Culto em família salvo');fecharSheet();if(window.montarCulto&&document.getElementById('cdCard')&&window.cdDia)try{montarCulto()}catch(x){}}});
+    };
+    abrirSheet('sh-adm-cf');
+  }
+  css.textContent+='.cf-dia{border:1px solid var(--linha,#E3EAE5);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}.cf-dia summary{cursor:pointer;font-size:15px;list-style-position:inside}.cf-dia textarea::placeholder,.cf-dia input::placeholder{color:#8a978f}';
+
   // ---------- versículos da semana ----------
   var DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
   function versSemana(){
