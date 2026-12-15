@@ -401,7 +401,7 @@ document.querySelectorAll('#orComp button').forEach(function(b){b.addEventListen
 var agenda=[
  ['Domingo',[['9h30','Culto',''],['10h50','Escola Bíblica',''],['18h','Culto','']]],
  ['Segunda',[]],
- ['Terça',[]],
+ ['Terça',[['20h','Reunião de oração da SAF','Pelo Google Meet']]],
  ['Quarta',[['19h30','Pequenos grupos','Nas casas']]],
  ['Quinta',[]],
  ['Sexta',[]],
