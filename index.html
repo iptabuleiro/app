@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
 
-<link rel="stylesheet" href="css/app.css?v=92">
+<link rel="stylesheet" href="css/app.css?v=93">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1B3528">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -89,7 +89,7 @@
               </div>
               <p class="pg-pe"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Quartas, 19h30 · PGs nas casas</p>
             </article>
-            <article class="slide s-saf" role="button" tabindex="0" onclick="mostrar('mural');if(window.muAba)muAba('agenda')" style="cursor:pointer" aria-label="Reunião de oração da SAF, terças às 20h pelo Google Meet">
+            <article class="slide s-saf" role="button" tabindex="0" onclick="abrirSAF()" style="cursor:pointer" aria-label="Reunião de oração da SAF, terças às 20h pelo Google Meet">
               <div class="saf-tit"><span class="saf-ro">Reunião<br>de Oração</span><b class="saf-sig">SAF</b></div>
               <span class="saf-quando">Terças, às 20h, pelo Google Meet</span>
             </article>
@@ -1085,53 +1085,54 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=92"></script>
-<script src="js/app.js?v=92"></script>
-<script src="js/api.js?v=92"></script>
-<script src="js/servicos.js?v=92"></script>
-<script src="js/auth.js?v=92"></script>
-<script src="js/painel.js?v=92"></script>
-<script src="js/pdf.js?v=92"></script>
-<script src="js/conselho.js?v=92"></script>
-<script src="js/presbiterio.js?v=92"></script>
-<script src="js/ofertas.js?v=92"></script>
-<script src="js/oracao.js?v=92"></script>
-<script src="js/ajuntamento.js?v=92"></script>
-<script src="js/ipb.js?v=92"></script>
-<script src="js/conversa.js?v=92"></script>
-<script src="js/lembrete-cadastro.js?v=92"></script>
-<script src="js/revisao.js?v=92"></script>
-<script src="js/biblioteca.js?v=92"></script>
-<script src="js/servir-visao.js?v=92"></script>
-<script src="js/pg.js?v=92"></script>
-<script src="js/paginas.js?v=92"></script>
-<script src="js/album.js?v=92"></script>
-<script src="js/reflexoes.js?v=92"></script>
-<script src="js/servir-dados.js?v=92"></script>
-<script src="js/calendario.js?v=92"></script>
-<script src="js/push.js?v=92"></script>
-<script src="js/chegar.js?v=92"></script>
-<script src="js/obra.js?v=92"></script>
-<script src="js/notifs.js?v=92"></script>
-<script src="js/lideranca-avisos.js?v=92"></script>
-<script src="js/qs-lideranca.js?v=92"></script>
-<script src="js/partilha.js?v=92"></script>
-<script src="js/cadastro.js?v=92"></script>
-<script src="js/pregacoes.js?v=92"></script>
-<script src="js/player.js?v=92"></script>
-<script src="js/lancar.js?v=92"></script>
-<script src="js/metricas.js?v=92"></script>
-<script src="js/metricas-painel.js?v=92"></script>
-<script src="js/admin.js?v=92"></script>
-<script src="js/compartilhar.js?v=92"></script>
-<script src="js/permissoes.js?v=92"></script>
-<script src="js/diaconia.js?v=92"></script>
-<script src="js/dons.js?v=92"></script>
-<script src="js/escalas.js?v=92"></script>
-<script src="js/sociedades.js?v=92"></script>
-<script src="js/areas.js?v=92"></script>
-<script src="js/rol-fotos.js?v=92"></script>
-<script src="js/ficha.js?v=92"></script>
-<script src="js/escolhas.js?v=92"></script>
+<script src="js/config.js?v=93"></script>
+<script src="js/app.js?v=93"></script>
+<script src="js/api.js?v=93"></script>
+<script src="js/servicos.js?v=93"></script>
+<script src="js/auth.js?v=93"></script>
+<script src="js/painel.js?v=93"></script>
+<script src="js/pdf.js?v=93"></script>
+<script src="js/conselho.js?v=93"></script>
+<script src="js/presbiterio.js?v=93"></script>
+<script src="js/ofertas.js?v=93"></script>
+<script src="js/oracao.js?v=93"></script>
+<script src="js/ajuntamento.js?v=93"></script>
+<script src="js/ipb.js?v=93"></script>
+<script src="js/conversa.js?v=93"></script>
+<script src="js/lembrete-cadastro.js?v=93"></script>
+<script src="js/revisao.js?v=93"></script>
+<script src="js/saf.js?v=93"></script>
+<script src="js/biblioteca.js?v=93"></script>
+<script src="js/servir-visao.js?v=93"></script>
+<script src="js/pg.js?v=93"></script>
+<script src="js/paginas.js?v=93"></script>
+<script src="js/album.js?v=93"></script>
+<script src="js/reflexoes.js?v=93"></script>
+<script src="js/servir-dados.js?v=93"></script>
+<script src="js/calendario.js?v=93"></script>
+<script src="js/push.js?v=93"></script>
+<script src="js/chegar.js?v=93"></script>
+<script src="js/obra.js?v=93"></script>
+<script src="js/notifs.js?v=93"></script>
+<script src="js/lideranca-avisos.js?v=93"></script>
+<script src="js/qs-lideranca.js?v=93"></script>
+<script src="js/partilha.js?v=93"></script>
+<script src="js/cadastro.js?v=93"></script>
+<script src="js/pregacoes.js?v=93"></script>
+<script src="js/player.js?v=93"></script>
+<script src="js/lancar.js?v=93"></script>
+<script src="js/metricas.js?v=93"></script>
+<script src="js/metricas-painel.js?v=93"></script>
+<script src="js/admin.js?v=93"></script>
+<script src="js/compartilhar.js?v=93"></script>
+<script src="js/permissoes.js?v=93"></script>
+<script src="js/diaconia.js?v=93"></script>
+<script src="js/dons.js?v=93"></script>
+<script src="js/escalas.js?v=93"></script>
+<script src="js/sociedades.js?v=93"></script>
+<script src="js/areas.js?v=93"></script>
+<script src="js/rol-fotos.js?v=93"></script>
+<script src="js/ficha.js?v=93"></script>
+<script src="js/escolhas.js?v=93"></script>
 </body>
 </html>

@@ -221,3 +221,6 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- membros_sem_cadastro(): nomes de quem está marcado como membro e não tem cadastro (só pode('rol') ou admin)
 -- notif_revisao(): aviso 'Revisão da semana no app' para quem tem a função 'revisao'; cron 'ipt-revisao' às quartas 10:00 UTC (7h em Maceió)
 -- cron 'ipt-versiculo' mudou de 30 9 (6h30) para 0 8 (5h em Maceió)
+
+-- v93: página da SAF (conteudo 'saf_oracao' {link, recado}; pode_conteudo: admin, pastor, saf ou enviar_aviso)
+-- saf_avisar(titulo, corpo): notificação para todos com url ./#saf; só admin/pastor/saf/enviar_aviso; uma a cada 20 min
