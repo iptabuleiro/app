@@ -23,7 +23,7 @@
   function desenhar(){
     var s=sheet(),l=dados.link&&/^https:\/\//.test(dados.link)?dados.link:'';
     s.innerHTML='<div class="alca"></div>'+
-      '<div class="saf-topo"><div class="saf-ro">Reunião de Oração</div><b>SAF</b><div class="saf-ext">Sociedade Auxiliadora Feminina</div><span class="q">Terças, às 20h, pelo Google Meet</span></div>'+(dados.recado?'<div class="saf-recado"><small>Recado desta semana</small>'+esc(dados.recado).replace(/\n/g,'<br>')+'</div>':'')+
+      '<div class="saf-topo"><div class="saf-ro">Reunião de Oração</div><b>SAF</b><span class="q">Terças, às 20h, pelo Google Meet</span></div>'+(dados.recado?'<div class="saf-recado"><small>Recado desta semana</small>'+esc(dados.recado).replace(/\n/g,'<br>')+'</div>':'')+
       '<p>Toda terça, as irmãs da SAF se reúnem para orar. Oramos pela igreja, pelas famílias, pelos que sofrem e pela obra de Deus, e levamos uns aos outros diante do Senhor.</p>'+
       '<p>A oração não é um detalhe da vida cristã. Por meio dela, dependemos de Deus, confessamos que sem ele nada podemos e nos alegramos em sua presença. E Jesus prometeu estar com o seu povo quando ele se reúne em seu nome.</p>'+
       '<blockquote>“Porque, onde estiverem dois ou três reunidos em meu nome, ali estou no meio deles.”<small>MATEUS 18.20</small></blockquote>'+
@@ -50,7 +50,7 @@
       dados={link:v,recado:rec};if(window.IPT_CONTEUDO)IPT_CONTEUDO.saf_oracao=dados;toast('Salvo');desenhar()},function(){b.disabled=false;b.textContent='Salvar';toast('Não foi possível salvar.',4500)})}
 
   var APP='https://iptabuleiro.github.io/app/#saf';
-  function texto(){return 'Reunião de oração da SAF (Sociedade Auxiliadora Feminina)\nTerças, às 20h, pelo Google Meet.\n'+(dados.link?'\nEntre na reunião: '+dados.link+'\n':'')+'\nVeja no app da IPT: '+APP}
+  function texto(){return 'Reunião de oração da SAF\nTerças, às 20h, pelo Google Meet.\n'+(dados.link?'\nEntre na reunião: '+dados.link+'\n':'')+'\nVeja no app da IPT: '+APP}
   function compartilhar(){
     var t=texto();
     fetch('assets/saf-reuniao-oracao.jpg').then(function(r){return r.blob()}).then(function(bl){
