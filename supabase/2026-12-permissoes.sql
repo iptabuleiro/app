@@ -224,3 +224,7 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 
 -- v93: página da SAF (conteudo 'saf_oracao' {link, recado}; pode_conteudo: admin, pastor, saf ou enviar_aviso)
 -- saf_avisar(titulo, corpo): notificação para todos com url ./#saf; só admin/pastor/saf/enviar_aviso; uma a cada 20 min
+
+-- v96: PGs desta semana (conteudo 'pg_semana' {data, recado, itens[{id,nome,status hoje|recesso,hora,estudo,endereco,maps}]})
+-- pode_conteudo 'pg_semana': admin, pastor, presbitero, pg ou enviar_aviso
+-- pg_avisar(titulo, corpo, url): notificação para todos (url ./#pg ou Google Maps); uma a cada 20 min
