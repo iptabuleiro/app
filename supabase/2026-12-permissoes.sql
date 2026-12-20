@@ -228,3 +228,9 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v96: PGs desta semana (conteudo 'pg_semana' {data, recado, itens[{id,nome,status hoje|recesso,hora,estudo,endereco,maps}]})
 -- pode_conteudo 'pg_semana': admin, pastor, presbitero, pg ou enviar_aviso
 -- pg_avisar(titulo, corpo, url): notificação para todos (url ./#pg ou Google Maps); uma a cada 20 min
+
+-- v98: membros sem cadastro no Rol
+-- membros_sem_cadastro() agora devolve id, nome, email, whatsapp (achado em servir/conversas/inscrições/visitas/oração pelo e-mail) e tem_push
+-- lembrar_cadastro(ids): notificação só para essas pessoas (para = 'u:<id>'), url ./#cadastro; uma a cada 10 min
+-- policy notificacoes_ler: também vê quem está em para como 'u:<id>'
+-- edge function push v4: aceita 'u:<id>' em para

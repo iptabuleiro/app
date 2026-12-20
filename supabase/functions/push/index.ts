@@ -35,7 +35,8 @@ function texto(s: string, n: number) { s = (s || "").replace(/\s+/g, " ").trim()
 async function enviar(id: number) {
   const { data: n } = await db.from("notificacoes").select("*").eq("id", id).maybeSingle();
   if (!n || n.enviada_em) return { ok: true, pulou: true };
-  const payload = JSON.stringify({ titulo: texto(n.titulo, 80), corpo: texto(n.corpo || "", 180), url: n.url || "./", tag: n.tipo || "ipt" });
+  // cada notificação com a sua marca: uma nova não substitui em silêncio a anterior do mesmo tipo
+  const payload = JSON.stringify({ titulo: texto(n.titulo, 80), corpo: texto(n.corpo || "", 180), url: n.url || "./", tag: n.chave || n.tipo || "ipt" });
   // aviso só para algumas funções (ex.: liderança): manda só para os aparelhos dessas pessoas
   let alvo: string[] | null = null;
   if (Array.isArray(n.para) && n.para.length) {
@@ -43,10 +44,13 @@ async function enviar(id: number) {
       db.from("perfis").select("id").in("papel", n.para.filter((x: string) => PAPEIS.includes(x))),
       db.from("perfis").select("id").overlaps("funcoes", n.para),
     ]);
-    alvo = [...new Set([...(a.data || []), ...(b.data || [])].map((p: { id: string }) => p.id))];
+    // 'u:<id>' = uma pessoa específica (ex.: lembrete de cadastro)
+    const pessoas = n.para.filter((x: string) => x.startsWith("u:")).map((x: string) => x.slice(2));
+    alvo = [...new Set([...(a.data || []), ...(b.data || [])].map((p: { id: string }) => p.id).concat(pessoas))];
     if (!alvo.length) { await db.from("notificacoes").update({ enviada_em: new Date().toISOString(), enviados: 0 }).eq("id", id); return { ok: true, enviados: 0 }; }
   }
   let ok = 0, fora = 0, de = 0;
+  const falhas: string[] = [];
   for (;;) {
     let q = db.from("push_inscricoes").select("endpoint,p256dh,auth").order("endpoint");
     if (alvo) q = q.in("user_id", alvo);
@@ -54,16 +58,18 @@ async function enviar(id: number) {
     if (!subs || !subs.length) break;
     await Promise.all(subs.map(async (s) => {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 24 });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 24, urgency: "high" });
         ok++;
       } catch (e) {
         const c = (e as { statusCode?: number }).statusCode;
+        falhas.push(new URL(s.endpoint).hostname + ":" + (c || "erro"));
         if (c === 404 || c === 410) { fora++; await db.from("push_inscricoes").delete().eq("endpoint", s.endpoint); }
       }
     }));
     if (subs.length < 500) break;
     de += 500;
   }
+  if (falhas.length) console.log("push falhas", id, falhas.join(" "));
   await db.from("notificacoes").update({ enviada_em: new Date().toISOString(), enviados: ok }).eq("id", id);
   return { ok: true, enviados: ok, removidos: fora };
 }
@@ -122,3 +128,4 @@ Deno.serve(async (req) => {
     return json({ erro: "interno" }, 500);
   }
 });
+

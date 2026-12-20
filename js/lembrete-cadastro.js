@@ -46,5 +46,8 @@
   var n=0,t=setInterval(function(){n++;verificar();if(feito||n>40)clearInterval(t)},1500);
   // quando a pessoa entra no app depois (login no meio da visita)
   setInterval(function(){if(!feito)verificar()},5000);
+  // aberto pelo lembrete no celular (./#cadastro)
+  function pelaHash(){if(location.hash==='#cadastro'){history.replaceState(null,'',location.pathname+location.search.replace(/[?&]nl=[^&]*/,'')+'#inicio');var n=0,t=setInterval(function(){var A=window.IPT_AUTH;if((A&&A.perfil&&window.abrirCadastro)||++n>20){clearInterval(t);if(window.abrirCadastro){marcar();abrirCadastro()}}},600)}}
+  addEventListener('hashchange',pelaHash);setTimeout(pelaHash,300);
   window.IPT_LEMBRETE_CAD=function(){try{localStorage.removeItem(K)}catch(x){}feito=false;verificar()};
 })();
