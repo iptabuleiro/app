@@ -100,7 +100,7 @@
     var GRUPOS=[['Início',['admAg','admCf','admVs'],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'],
       ['Ouvir',['admPl','admPr','admSr'],'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
       ['Servir e crianças',['admAtv','admSv'],'<path d="M12 21V11"/><path d="M12 11C12 7 9 4 5 4c0 4 3 7 7 7z"/><path d="M12 13c0-3 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6z"/>'],
-      ['Mural e avisos',['admAv','admProg'],'<path d="M4 5h16v11H8l-4 4z"/>'],
+      ['Mural e avisos',['admProg'],'<path d="M4 5h16v11H8l-4 4z"/>'],
       ['Todo o app',['admTxt','admMud','admRv'],'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>']];
     var mn=c.querySelector('.adm-menu');
     var bus=document.createElement('div');bus.className='adm-busca';bus.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="O que você quer editar?" aria-label="Buscar">';
@@ -116,6 +116,8 @@
     var inp=bus.querySelector('input');inp.oninput=function(){var q=inp.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
       mn.querySelectorAll('.adm-g2').forEach(function(gr){var vis=0;gr.querySelectorAll('button').forEach(function(b){if(b.dataset.semAcesso)return;var t=b.textContent.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();var ok=!q||t.indexOf(q)>=0;b.hidden=!ok;if(ok)vis++});gr.hidden=gr.previousSibling.hidden=!vis})};
     mn.querySelectorAll('.adm-g2 button[hidden]').forEach(function(b){b.dataset.semAcesso=1});
+    // enviar notificação agora fica só em Painel › Notificações
+    var av=$('admAv');if(av){av.hidden=true;av.dataset.semAcesso=1}
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
     $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admCf').onclick=depois(cultoEd);$('admRv').onclick=depois(revisarVersos);
@@ -327,8 +329,8 @@
       gravar(k,{txt:n,orig:el.dataset.o,onde:escopo(el)}).then(function(ok){if(ok){porTexto(el,n);toast('Salvo para todos');b.textContent='Salvo'}})}});
     abrirSheet('sh-adm-rv');
   }
-  function avisoEd(){
-    var s=sheet('sh-adm-av','Enviar notificação'),c=s.querySelector('.cs-corpo');
+  function avisoEd(pre){
+    var s=sheet('sh-adm-av',pre?'Editar e enviar de novo':'Enviar notificação'),c=s.querySelector('.cs-corpo');
     var vq=document.querySelector('#v-inicio .verso blockquote'),vc=document.querySelector('#v-inicio .verso cite');
     var verso=vq?'“'+norm(vq.textContent).replace(/^[“"]|[”"]$/g,'')+'”'+(vc?' '+norm(vc.textContent):''):'';
     var dom=new Date().getDay()===0;
@@ -340,7 +342,7 @@
     c.innerHTML='<style>#sh-adm-av .nt-ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#sh-adm-av .nt-ch button{min-height:38px;padding:0 14px;border-radius:999px;background:#fff;color:var(--v3);font-weight:600;font-size:14px;box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)}#sh-adm-av .nt-ch button.on{background:var(--v3);color:#fff;box-shadow:none}'+
       '#sh-adm-av .nt-prev{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.92);border-radius:18px;padding:12px 14px;box-shadow:0 6px 20px rgba(27,53,40,.14);margin:4px 0 16px}#sh-adm-av .nt-prev img{width:38px;height:38px;border-radius:9px;flex:none}#sh-adm-av .nt-prev b{display:block;font-size:15px;color:#111}#sh-adm-av .nt-prev p{margin:2px 0 0;font-size:14px;color:#333;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}#sh-adm-av .nt-prev small{display:flex;justify-content:space-between;font-size:12px;color:#777;margin-bottom:2px}'+
       '#sh-adm-av .nt-mur{display:flex;flex-direction:column;gap:6px;margin:-6px 0 14px}#sh-adm-av .nt-mur button{text-align:left;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--v3);box-shadow:inset 0 0 0 1px var(--linha,#E3EAE5)}</style>'+
-      '<div class="ld-form"><p class="ld-obs">Vai direto para o celular de quem ativou as notificações. Pregações, programações, oficinas e o versículo das 6h30 já avisam sozinhos.</p>'+
+      '<div class="ld-form"><p class="ld-obs">Vai direto para o celular de quem ativou as notificações. Pregações, programações, oficinas e o versículo das 5h já avisam sozinhos.</p>'+
       '<p class="lbl" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t2)">O que enviar</p><div class="nt-ch" id="ntMod">'+Object.keys(MOD).map(function(k){return '<button type="button" data-m="'+k+'"'+(k==='recado'?' class="on"':'')+'>'+MOD[k].n+'</button>'}).join('')+'</div>'+
       '<div class="nt-mur" id="ntMur" hidden></div>'+
       '<div class="grupo"><label for="avT">Título</label><input class="campo" id="avT" maxlength="80" placeholder="Ex.: Culto de Natal"></div>'+
@@ -362,7 +364,12 @@
         box.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var a=l[+b.dataset.a];$('avT').value=(a.titulo||'').slice(0,80);$('avX').value=(a.texto||'').replace(/\s+/g,' ').slice(0,180);prev()}})})}
     c.querySelectorAll('#ntMod button').forEach(function(b){b.onclick=function(){usar(b.dataset.m)}});
     c.querySelectorAll('#ntPara button').forEach(function(b){b.onclick=function(){para=b.dataset.p;c.querySelectorAll('#ntPara button').forEach(function(x){x.classList.toggle('on',x===b)});prev()}});
-    $('avT').oninput=prev;$('avX').oninput=prev;var lMan=false;$('avL').onchange=function(){lMan=true};$('avEnd').oninput=function(){if(!lMan)$('avL').value=$('avEnd').value.trim()?'mapa':'./';prev()};$('avL').value='./';prev();
+    $('avT').oninput=prev;$('avX').oninput=prev;var lMan=false;$('avL').onchange=function(){lMan=true};$('avEnd').oninput=function(){if(!lMan)$('avL').value=$('avEnd').value.trim()?'mapa':'./';prev()};$('avL').value='./';
+    if(pre){$('avT').value=(pre.titulo||'').slice(0,80);$('avX').value=(pre.corpo||'').slice(0,180);
+      if(pre.url&&!$('avL').querySelector('option[value="'+pre.url.replace(/"/g,'')+'"]')){var op=document.createElement('option');op.value=pre.url;op.textContent='O mesmo link da notificação anterior';$('avL').insertBefore(op,$('avL').firstChild)}
+      if(pre.url){$('avL').value=pre.url;lMan=true}
+      if(pre.para&&pre.para.length&&!pre.para.some(function(x){return /^u:/.test(x)})){para='lid';c.querySelectorAll('#ntPara button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='lid')})}}
+    prev();
     $('avS').onclick=function(){var t=$('avT').value.trim();if(t.length<3){toast('Escreva um título');return}
       if(!confirm('Enviar "'+t+'" '+(para==='lid'?'para a liderança':'para todos que ativaram as notificações')+'?'))return;
       var en=$('avEnd').value.trim(),url=$('avL').value;
@@ -371,10 +378,10 @@
       var reg={chave:'aviso:'+Date.now(),tipo:para==='lid'?'lideranca':'aviso',titulo:t,corpo:corpo()||null,url:url};
       if(para==='lid')reg.para=['pastor','presbitero','diacono','admin'];
       $('avS').disabled=true;
-      sb.from('notificacoes').insert(reg).then(function(r){$('avS').disabled=false;if(r.error){console.error(r.error);toast('Não conseguimos enviar: '+(r.error.message||''));return}toast('Notificação enviada');fecharSheet()})};
+      sb.from('notificacoes').insert(reg).then(function(r){$('avS').disabled=false;if(r.error){console.error(r.error);toast('Não conseguimos enviar: '+(r.error.message||''));return}toast('Notificação enviada');fecharSheet();if(window.IPT_NOTIF_PAINEL)setTimeout(IPT_NOTIF_PAINEL.carregar,1500)})};
     abrirSheet('sh-adm-av');
   }
-  window.IPT_ENVIAR_NOTIF=function(){if(!pode('enviar_aviso')){toast('Sua função não envia notificações');return}avisoEd()};
+  window.IPT_ENVIAR_NOTIF=function(pre){if(!pode('enviar_aviso')){toast('Sua função não envia notificações');return}avisoEd(pre)};
 
   // ---------- oficinas e De Graça ----------
   var ICONES_OF=[['livro','Livro'],['musica','Música'],['pc','Computador'],['panela','Cozinha'],['mao','Trabalhos manuais'],['mic','Microfone'],['camera','Câmera'],['ferramenta','Ferramenta'],['coracao','Coração']];
