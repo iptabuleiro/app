@@ -887,3 +887,11 @@ html,body{overflow-x:clip}
 .s-saf .saf-ro{font-family:var(--t-verso);font-weight:700;font-size:21px;line-height:1.02;letter-spacing:-.02em;text-align:right;color:#1E7A55}
 .s-saf .saf-sig{font-family:var(--t-marca);font-weight:700;font-size:62px;line-height:.9;color:#60C692;letter-spacing:.02em}
 .s-saf .saf-quando{margin-top:10px;display:inline-block;background:#1E7A55;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+/* culto em família: versículo que chama a responder, tema, listas e lições práticas */
+.cd-chamado{margin:4px 0 12px;padding:10px 14px;border-left:3px solid var(--v1,#60C692);background:#fff;border-radius:0 12px 12px 0}
+.cd-chamado p{font-family:var(--t-verso);font-style:italic;font-size:15.5px;line-height:1.5;color:var(--v3);margin:0}
+.cd-chamado span{display:block;margin-top:4px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--v2)}
+.cd-tema{font-family:var(--t-marca);font-weight:500;font-size:17px;color:var(--v2);margin:4px 0 6px}
+.cd-perg ol{margin:6px 0 0;padding-left:20px}.cd-perg li{font-size:15px;line-height:1.45;color:var(--v3);margin:4px 0}
+.cd-licoes{margin:4px 0 10px;padding:0;list-style:none}.cd-licoes li{position:relative;padding:10px 12px 10px 38px;margin:6px 0;background:var(--papel);border-radius:14px;font-size:15px;line-height:1.45;color:var(--v3)}
+.cd-licoes li::before{content:"";position:absolute;left:14px;top:15px;width:12px;height:7px;border-left:2px solid var(--v2);border-bottom:2px solid var(--v2);transform:rotate(-45deg)}

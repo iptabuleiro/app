@@ -441,7 +441,7 @@ var cdDia=null,cdPasso=0;
 function cdSemana(){var hoje=new Date();var w=Math.floor((hoje-CD_INICIO)/(7*864e5));return Math.max(0,Math.min(CD_PER.length-1,w))}
 function cdSegunda(){var d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
 /* ajustes da semana feitos na engrenagem › Culto em família */
-function cdDados(d){var r=cdDadosBase(d);try{var c=(window.IPT_CONTEUDO||{}).culto_familia,o=c&&c.semana===cdSegunda()&&c.dias&&c.dias[d];if(o)['ref','ideia','adulto','crianca','oracao','conv','convRef'].forEach(function(k){if(o[k]&&String(o[k]).trim())r[k]=String(o[k]).trim()})}catch(x){}return r}
+function cdDados(d){var r=cdDadosBase(d);try{var c=(window.IPT_CONTEUDO||{}).culto_familia,o=c&&c.semana===cdSegunda()&&c.dias&&c.dias[d];if(o)['ref','ideia','adulto','crianca','oracao','conv','convRef','confVerso','confRef','louvVerso','louvRef','adultos','criancas','licoes','oraVerso','oraRef','tema','faseTxt'].forEach(function(k){if(o[k]&&String(o[k]).trim())r[k]=String(o[k]).trim()})}catch(x){}return r}
 function cdDadosBase(d){var w=cdSemana(),fix=d<=3,P=fix?CD_PER[w]:CD_PER[w+1];
   if(!fix&&!P){var u=CD_PER[w].fix[2];return {fase:'prep',ref:u[0],cap:6,ideia:'A série terminou. Revisem juntos o que Deus ensinou em 1 Timóteo e orem pela próxima série.',adulto:u[2],crianca:u[3],oracao:'Ore pela próxima série da IPT.',per:'1 Timóteo'}}
   var x=(fix?P.fix:P.prep)[(d-1)%3];return {fase:fix?'fix':'prep',ref:x[0],cap:P.cap,ideia:x[1],adulto:x[2],crianca:x[3],oracao:x[4],conv:x[5]||'',convRef:x[6]||'',per:P.ref}}
@@ -497,23 +497,33 @@ function montarCulto(){
   var dd=cdDados(cdDia),fix=dd.fase==='fix',conv=dd.conv?[dd.conv,dd.convRef]:CD_CONV[cdDia];
   var bt=function(k,n){return '<button class="'+(k===cdDia?'on ':'')+(k<=3?'fix':'prep')+'" onclick="cdDia='+k+';cdPasso=0;montarCulto()">'+n+'</button>'};
   document.getElementById('cdDias').innerHTML='<div class="cd-grupo"><small>Fixação</small><div>'+bt(1,'Seg')+bt(2,'Ter')+bt(3,'Qua')+'</div></div><div class="cd-grupo prep"><small>Preparação</small><div>'+bt(4,'Qui')+bt(5,'Sex')+bt(6,'Sáb')+'</div></div>';
-  document.getElementById('cdFase').innerHTML=fix?'De segunda a quarta, <b>fixamos</b> a pregação do domingo que passou: <span>'+dd.per+'</span>.':'De quinta a sábado, nos <b>preparamos</b> para a pregação do próximo domingo: <span>'+dd.per+'</span>.';
+  document.getElementById('cdFase').innerHTML=dd.faseTxt?dd.faseTxt:fix?'De segunda a quarta, <b>fixamos</b> a pregação do domingo que passou: <span>'+dd.per+'</span>.':'De quinta a sábado, nos <b>preparamos</b> para a pregação do próximo domingo: <span>'+dd.per+'</span>.';
   var bib='https://www.bible.com/bible/1840/1TI.'+dd.cap+'.NAA';
+  // versículo que chama a responder, em qualquer passo (opcional)
+  var vs=function(t,r){return t?'<div class="cd-chamado"><p>“'+t+'”</p><span>'+(r||'')+'</span></div>':''};
+  var linhas=function(t){return String(t||'').split(/\n+/).map(function(x){return x.replace(/^\s*[-•]\s*/,'').trim()}).filter(Boolean)};
+  var adultos=linhas(dd.adultos);if(!adultos.length&&dd.adulto)adultos=[dd.adulto];
+  var criancas=linhas(dd.criancas);if(!criancas.length&&dd.crianca)criancas=[dd.crianca];
+  var licoes=linhas(dd.licoes);
+  var lista=function(a){return a.length>1?'<ol>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'<p>'+(a[0]||'')+'</p>'};
   var passos=[
     ['Convocação','Comecem lendo juntos:','<p class="cd-verso">“'+conv[0]+'”</p><span class="cd-ref">'+conv[1]+'</span>'],
-    ['Confissão','Alguém da família ora, em poucas palavras:','<p class="cd-txt">Senhor, perdoa nossos pecados de hoje. Obrigado porque Jesus morreu e ressuscitou por nós.</p><span class="cd-dica">Pode ser uma criança.</span>'],
-    ['Louvor','Cantem juntos a música da semana:','<p class="cd-mus">'+cdMusica(fix)+'</p>'+(cdMusLink(fix)?musBarra(cdMusLink(fix),cdMusica(fix)):'')+'<p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p>'+(cdMusLink(fix)?'':'<button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>')],
-    ['Edificação','Leiam '+dd.ref+' e conversem:',(/^1\s?Tm/i.test(dd.ref)?'<a class="cd-bt2" href="'+bib+'" target="_blank" rel="noopener">Ler '+dd.ref+' na Bíblia</a>':'')+'<p class="cd-txt">'+dd.ideia+'</p><div class="cd-perg"><small>Para os adultos</small><p>'+dd.adulto+'</p></div><div class="cd-perg kids"><small>Para as crianças</small><p>'+dd.crianca+'</p></div>'],
-    ['Oração final','Terminem orando juntos:','<p class="cd-txt">'+dd.oracao+'</p><span class="cd-dica">Um de vocês ora agradecendo pelo que aprenderam hoje e entregando a família nas mãos do Senhor.</span>']
+    ['Confissão','Alguém da família ora, em poucas palavras:',vs(dd.confVerso,dd.confRef)+'<p class="cd-txt">Senhor, perdoa nossos pecados de hoje. Obrigado porque Jesus morreu e ressuscitou por nós.</p><span class="cd-dica">Pode ser uma criança.</span>'],
+    ['Louvor','Cantem juntos a música da semana:',vs(dd.louvVerso,dd.louvRef)+'<p class="cd-mus">'+cdMusica(fix)+'</p>'+(cdMusLink(fix)?musBarra(cdMusLink(fix),cdMusica(fix)):'')+'<p class="cd-dica">'+(fix?'A mesma música de segunda a quarta, do último domingo':'A mesma música de quinta a sábado, do próximo domingo')+', para todos memorizarem.</p>'+(cdMusLink(fix)?'':'<button class="cd-bt2" onclick="abrirPlayer();tocar()">Tocar no player</button><p class="cd-dica">Depois o player segue com outras músicas. É só passar.</p>')],
+    ['Edificação','Leiam '+dd.ref+' e conversem:',(/^1\s?Tm/i.test(dd.ref)?'<a class="cd-bt2" href="'+bib+'" target="_blank" rel="noopener">Ler '+dd.ref+' na Bíblia</a>':'')+(dd.tema?'<p class="cd-tema">'+dd.tema+'</p>':'')+'<p class="cd-txt">'+dd.ideia+'</p><div class="cd-perg"><small>Para os adultos</small>'+lista(adultos)+'</div><div class="cd-perg kids"><small>Para as crianças</small>'+lista(criancas)+'</div>']
   ];
+  if(licoes.length)passos.push(['Para viver','Lições práticas para esta semana:','<ul class="cd-licoes">'+licoes.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><span class="cd-dica">Escolham juntos uma delas para colocar em prática amanhã.</span>']);
+  passos.push(['Oração final','Terminem orando juntos:',vs(dd.oraVerso,dd.oraRef)+'<p class="cd-txt">'+dd.oracao+'</p><span class="cd-dica">Um de vocês ora agradecendo pelo que aprenderam hoje e entregando a família nas mãos do Senhor.</span>']);
+  cdTotal=passos.length;
   var p=passos[cdPasso];
   document.getElementById('cdPassos').innerHTML=passos.map(function(x,i){return '<i class="'+(i<cdPasso?'ok':i===cdPasso?'on':'')+'"></i>'}).join('');
-  document.getElementById('cdCard').innerHTML='<small>'+(cdPasso+1)+' de 5 · '+p[0]+'</small><h3>'+p[1]+'</h3>'+p[2];
+  document.getElementById('cdCard').innerHTML='<small>'+(cdPasso+1)+' de '+passos.length+' · '+p[0]+'</small><h3>'+p[1]+'</h3>'+p[2];
   document.getElementById('cdVoltar').style.visibility=cdPasso?'visible':'hidden';
-  document.getElementById('cdProx').textContent=cdPasso<4?'Próximo':'Fizemos o culto';
+  document.getElementById('cdProx').textContent=cdPasso<passos.length-1?'Próximo':'Fizemos o culto';
   document.getElementById('cdFim').hidden=true;document.getElementById('cdCard').hidden=false;document.getElementById('cdNav').hidden=false;
 }
-function cdIr(d){if(cdPasso+d>4){cdRegistrar();document.getElementById('cdCard').hidden=true;document.getElementById('cdNav').hidden=true;document.getElementById('cdFim').hidden=false;document.getElementById('cdPassos').querySelectorAll('i').forEach(function(i){i.className='ok'});return}cdPasso=Math.max(0,cdPasso+d);montarCulto();window.scrollTo({top:0,behavior:'smooth'})}
+var cdTotal=5;
+function cdIr(d){if(cdPasso+d>cdTotal-1){cdRegistrar();document.getElementById('cdCard').hidden=true;document.getElementById('cdNav').hidden=true;document.getElementById('cdFim').hidden=false;document.getElementById('cdPassos').querySelectorAll('i').forEach(function(i){i.className='ok'});return}cdPasso=Math.max(0,cdPasso+d);montarCulto();window.scrollTo({top:0,behavior:'smooth'})}
 (function(){var t=document.getElementById('cdHomeDia');if(!t)return;var d=diaCulto(),dd=cdDados(d);t.textContent=(dd.fase==='fix'?'Fixação':'Preparação')+' · '+dd.ref})();
 (function(){var c=CD_CAT[cdSemana()%CD_CAT.length];document.getElementById('cdCatT').textContent='Para memorizar nesta semana · Breve Catecismo · '+c[0];document.getElementById('cdCatQ').textContent=c[1];document.getElementById('cdCatR').textContent=c[2]})();
 

@@ -239,3 +239,6 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- notif_painel(): aparelhos, pessoas, sem conta, contas, quem recebe, quem não ativou (com WhatsApp do rol) e as últimas 40 notificações; só avisos/enviar_aviso/admin
 -- v99 (cont.): notif_painel() devolve também id, url e tipo de cada notificação (para Reenviar e Editar)
 -- v100: notif_painel() separa: gente (conta, membro, ficha no rol, notificações), ultimos (automáticas por tipo), avisos (enviados por alguém) e acessos (avisos da liderança, lid:*)
+
+-- v101: culto em família com versículo em cada passo, tema, várias perguntas, lições práticas ("Para viver") e versículo na oração final
+-- campos novos em conteudo 'culto_familia'.dias[n]: confVerso, confRef, louvVerso, louvRef, tema, adultos, criancas, licoes, oraVerso, oraRef, faseTxt
