@@ -245,3 +245,5 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 
 -- v103: mural rotativo editável (conteudo 'carrossel' {ocultos:[s-servir|s-pg|s-prog|s-saf|s-ajunt], extras:[{id,rotulo,titulo,texto,cor,img,acao,url,inicio,fim,ativo}]})
 -- pode_conteudo 'carrossel': avisos, enviar_aviso ou admin; storage site/carrossel/ (insert/update) para os mesmos
+
+-- v105: album.js usa ids prgSalvar/prgApagar (antes pgSalvar, que colidia com o botão Salvar do editor de páginas)
