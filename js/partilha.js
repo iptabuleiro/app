@@ -18,15 +18,18 @@
   var FUNDOS=[
     {k:'verde',n:'Verde'},{k:'floresta',n:'Floresta'},{k:'salvia',n:'Sálvia'},{k:'terracota',n:'Terracota'},
     {k:'papel',n:'Papel',claro:1},{k:'broto',n:'Broto',claro:1},
+    {k:'montanhas',n:'Montanhas',img:'assets/fundos/montanhas.jpg',pais:1},{k:'mar',n:'Mar',img:'assets/fundos/mar.jpg',pais:1},{k:'trigo',n:'Trigo',img:'assets/fundos/trigo.jpg',pais:1},
+    {k:'lago',n:'Lago',img:'assets/fundos/lago.jpg',pais:1},{k:'estrelas',n:'Estrelas',img:'assets/fundos/estrelas.jpg',pais:1},{k:'floresta2',n:'Floresta',img:'assets/fundos/floresta.jpg',pais:1},
     {k:'biblia',n:'Bíblia',img:'assets/hero-crer.jpg'},{k:'espaco',n:'Nosso espaço',img:'assets/projeto/op1-frente.jpg'}];
   function fundoDe(k){for(var i=0;i<FUNDOS.length;i++)if(FUNDOS[i].k===k)return FUNDOS[i];return null}
   function grad(ctx,a,b){var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   function brilho(ctx,x,y,r,c){var rg=ctx.createRadialGradient(x,y,10,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)}
   function folha(ctx,x,y,w,h,ang,c){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-h/2);ctx.bezierCurveTo(w/2,-h/4,w/2,h/4,0,h/2);ctx.bezierCurveTo(-w/2,h/4,-w/2,-h/4,0,-h/2);ctx.fill();ctx.restore()}
   function pontos(ctx,c,n){var sd=7;function rnd(){sd=(sd*9301+49297)%233280;return sd/233280}ctx.fillStyle=c;for(var i=0;i<n;i++){ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,1+rnd()*2.2,0,6.29);ctx.fill()}}
-  function desenhaFundo(ctx,k,foto,layFoto,tul){
+  function desenhaFundo(ctx,k,foto,layFoto,tul,pais){
     if(k==='foto'&&foto){capa(ctx,foto);
       if(layFoto){var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(15,31,23,.15)');g.addColorStop(.35,'rgba(15,31,23,.45)');g.addColorStop(.5,'rgba(15,31,23,.82)');g.addColorStop(1,'rgba(15,31,23,.96)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+      else if(pais){var gp=ctx.createLinearGradient(0,0,0,H);gp.addColorStop(0,'rgba(10,18,14,.28)');gp.addColorStop(.45,'rgba(10,18,14,.55)');gp.addColorStop(1,'rgba(10,18,14,.62)');ctx.fillStyle=gp;ctx.fillRect(0,0,W,H)}
       else{ctx.fillStyle='rgba(15,31,23,.74)';ctx.fillRect(0,0,W,H)}return}
     if(k==='papel'){ctx.fillStyle='#F4EFE6';ctx.fillRect(0,0,W,H);pontos(ctx,'rgba(120,100,70,.07)',900);
       folha(ctx,W-60,120,260,520,.7,'rgba(96,198,146,.16)');folha(ctx,40,H-380,220,440,-.5,'rgba(44,133,99,.10)');return}
@@ -55,7 +58,7 @@
     var claro=!!(fd&&fd.claro);
     return Promise.all([fontes(),img(fotoSrc),img('assets/marca/'+(claro?'logo-verde2-reduzido':'logo-branco-reduzido')+'.png'),img(o.qr),fk==='floresta'?img('assets/tulipa-branca.png'):null]).then(function(r){
       var foto=r[1],logo=r[2],qrI=r[3];
-      desenhaFundo(ctx,foto?'foto':fk,foto,o.tipo==='foto',r[4]);
+      desenhaFundo(ctx,foto?'foto':fk,foto,o.tipo==='foto',r[4],!!(fd&&fd.pais));
       var cor=claro?'#1B3528':'#FFFFFF',acento=claro?'#2C8563':(fk==='salvia'||fk==='terracota')?'#F4EFE6':'#60C692',M=96;
       // rótulo
       ctx.textBaseline='alphabetic';
