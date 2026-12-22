@@ -242,3 +242,6 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 
 -- v101: culto em família com versículo em cada passo, tema, várias perguntas, lições práticas ("Para viver") e versículo na oração final
 -- campos novos em conteudo 'culto_familia'.dias[n]: confVerso, confRef, louvVerso, louvRef, tema, adultos, criancas, licoes, oraVerso, oraRef, faseTxt
+
+-- v103: mural rotativo editável (conteudo 'carrossel' {ocultos:[s-servir|s-pg|s-prog|s-saf|s-ajunt], extras:[{id,rotulo,titulo,texto,cor,img,acao,url,inicio,fim,ativo}]})
+-- pode_conteudo 'carrossel': avisos, enviar_aviso ou admin; storage site/carrossel/ (insert/update) para os mesmos

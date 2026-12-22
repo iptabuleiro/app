@@ -27,12 +27,16 @@ function tocar(){tocando=!tocando;document.getElementById('ppIcon').innerHTML=to
   clearInterval(ti);if(tocando){ti=setInterval(function(){prog=(prog+1)%100;document.getElementById('prog').style.width=prog+'%'},700)}}
 function proxima(){f=(f+1)%faixas.length;prog=0;document.getElementById('prog').style.width='0';document.getElementById('faixa').textContent=faixas[f][0];document.getElementById('faixaSub').textContent=faixas[f][1]+(tocando?'':' · pausado')}
 /* carrossel do mural */
-var tr=document.getElementById('trilho'),pts=document.getElementById('pontos'),n=tr.children.length,atual=0,timer=null,iniciado=false;
-for(var i=0;i<n;i++){(function(k){var b=document.createElement('button');b.setAttribute('aria-label','Aviso '+(k+1));b.onclick=function(){ir(k);reiniciar()};pts.appendChild(b)})(i)}
+var tr=document.getElementById('trilho'),pts=document.getElementById('pontos'),n=0,atual=0,timer=null,iniciado=false;
+// os quadros visíveis (o editor do mural rotativo pode esconder ou acrescentar quadros)
+function quadros(){return [].filter.call(tr.children,function(x){return !x.hidden&&x.style.display!=='none'})}
+function montarPontos(){pts.innerHTML='';n=quadros().length;for(var i=0;i<n;i++){(function(k){var b=document.createElement('button');b.setAttribute('aria-label','Aviso '+(k+1));b.onclick=function(){ir(k);reiniciar()};pts.appendChild(b)})(i)}pts.hidden=n<2}
+montarPontos();
+window.IPT_CARROSSEL_REFAZER=function(){montarPontos();tr.scrollLeft=0;marcar(0);if(iniciado)reiniciar()};
 function marcar(k){atual=k;[].forEach.call(pts.children,function(b,j){b.classList.toggle('on',j===k)})}
 function ir(k){tr.scrollTo({left:k*tr.clientWidth,behavior:'smooth'});marcar(k)}
 tr.addEventListener('scroll',function(){var k=Math.round(tr.scrollLeft/tr.clientWidth);if(k!==atual)marcar(k)},{passive:true});
-function reiniciar(){clearInterval(timer);timer=setInterval(function(){ir((atual+1)%n)},4500)}
+function reiniciar(){clearInterval(timer);if(n<2)return;timer=setInterval(function(){ir((atual+1)%n)},4500)}
 tr.addEventListener('pointerdown',reiniciar);
 function iniciarCarrossel(){if(iniciado)return;iniciado=true;marcar(0);reiniciar()}
 marcar(0);

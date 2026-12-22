@@ -9,7 +9,7 @@
   function admin(){return (window.IPT_TEM||function(){return false})('admin')}
   function tem(){return (window.IPT_TEM||function(){return false}).apply(null,arguments)}
   /* o que cada função vê na engrenagem (o admin vê tudo) */
-  var PERM={admAg:'agenda',admPr:'pregacoes',admAv:'enviar_aviso',admSv:'oficinas',admAtv:'atividades',admSr:'series',admPl:'musicas',admProg:'programacoes',admMt:'metricas',admVs:'versiculos',admCf:'musicas'};
+  var PERM={admAg:'agenda',admPr:'pregacoes',admAv:'enviar_aviso',admSv:'oficinas',admAtv:'atividades',admSr:'series',admPl:'musicas',admProg:'programacoes',admMt:'metricas',admVs:'versiculos',admCf:'musicas',admCr:'avisos'};
   function pode(k){return !!(window.IPT_PODE&&IPT_PODE(k))}
   function gearPode(){return admin()||Object.keys(PERM).some(function(id){return pode(PERM[id])})}
   function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
@@ -89,6 +89,7 @@
       '<button id="admPl"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>Player e músicas</b><small>Podcast do Spotify e playlist do YouTube</small></span></button>'+
       '<button id="admProg"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><b>Programações e álbuns</b><small>Marcar programação e ver os álbuns</small></span></button>'+
       '<button id="admMt"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Métricas de acesso</b><small>Quem usa, o que vê, lê e toca</small></span></button>'+
+      '<button id="admCr"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><circle cx="9" cy="20" r="1"/><circle cx="12" cy="20" r="1"/><circle cx="15" cy="20" r="1"/></svg></span><span><b>Mural rotativo</b><small>Quadros que passam na tela inicial</small></span></button>'+
       '<button id="admCf"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span><span><b>Culto em família</b><small>Músicas da semana com o link e o roteiro de cada dia</small></span></button>'+
       '<button id="admVs"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-2 5-4 6"/><path d="M14 7h4v4c0 3-2 5-4 6"/></svg></span><span><b>Versículos da semana</b><small>O versículo do dia de domingo a sábado</small></span></button>'+
       '<button id="admRv"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg></span><span><b>Revisar versículos</b><small>Ver e corrigir todos os textos bíblicos do app (NAA)</small></span></button>'+
@@ -97,7 +98,7 @@
     // organiza em grupos (as métricas ficam só no Painel)
     var mt=$('admMt');if(mt)mt.hidden=true;
     // organizado pelo lugar do app onde a coisa aparece, em ordem alfabética dentro de cada grupo
-    var GRUPOS=[['Início',['admAg','admCf','admVs'],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'],
+    var GRUPOS=[['Início',['admAg','admCf','admCr','admVs'],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'],
       ['Ouvir',['admPl','admPr','admSr'],'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
       ['Servir e crianças',['admAtv','admSv'],'<path d="M12 21V11"/><path d="M12 11C12 7 9 4 5 4c0 4 3 7 7 7z"/><path d="M12 13c0-3 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6z"/>'],
       ['Mural e avisos',['admProg'],'<path d="M4 5h16v11H8l-4 4z"/>'],
@@ -106,7 +107,7 @@
     var bus=document.createElement('div');bus.className='adm-busca';bus.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="O que você quer editar?" aria-label="Buscar">';
     mn.parentNode.insertBefore(bus,mn);
     if(tem('admin','pastor','revisao')&&window.abrirRevisao){var rv=document.createElement('button');rv.type='button';rv.className='adm-painel adm-rev';rv.innerHTML='<span><b>Revisão da semana</b><small>Toda quarta: o que conferir no app, na gestão e no pastoreio</small></span><i>›</i>';rv.onclick=function(){fecharSheet();setTimeout(abrirRevisao,380)};bus.parentNode.insertBefore(rv,bus)}
-    var nomes={admTxt:'Textos, imagens e links'},subs={admTxt:'Toque em qualquer parte da tela para trocar',admCf:'Músicas e roteiro da semana',admPl:'Podcast e playlist do YouTube',admSr:'Pastas, capas e mensagens',admAtv:'Arquivos de 2 a 5 e de 6 a 11 anos',admSv:'Oficinas, sábados e inscrições',admAv:'Aviso direto no celular',admProg:'Programações e álbuns de fotos',admMud:'Ver e desfazer edições',admRv:'Corrigir textos bíblicos (NAA)'};
+    var nomes={admTxt:'Textos, imagens e links'},subs={admTxt:'Toque em qualquer parte da tela para trocar',admCf:'Músicas e roteiro da semana',admCr:'Quadros da tela inicial, fixos e temporários',admPl:'Podcast e playlist do YouTube',admSr:'Pastas, capas e mensagens',admAtv:'Arquivos de 2 a 5 e de 6 a 11 anos',admSv:'Oficinas, sábados e inscrições',admAv:'Aviso direto no celular',admProg:'Programações e álbuns de fotos',admMud:'Ver e desfazer edições',admRv:'Corrigir textos bíblicos (NAA)'};
     GRUPOS.forEach(function(g){var bs=g[1].map(function(id){return $(id)}).filter(Boolean);if(!bs.length)return;
       bs.sort(function(a,b){return a.querySelector('b').textContent.localeCompare(b.querySelector('b').textContent,'pt')});
       var h=document.createElement('p');h.className='adm-gr';h.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+g[2]+'</svg>'+g[0];mn.appendChild(h);
@@ -120,7 +121,7 @@
     var av=$('admAv');if(av){av.hidden=true;av.dataset.semAcesso=1}
     $('admTxt').onclick=function(){fecharSheet();setTimeout(modo,350)};
     function depois(f){return function(){fecharSheet();setTimeout(f,380)}}
-    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admCf').onclick=depois(cultoEd);$('admRv').onclick=depois(revisarVersos);
+    $('admAg').onclick=depois(agendaEd);$('admPr').onclick=depois(pregEd);$('admMud').onclick=depois(mudancas);$('admPl').onclick=depois(playerEd);$('admSr').onclick=depois(seriesEd);$('admAtv').onclick=depois(atividadesEd);$('admSv').onclick=depois(servirEd);$('admAv').onclick=depois(avisoEd);$('admVs').onclick=depois(versSemana);$('admCf').onclick=depois(cultoEd);$('admCr').onclick=depois(function(){if(window.abrirCarrosselEd)abrirCarrosselEd()});$('admRv').onclick=depois(revisarVersos);
     $('admProg').onclick=function(){fecharSheet();mostrar('mural');muAba('prog')};
     $('admMt').onclick=function(){fecharSheet();mostrar('lider');setTimeout(function(){var b=[].filter.call(document.querySelectorAll('.pa-card'),function(x){return /Métricas/.test(x.textContent)})[0];if(b)b.click()},700)};
     abrirSheet('sh-adm');
