@@ -74,10 +74,10 @@
       '<div class="cs-bar" style="display:flex;gap:8px"><button class="bt-p" id="prgSalvar">Salvar</button>'+(novo?'':'<button class="bt-s" id="prgApagar" style="color:var(--tijolo)">Apagar</button>')+'</div></div>';
     $('prgSalvar').onclick=function(){var t=$('pgT').value.trim(),d=window.isoDe?isoDe($('pgD').value):$('pgD').value;if(!t){toast('Escreva o nome');return}if(!d){toast('Confira a data');return}
       var x={titulo:t,data:d,hora:$('pgH').value.trim()||null,local:$('pgL').value.trim()||null,descricao:$('pgX').value.trim()||null};
-      (p.id?sb.from('programacoes').update(x).eq('id',p.id):sb.from('programacoes').insert(x)).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos salvar.');return}toast(novo?'Programação marcada · álbum criado':'Programação salva');fecharSheet();carregar()})};
+      (p.id?sb.from('programacoes').update(x).eq('id',p.id):sb.from('programacoes').insert(x)).then(function(r){if(r.error){console.error(r.error);toast('Não conseguimos salvar.');return}toast(novo?'Programação marcada · álbum criado':'Programação salva');fecharSheet();carregar();document.dispatchEvent(new Event('ipt-prog'))})};
     if($('prgApagar'))$('prgApagar').onclick=function(){if(!confirm('Apagar esta programação e todo o álbum? Não dá para desfazer.'))return;
       sb.from('album_midias').select('caminho').eq('programacao_id',p.id).then(function(m){var cs=(m.data||[]).map(function(x){return x.caminho});
-        (cs.length?sb.storage.from('album').remove(cs):Promise.resolve()).then(function(){return sb.from('programacoes').delete().eq('id',p.id)}).then(function(r){if(r&&r.error){toast('Não conseguimos apagar.');return}fecharSheet();carregar()})})};
+        (cs.length?sb.storage.from('album').remove(cs):Promise.resolve()).then(function(){return sb.from('programacoes').delete().eq('id',p.id)}).then(function(r){if(r&&r.error){toast('Não conseguimos apagar.');return}fecharSheet();carregar();document.dispatchEvent(new Event('ipt-prog'))})})};
     abrirSheet('sh-prog');
   }
 

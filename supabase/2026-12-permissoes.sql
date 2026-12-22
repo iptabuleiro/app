@@ -247,3 +247,5 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- pode_conteudo 'carrossel': avisos, enviar_aviso ou admin; storage site/carrossel/ (insert/update) para os mesmos
 
 -- v105: album.js usa ids prgSalvar/prgApagar (antes pgSalvar, que colidia com o botão Salvar do editor de páginas)
+-- v106: programações futuras (programacoes.data >= ontem) entram sozinhas no mural rotativo; esconder com ocultos 'prog:<id>'
+-- v106: ordem única do mural rotativo em conteudo.carrossel.ordem (x:<id> | prog:<id> | s-servir...), setas no editor
