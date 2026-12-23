@@ -42,7 +42,17 @@
       el.innerHTML='<div class="mt-kpi"><div><small>Marcaram que fizeram</small><b>'+(fiz.length+(sem&&sem.dias_fizemos?1:0))+'</b></div><div><small>Abriram (com conta)</small><b>'+com.length+'</b></div><div><small>Aparelhos sem login</small><b>'+(sem?sem.aparelhos:0)+'</b></div></div>'+
         '<div class="mt-box"><h4>Marcaram "Fizemos o culto"</h4>'+(fiz.length?fiz.map(linha).join(''):'<p class="ld-obs" style="margin:0">Ninguém com conta neste período.</p>')+(sem&&sem.dias_fizemos?'<p class="ld-obs" style="margin:8px 0 0">E também aparelho sem login, em '+e(sem.quando)+'.</p>':'')+'</div>'+
         (so.length?'<div class="mt-box"><h4>Abriram, mas não marcaram</h4>'+so.map(linha).join('')+'</div>':'')+
-        '<p class="ld-obs" style="margin-top:10px">Muitas famílias fazem o culto sem tocar no botão, e numa casa costuma abrir um aparelho só. Os números mostram o mínimo.</p>'})}
+        '<div class="mt-box" id="cfRel"><h4>Como foi e sugestões</h4><p class="ld-obs" style="margin:0">Carregando…</p></div>'+
+        '<p class="ld-obs" style="margin-top:10px">Muitas famílias fazem o culto sem tocar no botão, e numa casa costuma abrir um aparelho só. Os números mostram o mínimo.</p>';
+      relatos()})}
+  function relatos(){var desde=new Date();desde.setHours(0,0,0,0);desde.setDate(desde.getDate()-(CF.dias-1));
+    sb.from('culto_relatos').select('id,user_id,nome,tipo,texto,ref,criado_em').gte('criado_em',desde.toISOString()).order('criado_em',{ascending:false}).limit(200).then(function(r){var box=$('cfRel');if(!box)return;
+      if(r.error){box.innerHTML='<h4>Como foi e sugestões</h4><p class="ld-obs" style="margin:0">Não conseguimos carregar.</p>';return}
+      var L=r.data||[];if(!L.length){box.innerHTML='<h4>Como foi e sugestões</h4><p class="ld-obs" style="margin:0">Ninguém escreveu neste período. Quem termina o culto pode contar como foi ou deixar uma sugestão.</p>';return}
+      var ids=L.map(function(x){return x.user_id}).filter(Boolean);
+      (ids.length?sb.from('perfis').select('id,nome').in('id',ids):Promise.resolve({data:[]})).then(function(q){var nm={};(q.data||[]).forEach(function(x){nm[x.id]=x.nome});
+        box.innerHTML='<h4>Como foi e sugestões ('+L.length+')</h4>'+L.map(function(x){var quem=x.nome||nm[x.user_id]||'Sem nome';
+          return '<div class="mt-p" style="display:block"><small>'+(x.tipo==='sugestao'?'Sugestão':'Como foi')+' · '+e(quem)+' · '+hora(x.criado_em)+'</small><p style="margin:4px 0 0;color:var(--v3);white-space:pre-wrap">'+e(x.texto)+'</p>'+(x.ref?'<small>'+e(x.ref)+'</small>':'')+'</div>'}).join('')})})}
   var M={dias:7,ev:[],perfis:{},pessoas:[]};
   function montar(){
     var a=aba('metricas','Visão geral'),b=aba('mpessoas','Pessoas'),cf=aba('mculto','Culto em família');if(!a)return;
