@@ -2,6 +2,12 @@
    Membros (liberados pelo Conselho) enviam fotos (reduzidas no aparelho) e vídeos de até 50 MB. Link próprio: #album/ID */
 (function(){
   var sb=window.IPT_DB;
+  /* como chegar: o Local vira botões do Google Maps e do Waze (Maceió, se a cidade não foi escrita) */
+  var PINO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  function comoChegar(l){l=(l||'').trim();if(!l)return '';
+    var gm,wz;if(/^https:\/\//.test(l)){gm=l;wz=''}else{var q=/macei|alagoas|\bAL\b/.test(l)?l:l+', Maceió - AL';gm='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);wz='https://waze.com/ul?q='+encodeURIComponent(q)+'&navigate=yes'}
+    return '<div class="al-rota"><a href="'+e(gm)+'" target="_blank" rel="noopener">'+PINO+'Google Maps</a>'+(wz?'<a class="wz" href="'+e(wz)+'" target="_blank" rel="noopener">'+PINO+'Waze</a>':'')+'</div>'}
+  (function(){var c=document.createElement('style');c.textContent='.al-rota{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.al-rota a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:var(--v2);color:#fff;font-weight:600;text-decoration:none}.al-rota a.wz{background:#fff;color:var(--v2);box-shadow:inset 0 0 0 1.5px var(--v2)}.al-rota a:only-child{grid-column:1/-1}';document.head.appendChild(c)})();
   var $=function(id){return document.getElementById(id)};
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function A(){return window.IPT_AUTH||{}}
@@ -68,7 +74,7 @@
     var s=sheet('sh-prog','Programação'),c=s.querySelector('.cs-corpo');s.querySelector('h2').textContent=novo?'Marcar programação':'Editar programação';
     c.innerHTML='<div class="ld-form"><div class="grupo"><label for="pgT">Nome</label><input class="campo" id="pgT" value="'+e(p.titulo)+'" placeholder="Ex.: Ajuntamento 2027, Culto de Natal"></div>'+
       '<div class="cad-2"><div class="grupo"><label for="pgD">Data</label><input class="campo cdata" id="pgD" inputmode="numeric" maxlength="10" value="'+(window.deIso?deIso(p.data):p.data)+'"></div><div class="grupo"><label for="pgH">Horário</label><input class="campo" id="pgH" value="'+e(p.hora||'')+'" placeholder="19h30"></div></div>'+
-      '<div class="grupo"><label for="pgL">Local</label><input class="campo" id="pgL" value="'+e(p.local||'')+'"></div>'+
+      '<div class="grupo"><label for="pgL">Local</label><input class="campo" id="pgL" value="'+e(p.local||'')+'"><small style="display:block;margin-top:5px;color:var(--t2)">Com o nome do lugar ou o endereço, o álbum mostra os botões do Google Maps e do Waze.</small></div>'+
       '<div class="grupo"><label for="pgX">Descrição</label><textarea class="msg curto" id="pgX">'+e(p.descricao||'')+'</textarea></div>'+
       '<p class="ld-obs">O álbum é criado junto. Os membros já podem enviar fotos e vídeos.</p>'+
       '<div class="cs-bar" style="display:flex;gap:8px"><button class="bt-p" id="prgSalvar">Salvar</button>'+(novo?'':'<button class="bt-s" id="prgApagar" style="color:var(--tijolo)">Apagar</button>')+'</div></div>';
@@ -88,7 +94,7 @@
     if(!p){sb.from('programacoes').select('*').eq('id',id).maybeSingle().then(function(r){if(!r.data){toast('Programação não encontrada');return}P.lista.push(r.data);abrirAlbum(id)});return}
     AL.p=p;var s=sheet('sh-album','Álbum');s.querySelector('h2').textContent=p.titulo;
     var d=dia(p.data);
-    s.querySelector('.cs-corpo').innerHTML='<p class="sub" style="color:var(--t2)">'+d.s+', '+d.d+' de '+d.m+[p.hora,p.local].filter(Boolean).map(function(x){return ' · '+e(x)}).join('')+'</p>'+(p.descricao?'<p style="margin-top:8px">'+e(p.descricao)+'</p>':'')+
+    s.querySelector('.cs-corpo').innerHTML='<p class="sub" style="color:var(--t2)">'+d.s+', '+d.d+' de '+d.m+[p.hora,p.local].filter(Boolean).map(function(x){return ' · '+e(x)}).join('')+'</p>'+(p.descricao?'<p style="margin-top:8px">'+e(p.descricao)+'</p>':'')+comoChegar(p.local)+
       ((p.criado_por&&p.criado_por===eu())||editaTodas()?'<button class="link-termo" id="alEditar" style="margin-top:6px">Editar programação</button>':'')+'<div id="alCorpo"></div>';
     if($('alEditar'))$('alEditar').onclick=function(){editar(p)};
     abrirSheet('sh-album');
