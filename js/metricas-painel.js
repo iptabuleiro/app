@@ -78,8 +78,8 @@
     var desde=new Date();desde.setHours(0,0,0,0);desde.setDate(desde.getDate()-(M.dias-1));
     Promise.all([todosAcessos(desde),sb.from('perfis').select('id,nome,email,papel'),sb.from('metricas_ignorar').select('aparelho')]).then(function(r){
       if(r[0].error){$('mtGeral').innerHTML='<p class="ld-vazio">Não conseguimos carregar as métricas.</p>';return}
-      // o administrador geral e os aparelhos dele não contam
-      var ign={};(r[2].data||[]).forEach(function(x){ign[x.aparelho]=1});var adm={};(r[1].data||[]).forEach(function(p){if(p.papel==='admin')adm[p.id]=1});
+      // só o Bruno (conta da IPT e conta pessoal) e os aparelhos dele não contam
+      var ign={};(r[2].data||[]).forEach(function(x){ign[x.aparelho]=1});var adm={'a8679a8e-7eae-452b-9640-db47ef59caf6':1,'3958ce10-67fe-4bb1-b0da-b6a49286622d':1}; // só as contas do Bruno ficam fora
       r[0].data=(r[0].data||[]).filter(function(x){return !ign[x.aparelho]&&!adm[x.user_id]});
       M.ev=(r[0].data||[]).sort(function(a,b){return a.criado_em<b.criado_em?-1:1});M.perfis={};(r[1].data||[]).forEach(function(p){M.perfis[p.id]=p});agrupar();geral();lista()});
   }
