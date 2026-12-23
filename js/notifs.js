@@ -23,7 +23,7 @@
   css.textContent='.ib.nt-sino{position:relative}.ib.nt-sino svg{width:24px;height:24px}.nt-num{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#C8453B;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--papel,#F4EFE6)}'+
     '#sh-notifs .nt-it{display:flex;gap:12px;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sombra)}#sh-notifs .nt-it i{flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:transparent}#sh-notifs .nt-it.novo i{background:#C8453B}'+
     '#sh-notifs .nt-it b{display:block;color:var(--v3);font-size:15.5px}#sh-notifs .nt-it.lida b{font-weight:600;color:var(--t2)}#sh-notifs .nt-it span{flex:1;min-width:0}#sh-notifs .nt-it p{margin:2px 0 4px;color:var(--t2);font-size:14px;line-height:1.4}#sh-notifs .nt-it small{color:var(--t2);font-size:12px}'+
-    '#sh-notifs .nt-topo{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}#sh-notifs .nt-topo button{background:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0}#sh-notifs .nt-sub{margin:14px 2px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:600}';
+    '#sh-notifs .nt-topo{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}#sh-notifs .nt-topo button{background:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0}@keyframes ntPulso{0%,100%{box-shadow:0 0 0 0 rgba(96,198,146,0)}20%,60%{box-shadow:0 0 0 4px rgba(96,198,146,.9)}}.nt-destaque{animation:ntPulso 1.6s ease 2;border-radius:16px}#sh-notifs .nt-sub{margin:14px 2px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:600}';
   document.head.appendChild(css);
 
   var I_SINO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
@@ -36,12 +36,30 @@
     try{caches.open('ipt-badge').then(function(c){c.put('n',new Response(String(n)))})}catch(x){}}
   function quando(t){var d=new Date(t),h=new Date(),dif=(h-d)/6e4;if(dif<60)return Math.max(1,Math.round(dif))+' min';if(dif<1440&&d.getDate()===h.getDate())return 'hoje, '+d.getHours()+'h'+('0'+d.getMinutes()).slice(-2);
     var ont=new Date(h);ont.setDate(h.getDate()-1);if(d.toDateString()===ont.toDateString())return 'ontem, '+d.getHours()+'h'+('0'+d.getMinutes()).slice(-2);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
-  function ir(n){marcar(n.chave);fecharSheet();var k=rota(n);
-    setTimeout(function(){
-      if(/^https?:/.test(n.url||'')){window.open(n.url,'_blank');return}
-      if(k&&window.IPT_PAINEL){mostrar('lider');setTimeout(function(){IPT_PAINEL.abrir(k)},120);return}
-      var h=(n.url||'').replace(/^\.\//,'').replace(/^#/,'').split('?')[0];if(!h){mostrar('inicio');return}
-      var v=h.split('/')[0];if(typeof mostrar==='function'&&document.getElementById('v-'+v)){mostrar(v);var sub=h.split('/')[1];if(sub){if(v==='servir'&&window.aba)aba(sub);if(v==='mural'&&window.muAba)muAba(sub);if(v==='quem'&&window.qsAba)qsAba(sub)}}else location.hash=h},380)}
+  /* leva a pessoa até o que a notificação anuncia e destaca o lugar na tela */
+  function destaque(el){if(!el)return false;var c=el.closest('.mu-item,.card,.cartao,article,.verso,.pg-card,li')||el;
+    c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('nt-destaque');void c.offsetWidth;c.classList.add('nt-destaque');setTimeout(function(){c.classList.remove('nt-destaque')},3200);return true}
+  function acharTexto(raiz,t){if(!raiz||!t)return null;t=t.trim().toLowerCase();var els=raiz.querySelectorAll('b,h3,h2,strong,.tit');for(var i=0;i<els.length;i++){if(els[i].offsetParent!==null&&els[i].textContent.trim().toLowerCase()===t)return els[i]}return null}
+  function irHash(h){if(location.hash==='#'+h){try{dispatchEvent(new HashChangeEvent('hashchange'))}catch(x){}}else location.hash=h}
+  function irPara(n){var url=n.url||'',k=rota(n),ch=n.chave||'';
+    if(/^https?:/.test(url)){window.open(url,'_blank');return}
+    if(k&&window.IPT_PAINEL){mostrar('lider');setTimeout(function(){IPT_PAINEL.abrir(k)},120);return}
+    var h=url.replace(/^\.\//,'').replace(/^#/,'').split('?')[0],v=h.split('/')[0];
+    // avisos: abre o Mural na aba Avisos e mostra o aviso
+    if(/^(aviso|saf|culto|lembcad)/.test(ch)&&(!v||v==='inicio'||v==='mural')){mostrar('mural');if(window.muAba)muAba('avisos');
+      var tenta=0;(function procura(){var el=acharTexto(document.getElementById('mu-avisos'),n.titulo);if(el)return destaque(el);if(++tenta<8)setTimeout(procura,250)})();return}
+    // versículo do dia: Início, no cartão do versículo
+    if(/^vd/.test(ch)){mostrar('inicio');setTimeout(function(){destaque(document.querySelector('#v-inicio .verso'))},350);return}
+    if(!h){mostrar('inicio');return}
+    if(typeof mostrar==='function'&&document.getElementById('v-'+v)){mostrar(v);var sub=h.split('/')[1];if(sub){if(v==='servir'&&window.aba)aba(sub);if(v==='mural'&&window.muAba)muAba(sub);if(v==='quem'&&window.qsAba)qsAba(sub)}
+      setTimeout(function(){destaque(acharTexto(document.getElementById('v-'+v),n.titulo))},450)}
+    else irHash(h)}
+  function ir(n){marcar(n.chave);fecharSheet();setTimeout(function(){irPara(n)},380)}
+  // tocou na notificação do celular com o app já aberto: o service worker avisa aqui
+  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(ev){var d=ev.data||{};if(d.ipt!=='abrir')return;
+    var n=LISTA.filter(function(x){return x.chave===d.chave})[0]||{chave:d.chave,titulo:d.titulo,url:d.url};if(n.chave)marcar(n.chave);
+    if(document.querySelector('.sheet.on'))fecharSheet();setTimeout(function(){if(/^https?:/.test(n.url||''))irHash('abrir='+encodeURIComponent(n.url));else irPara(n)},300)});
+  window.IPT_NOTIF_IR=irPara;
   function desenhar(){var c=document.getElementById('ntLista');if(!c)return;
     var nv=LISTA.filter(function(n){return !lida(n)}),vl=LISTA.filter(function(n){return lida(n)}).slice(0,15);
     function item(n,novo){return '<button type="button" class="nt-it '+(novo?'novo':'lida')+'" data-c="'+e(n.chave)+'"><i></i><span><b>'+e(n.titulo)+'</b>'+(n.corpo?'<p>'+e(n.corpo)+'</p>':'')+'<small>'+(n.tipo==='lideranca'?'Liderança · ':'')+quando(n.criado_em)+'</small></span></button>'}
@@ -56,10 +74,12 @@
     desenhar();abrirSheet('sh-notifs');carregar()}
   function carregar(){var sb=window.IPT_DB;if(!sb)return Promise.resolve();
     return sb.from('notificacoes').select('chave,tipo,titulo,corpo,url,criado_em').not('chave','like','lid:teste:%').not('chave','like','teste-%').gt('criado_em',new Date(Date.now()-30*864e5).toISOString()).order('criado_em',{ascending:false}).limit(60)
-      .then(function(r){if(r.error)return;LISTA=r.data||[];avisar();desenhar()})}
+      .then(function(r){if(r.error)return;LISTA=r.data||[];avisar();desenhar();
+        if(window.__ntAbrir){var n=LISTA.filter(function(x){return x.chave===window.__ntAbrir})[0];window.__ntAbrir=null;
+          if(n&&/^(aviso|saf|culto|lembcad|vd)/.test(n.chave)&&!/^https?:/.test(n.url||''))setTimeout(function(){irPara(n)},400)}})}
   window.IPT_NOTIF_ABRIR=abrir;
   // aberto por uma notificação do celular (?nl=chave): marca como lida e limpa o endereço
-  (function(){try{var q=new URLSearchParams(location.search),c=q.get('nl');if(c){var l=lidas();if(l.indexOf(c)<0){l.unshift(c);guardar(l)}q.delete('nl');var s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}}catch(x){}})();
+  (function(){try{var q=new URLSearchParams(location.search),c=q.get('nl');if(c){window.__ntAbrir=c;var l=lidas();if(l.indexOf(c)<0){l.unshift(c);guardar(l)}q.delete('nl');var s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}}catch(x){}})();
   sino();setTimeout(carregar,1200);setInterval(function(){if(!document.hidden)carregar()},120000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)carregar()});
   // depois do login, recarrega (a liderança passa a ver os avisos dela)

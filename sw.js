@@ -1,4 +1,4 @@
-const V='ipt-v109';
+const V='ipt-v110';
 const BASE=['js/obra.js','js/ficha.js','js/rol-fotos.js','js/permissoes.js','js/diaconia.js','js/dons.js','js/escalas.js','js/sociedades.js','js/servicos.js','js/cadastro.js','js/partilha.js','assets/marca/logo-branco-reduzido.png','assets/saf-fundo.jpg','assets/render-grande.jpg','assets/saf-reuniao-oracao.jpg','assets/marca/logo-verde2-reduzido.png','js/qs-lideranca.js','js/oracao.js','js/ajuntamento.js','js/ipb.js','js/conversa.js','js/lembrete-cadastro.js','js/revisao.js','js/saf.js','js/pg-semana.js','js/abrir-link.js','js/rol-pendentes.js','js/notifs-painel.js','js/carrossel.js','js/biblioteca.js','js/servir-visao.js','js/paginas.js','js/pg.js','data/apmt-2025-2026.json','js/notifs.js','js/lideranca-avisos.js','./','index.html','css/app.css','js/app.js','js/api.js','js/auth.js','js/painel.js','js/pdf.js','js/conselho.js','js/presbiterio.js','js/ofertas.js','js/album.js','js/pregacoes.js','js/player.js','js/lancar.js','js/metricas.js','js/metricas-painel.js','js/admin.js','js/compartilhar.js','assets/doc/logo-cores-horizontal.jpg','assets/doc/logo-cores-reduzido.jpg','assets/doc/logo-ipb.jpg','js/areas.js','js/escolhas.js','js/reflexoes.js','js/servir-dados.js','js/calendario.js','js/push.js','js/chegar.js','js/config.js','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
@@ -25,7 +25,7 @@ self.addEventListener('notificationclick',e=>{
   // link de fora do app (mapa, Meet): no iPhone o app abre no lugar dele, então o app mostra um botão para abrir
   if(!alvo.startsWith(self.registration.scope))alvo=self.registration.scope+'#abrir='+encodeURIComponent(alvo);
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{
-    for(const w of ws){if(w.url.startsWith(self.registration.scope)&&'focus' in w){w.navigate?w.navigate(alvo).catch(()=>{}):0;return w.focus()}}
+    for(const w of ws){if(w.url.startsWith(self.registration.scope)&&'focus' in w){w.postMessage({ipt:'abrir',chave:ch||'',titulo:e.notification.title||'',url:(e.notification.data&&e.notification.data.url)||''});return w.focus()}}
     return self.clients.openWindow(alvo);
   }));
 });

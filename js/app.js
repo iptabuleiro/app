@@ -761,10 +761,17 @@ document.getElementById('cFoto').addEventListener('change',function(e){var f=e.t
   function encaixa(){var vv=window.visualViewport;if(!vv||window.innerWidth>=480){nav.style.transform='';return}
     var teclado=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     var falta=Math.round(vv.height+vv.offsetTop-window.innerHeight);
+    // iPhone com o app instalado: às vezes a tela inteira "encolhe" (a visível também), e a barra fica no meio.
+    // Aprende a diferença normal entre a tela do aparelho e a do app; se crescer, desce a barra o que falta.
+    if(navigator.standalone===true&&!teclado){var alt=window.innerHeight>window.innerWidth?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),dif=alt-window.innerHeight;
+      var bk=window.innerHeight>window.innerWidth?'p':'l';encaixa.base=encaixa.base||{};if(encaixa.base[bk]==null||dif<encaixa.base[bk])encaixa.base[bk]=dif;
+      var a2=dif-encaixa.base[bk];if(a2>40&&a2>falta)falta=a2}
     nav.style.transform=(!teclado&&falta>2)?'translateY('+falta+'px)':''}
   window.IPT_ENCAIXA_NAV=encaixa;
   if(window.visualViewport){visualViewport.addEventListener('resize',encaixa);visualViewport.addEventListener('scroll',encaixa)}
-  document.addEventListener('focusout',function(){setTimeout(function(){window.scrollTo(window.scrollX,window.scrollY);ajeita();encaixa()},120);setTimeout(encaixa,450)});
+  function refaz(){var m=document.querySelector('meta[name=viewport]');if(m){var c=m.content;m.content=c+',maximum-scale=1';setTimeout(function(){m.content=c},60)}window.scrollBy(0,1);window.scrollBy(0,-1)}
+  document.addEventListener('focusout',function(){setTimeout(function(){if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))refaz();window.scrollTo(window.scrollX,window.scrollY);ajeita();encaixa()},120);setTimeout(encaixa,450)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){refaz();encaixa()},300)});
   window.addEventListener('pageshow',encaixa);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(encaixa,200)});
   setInterval(function(){if(!document.hidden)encaixa()},1500);
   var tr=null;window.addEventListener('scroll',function(){clearTimeout(tr);tr=setTimeout(function(){var r=nav.getBoundingClientRect(),h=window.innerHeight;if(window.innerWidth<480&&Math.abs(r.bottom-h)>2&&!document.querySelector('.sheet.on'))ajeita()},180)},{passive:true});

@@ -259,7 +259,7 @@
       if(l.querySelector('[data-aviso="'+a.id+'"]'))return;
       var d=document.createElement('div');d.className='mu-item';d.dataset.aviso=a.id;
       d.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><small>Aviso</small><b></b><span></span></div>';
-      d.querySelector('b').textContent=a.titulo;d.querySelector('div span').textContent=a.texto||'';l.insertBefore(d,l.firstChild);
+      d.querySelector('b').textContent=a.titulo;d.querySelector(':scope > div > span').textContent=a.texto||'';l.insertBefore(d,l.firstChild);
     });
   };
   sb.from('avisos').select('*').eq('ativo',true).order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data&&r.data.length)muralExtras(r.data)});
