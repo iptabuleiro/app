@@ -21,7 +21,7 @@
   var PROGS=[];var DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   // depois do evento, o quadro fica uma semana chamando para as fotos
   function ontem(){var d=new Date();d.setDate(d.getDate()-7);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-  function progQuadros(){var h=hoje(),o=ontem();return PROGS.filter(function(p){return p.data>=o}).sort(function(a,b){var pa=a.data<h,pb=b.data<h;if(pa!==pb)return pa?1:-1;return a.data<b.data?(pa?1:-1):(pa?-1:1)}).map(function(p){
+  function progQuadros(){var h=hoje(),o=ontem();var mb=window.IPT_AUTH&&IPT_AUTH.perfil&&IPT_AUTH.perfil.papel&&IPT_AUTH.perfil.papel!=='pendente';return PROGS.filter(function(p){return p.data>=o&&(mb||p.data>=h)}).sort(function(a,b){var pa=a.data<h,pb=b.data<h;if(pa!==pb)return pa?1:-1;return a.data<b.data?(pa?1:-1):(pa?-1:1)}).map(function(p){
     var dt=new Date(p.data+'T12:00:00'),passou=p.data<h,dia=p.data===h?'Hoje':DS[dt.getDay()]+', '+dm(p.data);
     return {k:'prog:'+p.id,rotulo:passou?'Confira as fotos':'Programação',titulo:p.titulo,texto:passou?'Veja como foi e envie as suas fotos também.':[dia,p.hora,p.local].filter(Boolean).join(' · '),cor:'verde',img:'',arte:(passou?p.depois:p.capa)||p.capa||'',acao:'album',prog:p.id,data:p.data,hora:p.hora,passou:passou}})}
   /* todos os quadros na ordem escolhida (CFG.ordem); os novos entram na frente */
@@ -66,6 +66,8 @@
   // primeiro o que já veio no conteúdo, depois a versão do banco
   setTimeout(function(){var C=window.IPT_CONTEUDO;if(C&&C.carrossel){CFG=C.carrossel;CFG.ocultos=CFG.ocultos||[];CFG.extras=CFG.extras||[];aplicar()}carregar();carregarProgs()},400);
   setInterval(carregarProgs,10*60000);
+  // quando o login termina de carregar, busca de novo (membros veem as programações só para membros e o "Confira as fotos")
+  (function(){var n=0,t=setInterval(function(){if((window.IPT_AUTH&&IPT_AUTH.perfil)||++n>20){clearInterval(t);if(n<=20)carregarProgs()}},1000)})();
   // quando alguém marca ou apaga uma programação, o mural da frente acompanha
   document.addEventListener('ipt-prog',function(){setTimeout(carregarProgs,800)});
   setInterval(function(){var d=hoje();if(d!==aplicar.dia){aplicar.dia=d;aplicar()}},60000);aplicar.dia=hoje();

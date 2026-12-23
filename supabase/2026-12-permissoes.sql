@@ -250,3 +250,4 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v106: programações futuras (programacoes.data >= ontem) entram sozinhas no mural rotativo; esconder com ocultos 'prog:<id>'
 -- v106: ordem única do mural rotativo em conteudo.carrossel.ordem (x:<id> | prog:<id> | s-servir...), setas no editor
 -- v111: rpc culto_familia_painel(p_dias) security definer, só para pode('metricas'); aba Métricas › Culto em família
+-- v112: programacoes.publico (default true); prog_ver = publico or e_membro() or autor; notif_programacao manda para membros quando publico=false; trigger notif_programacao_publico ajusta notificações já enviadas; nascimento da Olívia (f8ed17d9) = só membros
