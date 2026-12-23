@@ -27,10 +27,27 @@
     if(!sec){sec=document.createElement('section');sec.className='ld-painel';sec.id='ld-'+chave;sec.hidden=true;$('ld-avisos').insertAdjacentElement('afterend',sec)}
     return {bt:bt,sec:sec};
   }
+  /* quem abriu e quem marcou "Fizemos o culto" no Culto em família */
+  var CF={dias:30};
+  function culto(sec){
+    sec.innerHTML='<div class="mt-per" id="cfPer">'+[[7,'7 dias'],[30,'30 dias'],[90,'90 dias']].map(function(x){return '<button data-d="'+x[0]+'"'+(x[0]===CF.dias?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div><div id="cfLista"><p class="ld-vazio">Carregando…</p></div>';
+    sec.querySelectorAll('#cfPer button').forEach(function(x){x.onclick=function(){CF.dias=+x.dataset.d;culto(sec)}});
+    sb.rpc('culto_familia_painel',{p_dias:CF.dias}).then(function(r){var el=$('cfLista');if(!el)return;
+      if(r.error){el.innerHTML='<p class="ld-vazio">Não conseguimos carregar. Tente de novo.</p>';return}
+      var L=r.data||[],com=L.filter(function(x){return x.conta}),sem=L.filter(function(x){return !x.conta})[0];
+      com.sort(function(x,y){return (y.dias_fizemos-x.dias_fizemos)||(y.dias_abriu-x.dias_abriu)||(x.nome<y.nome?-1:1)});
+      var fiz=com.filter(function(x){return x.dias_fizemos>0}),so=com.filter(function(x){return !x.dias_fizemos});
+      function dm(d){var p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]:''}
+      function linha(x){return '<div class="mt-p"><span><b>'+e(x.nome)+'</b><small>'+(x.dias_fizemos?'Marcou "Fizemos o culto": '+e(x.quando):'Abriu em '+x.dias_abriu+(x.dias_abriu===1?' dia':' dias'))+' · última vez '+dm(x.ultimo)+'</small></span>'+(x.dias_fizemos?'<span class="tag">'+x.dias_fizemos+'×</span>':'')+'</div>'}
+      el.innerHTML='<div class="mt-kpi"><div><small>Marcaram que fizeram</small><b>'+(fiz.length+(sem&&sem.dias_fizemos?1:0))+'</b></div><div><small>Abriram (com conta)</small><b>'+com.length+'</b></div><div><small>Aparelhos sem login</small><b>'+(sem?sem.aparelhos:0)+'</b></div></div>'+
+        '<div class="mt-box"><h4>Marcaram "Fizemos o culto"</h4>'+(fiz.length?fiz.map(linha).join(''):'<p class="ld-obs" style="margin:0">Ninguém com conta neste período.</p>')+(sem&&sem.dias_fizemos?'<p class="ld-obs" style="margin:8px 0 0">E também aparelho sem login, em '+e(sem.quando)+'.</p>':'')+'</div>'+
+        (so.length?'<div class="mt-box"><h4>Abriram, mas não marcaram</h4>'+so.map(linha).join('')+'</div>':'')+
+        '<p class="ld-obs" style="margin-top:10px">Muitas famílias fazem o culto sem tocar no botão, e numa casa costuma abrir um aparelho só. Os números mostram o mínimo.</p>'})}
   var M={dias:7,ev:[],perfis:{},pessoas:[]};
   function montar(){
-    var a=aba('metricas','Visão geral'),b=aba('mpessoas','Pessoas');if(!a)return;
-    var ok=(window.IPT_PODE||function(){return false})('metricas');a.bt.hidden=b.bt.hidden=!ok;if(!ok)return;
+    var a=aba('metricas','Visão geral'),b=aba('mpessoas','Pessoas'),cf=aba('mculto','Culto em família');if(!a)return;
+    var ok=(window.IPT_PODE||function(){return false})('metricas');a.bt.hidden=b.bt.hidden=cf.bt.hidden=!ok;if(!ok)return;
+    culto(cf.sec);
     a.sec.innerHTML='<div class="mt-per" id="mtPer">'+[[1,'Hoje'],[7,'7 dias'],[30,'30 dias'],[90,'90 dias']].map(function(x){return '<button data-d="'+x[0]+'"'+(x[0]===M.dias?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div><div id="mtGeral"><p class="ld-vazio">Carregando…</p></div>';
     b.sec.innerHTML='<div class="grupo"><input class="campo" id="mtBusca" placeholder="Buscar pelo nome"></div><div id="mtLista"><p class="ld-vazio">Carregando…</p></div>';
     a.sec.querySelectorAll('#mtPer button').forEach(function(x){x.onclick=function(){M.dias=+x.dataset.d;a.sec.querySelectorAll('#mtPer button').forEach(function(y){y.classList.toggle('on',y===x)});carregar()}});
