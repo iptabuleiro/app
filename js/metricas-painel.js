@@ -18,6 +18,7 @@
     '.mt-dias{display:flex;align-items:flex-end;gap:2px;height:80px}.mt-dias i{flex:1;background:var(--v1);border-radius:3px 3px 0 0;min-height:2px}.mt-dias-l{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-top:4px}'+
     '.mt-l{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);font-size:14px}.mt-l:first-of-type{border-top:0}.mt-l span{color:var(--t2);white-space:nowrap}.mt-l em{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
     '.mt-p{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px;box-shadow:var(--sombra)}.mt-p b{color:var(--v3)}.mt-p small{display:block;color:var(--t2);font-size:12px}.mt-p .tag{font-size:11px;border-radius:999px;padding:2px 8px;background:#E4ECE2;color:var(--v2);font-weight:600}.mt-p .tag.vis{background:#EFE9DF;color:var(--t2)}'+
+    '.mt-top{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #EEF2EF;font-size:14px}.mt-top:first-of-type{border-top:0}.mt-top b{color:var(--v2)}.mt-vis{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:var(--sombra)}.mt-vis h5{margin:0;font-size:14px;color:var(--v3)}.mt-rota{margin:6px 0 4px;font-size:13px;color:var(--t2);line-height:1.5}.mt-rota i{font-style:normal;color:var(--v1)}.mt-pg{border-left:3px solid #DDEBE3;padding:4px 0 4px 10px;margin-top:8px}.mt-pg b{display:block;color:var(--v3);font-size:14.5px}.mt-pg small{display:block;color:var(--t2);font-size:12.5px}.mt-pg ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--t2)}.mt-pg li{margin:2px 0}'+
     '.mt-s{margin-top:12px}.mt-s h5{margin:0 0 4px;font-size:13px;color:var(--v2)}.mt-ev{display:flex;gap:8px;font-size:13.5px;padding:4px 0;border-left:2px solid var(--linha);padding-left:10px;margin-left:4px}.mt-ev span{color:var(--t2);flex:0 0 38px}.mt-ev.pg b{color:var(--v3)}.mt-ev.cl{color:var(--t2)}';
   document.head.appendChild(css);
 
@@ -118,22 +119,54 @@
       return '<button class="mt-p" data-k="'+e(p.k)+'"><span><b>'+e(p.nome)+'</b><small>'+Object.keys(p.sess).length+' acesso(s) · '+np+' página(s) · último: '+hora(p.ult)+'</small></span><span class="tag'+(p.visitante?' vis':'')+'">'+(p.visitante?'visitante':(p.papel||'conta'))+'</span></button>'}).join(''):'<p class="ld-vazio">Ninguém no período.</p>';
     $('mtLista').querySelectorAll('.mt-p').forEach(function(b){b.onclick=function(){caminho(M.pessoas.filter(function(p){return p.k===b.dataset.k})[0])}});
   }
+  /* caminho da pessoa, em linguagem clara: cada visita vira "passou por estas páginas", com o tempo e o que fez em cada uma */
+  var DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  function diaH(t){var d=new Date(t),h=new Date(),o=new Date();o.setDate(h.getDate()-1);var hh=('0'+d.getHours()).slice(-2)+'h'+('0'+d.getMinutes()).slice(-2);
+    if(d.toDateString()===h.toDateString())return 'Hoje, '+hh;if(d.toDateString()===o.toDateString())return 'Ontem, '+hh;return DIAS[d.getDay()][0].toUpperCase()+DIAS[d.getDay()].slice(1)+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+', '+hh}
+  function limpa(t){t=String(t||'').replace(/([a-zà-ú\.\)!?])([A-ZÀ-Ú])/g,'$1 · $2').replace(/([a-zà-ú])(\d)/g,'$1 $2').replace(/(\d)([a-zà-ú]{3})/g,'$1 $2').replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,68)+'…':t}
+  var NAV={'Início':1,'Oração':1,'Servir':1,'Mural':1,'Ouvir':1,'Minha área':1,'Fechar':1,'Voltar':1};
+  function acao(x,pag){var t=x.alvo||'',pg=(pag||'').split('/')[0];
+    if(pg==='culto'){if(t==='Próximo')return ['avançou um passo do culto','prox'];if(t==='Anterior'||t==='Voltar')return null;if(t==='Fizemos o culto')return ['terminou o culto e marcou “Fizemos o culto”','fim'];
+      if(/^(Seg|Ter|Qua|Qui|Sex|Sáb)$/.test(t))return ['escolheu o dia '+t,'dia'];if(/Tocar|player/i.test(t))return ['tocou a música da semana','mus'];if(t==='Ver de novo')return ['abriu o culto de novo','x']}
+    if(/^(Tocar|Tocar a música|Tocar no player)$/.test(t))return ['tocou a música','mus'];if(/^Próxima$/.test(t))return ['passou para a próxima música','mus2'];if(t==='Abrir player de música')return ['abriu o player','pl'];
+    if(t==='compartilhar'||/Compartilhar/.test(t))return ['tocou em compartilhar','sh'];
+    if(/^Editar esta página$|^Concluir$/.test(t))return ['editou a página','ed'];
+    if(/notificações não lidas|^Notificações$/.test(t))return ['abriu as notificações','nt'];if(t==='Marcar todas como lidas')return ['marcou as notificações como lidas','ntl'];if(t==='Entrar'&&pg==='entrada')return null;
+    if(/^Hoje em casa/.test(t))return ['abriu o culto em família pelo Início','cf'];
+    if(NAV[t])return null;
+    return ['tocou em “'+limpa(t)+'”','c:'+t]}
   function caminho(p){
     var s=$('sh-mt');if(!s){s=document.createElement('div');s.className='sheet';s.id='sh-mt';s.setAttribute('role','dialog');s.innerHTML='<div class="alca"></div><h2></h2><div class="cs-corpo"></div>';document.body.appendChild(s)}
     s.querySelector('h2').textContent=p.nome;
     var por={};p.ev.forEach(function(x){(por[x.sessao]=por[x.sessao]||[]).push(x)});
+    Object.keys(por).forEach(function(k){por[k].sort(function(a,b){return a.criado_em<b.criado_em?-1:1})});
     var ses=Object.keys(por).sort(function(a,b){return por[a][0].criado_em<por[b][0].criado_em?1:-1});
     var abriu=p.ev.filter(function(x){return x.tipo==='sessao'}).slice(-1)[0],det=abriu&&abriu.detalhe||{};
-    s.querySelector('.cs-corpo').innerHTML='<p class="ld-obs">'+(p.visitante?'Visitante sem conta, identificado pelo aparelho. ':'')+(det.instalado?'Usa o app instalado na tela inicial. ':'Usa pelo navegador. ')+(det.ua?(/iPhone|iPad/.test(det.ua)?'iPhone/iPad':/Android/.test(det.ua)?'Android':'Computador'):'')+'</p>'+
-      ses.map(function(k){var l=por[k],ini=l[0].criado_em,fim=l[l.length-1].criado_em;
-        return '<div class="mt-s"><h5>'+hora(ini)+' · '+dur((new Date(fim)-new Date(ini))/1000)+'</h5>'+l.map(function(x){var t=new Date(x.criado_em),hh=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
-          if(x.tipo==='pagina')return '<div class="mt-ev pg"><span>'+hh+'</span><b>'+e(nomePag(x.alvo))+'</b></div>';
-          if(x.tipo==='leitura')return '<div class="mt-ev cl"><span></span>leu '+((x.detalhe||{}).pct||0)+'% em '+dur((x.detalhe||{}).seg||0)+'</div>';
-          if(x.tipo==='clique')return '<div class="mt-ev cl"><span>'+hh+'</span>tocou em “'+e(x.alvo)+'”</div>';
-          if(x.tipo==='sessao')return '<div class="mt-ev cl"><span>'+hh+'</span>abriu o app'+((x.detalhe||{}).link?' pelo link '+e(x.detalhe.link):'')+'</div>';
-          return ''}).join('')+'</div>'}).join('');
+    // o que mais viu no período
+    var cont={};p.ev.forEach(function(x){if(x.tipo==='pagina'&&x.alvo!=='entrada'){var n=nomePag(x.alvo);if(/^Álbum/.test(n)&&x.detalhe&&x.detalhe.titulo)n='Álbum · '+x.detalhe.titulo;cont[n]=(cont[n]||0)+1}});
+    var top=Object.keys(cont).sort(function(a,b){return cont[b]-cont[a]}).slice(0,6);
+    var h='<p class="ld-obs">'+(p.visitante?'Visitante sem conta, identificado pelo aparelho. ':'')+(det.instalado?'Usa o app instalado na tela inicial':'Usa pelo navegador')+(det.ua?(/iPhone|iPad/.test(det.ua)?', num iPhone.':/Android/.test(det.ua)?', num Android.':', num computador.'):'.')+' '+ses.length+(ses.length===1?' visita':' visitas')+' no período.</p>'+
+      (top.length?'<div class="mt-box"><h4>O que mais viu</h4>'+top.map(function(n){return '<div class="mt-top"><span>'+e(n)+'</span><b>'+cont[n]+'×</b></div>'}).join('')+'</div>':'');
+    h+=ses.map(function(k){var l=por[k],ini=l[0].criado_em,fim=l[l.length-1].criado_em;
+      // monta os blocos por página
+      var blocos=[],cur=null,origem='';
+      l.forEach(function(x){
+        if(x.tipo==='sessao'){if(x.detalhe&&x.detalhe.link)origem=' pelo link '+x.detalhe.link;else if(x.detalhe&&x.detalhe.notif)origem=' por uma notificação';return}
+        if(x.tipo==='pagina'){var n=nomePag(x.alvo);if(/^Álbum/.test(n)&&x.detalhe&&x.detalhe.titulo)n='Álbum · '+x.detalhe.titulo;if(x.alvo==='lider'||/^painel/.test(x.alvo))n='Painel da liderança';
+          cur={pag:x.alvo,nome:n,t:x.criado_em,acoes:[],seg:0,pct:null};blocos.push(cur);return}
+        if(x.tipo==='leitura'){var dd=x.detalhe||{};var alvo=blocos.filter(function(b){return b.pag===x.alvo}).slice(-1)[0]||cur;if(alvo){alvo.seg=Math.max(alvo.seg,dd.seg||0);alvo.pct=Math.max(alvo.pct||0,dd.pct||0)}return}
+        if(x.tipo==='clique'){if(!cur){cur={pag:(x.detalhe||{}).pagina||'',nome:nomePag((x.detalhe||{}).pagina),t:x.criado_em,acoes:[],seg:0,pct:null};blocos.push(cur)}
+          var a=acao(x,cur.pag);if(!a)return;var ult=cur.acoes[cur.acoes.length-1];if(ult&&ult.k===a[1]){ult.n++}else cur.acoes.push({t:a[0],k:a[1],n:1})}});
+      blocos=blocos.filter(function(b){return !(b.pag==='entrada'&&!b.acoes.length)});
+      var rota=[];blocos.forEach(function(b){if(rota[rota.length-1]!==b.nome)rota.push(b.nome)});
+      return '<div class="mt-vis"><h5>'+diaH(ini)+' · '+dur((new Date(fim)-new Date(ini))/1000)+e(origem)+'</h5>'+
+        (rota.length?'<p class="mt-rota">'+rota.map(e).join(' <i>→</i> ')+'</p>':'')+
+        blocos.map(function(b){var t=b.seg?'ficou '+dur(b.seg)+(b.pct!=null?(b.pct>=95?', foi até o fim':', viu '+b.pct+'%'):''):'';
+          return '<div class="mt-pg"><b>'+e(b.nome)+'</b>'+(t?'<small>'+t+'</small>':'')+(b.acoes.length?'<ul>'+b.acoes.map(function(a){return '<li>'+e(a.k==='prox'&&a.n>1?'avançou '+a.n+' passos do culto':a.t+(a.n>1?' ('+a.n+'×)':''))+'</li>'}).join('')+'</ul>':'')+'</div>'}).join('')+'</div>'}).join('');
+    s.querySelector('.cs-corpo').innerHTML=h;
     abrirSheet('sh-mt');
   }
+  window.IPT_MT_CAMINHO=caminho;
   var vl=$('v-lider');
   if(vl)new MutationObserver(function(){if(!vl.hidden)setTimeout(montar,60)}).observe(vl,{attributes:true,attributeFilter:['hidden']});
 })();
