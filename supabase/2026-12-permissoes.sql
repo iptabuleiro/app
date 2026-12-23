@@ -252,3 +252,4 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v111: rpc culto_familia_painel(p_dias) security definer, só para pode('metricas'); aba Métricas › Culto em família
 -- v112: programacoes.publico (default true); prog_ver = publico or e_membro() or autor; notif_programacao manda para membros quando publico=false; trigger notif_programacao_publico ajusta notificações já enviadas; nascimento da Olívia (f8ed17d9) = só membros
 -- v113: tabela culto_relatos (insert anon/auth; ler/apagar pode('metricas') ou admin); trigger notif_culto_relato avisa admin e pastor (lid:culto:<id>); .cd-nav[hidden] some na tela final
+-- v115: agenda dos próximos 7 dias com datas e programações; conteudo 'agenda_excecoes' {data:{'horário · nome':'motivo'}}; pode_conteudo agenda_excecoes = agenda, enviar_aviso, admin/pastor/presbitero/saf/pg; SAF 22/12 e PG 23/12 marcados como não haverá
