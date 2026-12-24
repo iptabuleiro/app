@@ -202,10 +202,19 @@
       setv('cCep',d.cep);setv('cBairro',d.bairro);setv('cEnd',d.endereco);setv('cOrigem',d.origem);
       setv('cBat',deIso(d.batismo_data));setv('cPf',deIso(d.profissao_fe_data));setv('cBatIg',d.batismo_igreja);setv('cConj',d.conjuge);if(window.IPT_CONJ_SET)IPT_CONJ_SET(d.conjuge_id||null,d.conjuge);setv('cCas',deIso(d.casamento_data));
       setChip('cSexo',d.sexo);setChip('cSit',d.situacao==='frequentador'?'frequenta':'membro');setChip('cAdm',d.admissao_tipo);if(window.IPT_CAD_PREENCHER)IPT_CAD_PREENCHER(d);
-      sb.from('filhos').select('*').eq('responsavel_id',d.id).order('nome').then(function(f){var box=$('cFilhos');if(!box||!(f.data||[]).length)return;box.innerHTML='';f.data.forEach(function(x){addFilho(x)})});
+      carregarFilhosFamilia(d);
       if(d.foto_path)sb.storage.from('fotos').createSignedUrl(d.foto_path,3600).then(function(u){if(u.data){window.cadFoto=u.data.signedUrl;var a=$('cAv');a.innerHTML='<img alt="Sua foto" src="'+u.data.signedUrl+'">';$('cFotoBt').textContent='Tirar outra'}});
     });
   }
+  // filhos da família: os que eu cadastrei e os que o meu cônjuge já cadastrou (aparecem prontos, sem precisar cadastrar de novo)
+  var famIds=[];
+  function carregarFilhosFamilia(d){famIds=[d.id];if(d.conjuge_id)famIds.push(d.conjuge_id);
+    var outros=sb.from('membros').select('id,nome').eq('conjuge_id',d.id);
+    Promise.resolve(outros).then(function(o){(o&&o.data||[]).forEach(function(c){if(famIds.indexOf(c.id)<0)famIds.push(c.id)});
+      return sb.from('filhos').select('*').in('responsavel_id',famIds).order('nome')}).then(function(f){var box=$('cFilhos');if(!box||!(f&&f.data||[]).length)return;box.innerHTML='';
+        f.data.forEach(function(x){addFilho(x);if(x.responsavel_id!==d.id){var el=box.lastElementChild;if(el){el.dataset.outro=x.responsavel_id;var n=document.createElement('p');n.className='cad-filho-obs';n.textContent='Já cadastrado pelo seu cônjuge. Se precisar, corrija aqui.';el.insertBefore(n,el.firstChild)}}})})}
+  function chaveNome(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+  (function(){var c=document.createElement('style');c.textContent='.cad-filho-obs{margin:0 0 6px;font-size:12.5px;color:var(--v2);font-weight:600}';document.head.appendChild(c)})();
   function nul(v){return v===''?null:v}
   function salvarCadastro(){
     var uid=sessao.user.id, arq=window.cadFotoBlob||($('cFoto').files&&$('cFoto').files[0]);
@@ -223,9 +232,13 @@
       return q}).then(function(r){if(r.error)throw r.error;meuId=r.data.id;
       var linhas=[].map.call(document.querySelectorAll('#cFilhos .cad-filho'),function(f){var i=f.querySelectorAll('input');
         var g=function(k){var b=f.querySelector('[data-g="'+k+'"] button.on');return b?b.dataset.v:null};
-        return {id:f.dataset.id||null,d:{responsavel_id:meuId,nome:i[0].value.trim(),nascimento:isoDe(i[1].value),sexo:g('sexo'),batizado:g('bat')||'nao_sei'}}}).filter(function(f){return f.d.nome});
+        var d={nome:i[0].value.trim(),nascimento:isoDe(i[1].value),sexo:g('sexo'),batizado:g('bat')||'nao_sei'};if(!f.dataset.id)d.responsavel_id=meuId;
+        return {id:f.dataset.id||null,d:d}}).filter(function(f){return f.d.nome});
+      // o mesmo nome digitado duas vezes nesta lista vira um só
+      var vistos={};linhas=linhas.filter(function(f){var k=chaveNome(f.d.nome);if(vistos[k]&&!f.id)return false;vistos[k]=1;return true});
       var manter=linhas.filter(function(f){return f.id}).map(function(f){return f.id});
-      var del=sb.from('filhos').delete().eq('responsavel_id',meuId);if(manter.length)del=del.not('id','in','('+manter.join(',')+')');
+      var fam=famIds.length?famIds.slice():[meuId];if(fam.indexOf(meuId)<0)fam.push(meuId);
+      var del=sb.from('filhos').delete().in('responsavel_id',fam);if(manter.length)del=del.not('id','in','('+manter.join(',')+')');
       return del.then(function(){return Promise.all(linhas.map(function(f){return f.id?sb.from('filhos').update(f.d).eq('id',f.id):sb.from('filhos').insert(f.d)}))})
         .then(function(rs){var er=rs.filter(function(x){return x&&x.error})[0];return er||{}})})
       .then(function(r){if(r&&r.error)throw r.error});

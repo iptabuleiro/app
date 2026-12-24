@@ -255,3 +255,4 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v115: agenda dos próximos 7 dias com datas e programações; conteudo 'agenda_excecoes' {data:{'horário · nome':'motivo'}}; pode_conteudo agenda_excecoes = agenda, enviar_aviso, admin/pastor/presbitero/saf/pg; SAF 22/12 e PG 23/12 marcados como não haverá
 -- v116: acessos_filtra ignora só as contas do Bruno (a8679a8e..., 3958ce10...) e os aparelhos delas; metricas_ignorar zerada
 -- v117: acessos_filtra ignora só a conta da IPT (a8679a8e...); sem login sempre conta (metricas_ignorar zerada e sem uso); admins contam
+-- v118: filhos da família (cônjuge vê e corrige), trigger filhos_sem_duplicar, 3 duplicados juntados (ver 2026-12-filhos-familia.sql)
