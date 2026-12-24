@@ -42,7 +42,7 @@
       '<div class="ipb-conc"><div><b>Conselho</b>O pastor e os presbíteros de cada igreja local. Cuidam da vida espiritual da igreja.</div><div><b>Presbitério</b>Pastores e presbíteros das igrejas de uma região.</div><div><b>Sínodo</b>Reúne três ou mais presbitérios.</div><div><b>Supremo Concílio</b>A assembleia que reúne toda a IPB.</div></div>'+
       '<p>Os <b>diáconos</b>, também eleitos pela igreja, servem no cuidado das pessoas e das necessidades práticas, como em Atos 6.</p>')+
     bloco('missoes','globo','Missões da IPB','APMT e JMN: no Brasil e no mundo',
-      '<p>A IPB tem duas agências missionárias. As ofertas e as orações da igreja sustentam os missionários que elas enviam. Na página de Oração, você pode adotar um deles em oração.</p>'+
+      '<p>A IPB tem duas agências missionárias. As ofertas e as orações da igreja sustentam os missionários que elas enviam. Na página de Oração, a sua família pode participar em oração.</p>'+
       link('https://apmt.org.br','globo','APMT · Agência Presbiteriana de Missões Transculturais','Envia missionários a outros povos e culturas, no Brasil e em outros países')+
       link('https://apmt.org.br/missionarios','globo','Missionários da APMT','Conheça quem está no campo e por onde orar')+
       link('https://www.ipb.org.br/evangelizacao-jmn','mapa','JMN · Junta de Missões Nacionais','Planta igrejas presbiterianas em lugares do Brasil que ainda não têm'))+

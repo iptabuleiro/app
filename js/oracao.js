@@ -1,5 +1,5 @@
 /* Página de oração: o lugar para compartilhar motivos, registrar as respostas de Deus,
-   acompanhar campanhas de oração e adotar em oração projetos missionários.
+   acompanhar campanhas de oração e participar em oração de projetos missionários.
    - Motivos e respostas: só quem entrou no app (membro liberado) vê.
    - Campanhas e missões: todos veem.
    - Quem escreveu o motivo pode registrar a resposta ou tirar; a liderança (permissão "oracao") também,
@@ -47,6 +47,8 @@
     '.or-miss .or-loc{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:6px}.or-miss img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 25%;border-radius:14px;margin-bottom:12px;background:var(--papel)}.or-pv{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-top:8px}'+
     '.or-chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--v3)}.or-chk input{width:20px;height:20px;accent-color:var(--v2)}'+
     '.or-qd{background:var(--papel);border-radius:16px;padding:12px;margin-bottom:4px}.or-qd .campo{background:#fff}.or-qdl{max-height:300px;overflow:auto;margin-top:8px}.or-qdl button{display:block;width:100%;text-align:left;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px}.or-qdl b{display:block;color:var(--v3);font-size:15px}.or-qdl span{color:var(--t2);font-size:13px}'+
+    '.or-mtop{display:flex;align-items:center;gap:12px;margin-bottom:6px}.or-mtop h3{margin:0}.or-card .or-mtop .or-band{flex:none;width:56px;height:42px;margin:0;max-width:none;aspect-ratio:auto;border-radius:8px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.or-reg{display:grid;place-items:center;background:#E8F3EC;color:var(--v2);box-shadow:none}'+
+    '.or-adot{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:#F2F7F3}.or-adot b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--v2)}.or-adot ul{margin:6px 0 0;padding:0;list-style:none}.or-adot li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:15px;color:var(--v3);border-top:1px solid #E3EAE5}.or-adot li:first-child{border-top:0}.or-adx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:var(--t2);font-size:18px;line-height:1}.or-adot.vazio{font-size:13px;color:var(--t2)}'+
     '#sh-orEd .grupo{margin-top:12px}#sh-orEd .cad-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}';
   document.head.appendChild(css);
 
@@ -60,7 +62,7 @@
     '<div class="or-abas" role="tablist"><button data-a="motivos" class="on">Motivos</button><button data-a="respostas">Respostas</button><button data-a="campanhas">Campanhas</button><button data-a="missoes">Missões</button></div>'+
     '<div class="or-sec" id="orSec"></div>';
   ob.insertAdjacentElement('afterend',v);
-  var ABA='motivos',DADOS=[],ORANDO={},MEUS={};
+  var ABA='motivos',ADOC={},DADOS=[],ORANDO={},MEUS={};
   v.querySelectorAll('.or-abas button').forEach(function(b){b.onclick=function(){window.orAba(b.dataset.a)}});
   function abaOr(a){ABA=a||'motivos';v.querySelectorAll('.or-abas button').forEach(function(b){b.classList.toggle('on',b.dataset.a===ABA)});desenhar()}
   window.orAba=abaOr;
@@ -74,7 +76,9 @@
       DADOS=r.data||[];
       if(!membro()&&!lider()){ORANDO={};MEUS={};desenhar();return}
       var ids=DADOS.map(function(x){return x.id});if(!ids.length){desenhar();return}
-      return sb.from('oracao_orando').select('item_id,user_id').in('item_id',ids).then(function(q){ORANDO={};MEUS={};
+      var mids=DADOS.filter(function(x){return x.tipo==='missao'}).map(function(x){return x.id});
+      var pa=mids.length?sb.from('missoes_adocoes').select('id,item_id,familia,user_id,criado_em').in('item_id',mids).order('criado_em').then(function(a){ADOC={};(a.data||[]).forEach(function(x){(ADOC[x.item_id]=ADOC[x.item_id]||[]).push(x)})},function(){}):Promise.resolve(ADOC={});
+      return Promise.all([sb.from('oracao_orando').select('item_id,user_id').in('item_id',ids),pa]).then(function(rr){var q=rr[0];ORANDO={};MEUS={};
         (q.data||[]).forEach(function(o){ORANDO[o.item_id]=(ORANDO[o.item_id]||0)+1;if(o.user_id===eu())MEUS[o.item_id]=1});desenhar()})
     }).catch(function(x){console.error(x);desenhar()})}
   window.IPT_ORACAO={carregar:carregar};
@@ -98,10 +102,35 @@
       '<div class="or-acoes">'+(membro()?botaoOrar(x,['Vou participar','Estou participando']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+'Saiba mais</a>':'')+
       (lider()?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
   function cardMissao(x){
-    return '<div class="or-card or-miss">'+(x.restrito?'<span class="or-per" style="color:var(--t2)">Visível só para quem entrou no app</span>':'')+(x.imagem?'<img src="'+e(x.imagem)+'" alt="" loading="lazy">':'')+'<h3>'+e(x.titulo)+'</h3>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'<p>'+e(x.texto)+'</p>'+
+    return '<div class="or-card or-miss">'+(x.restrito?'<span class="or-per" style="color:var(--t2)">Visível só para quem entrou no app</span>':'')+(x.imagem?'<img src="'+e(x.imagem)+'" alt="" loading="lazy">':'')+'<div class="or-mtop">'+bandeira(x)+'<div><h3>'+e(x.titulo)+'</h3>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'</div></div>'+'<p>'+e(x.texto)+'</p>'+
       (x.resposta?'<div class="or-resp"><b>'+svg(I.luz,16)+'Notícias e respostas</b><p>'+e(x.resposta)+'</p></div>':'')+
-      '<div class="or-acoes">'+(membro()?botaoOrar(x,['Adotar em oração','Adotei em oração']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+(/apmt\.org\.br/.test(x.link)?'Ver no site da APMT':'Conhecer o projeto')+'</a>':'')+
-      (lider()?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
+      adotantes(x)+
+      '<div class="or-acoes">'+(membro()?botaoAdotar(x):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+(/apmt\.org\.br/.test(x.link)?'Ver no site da APMT':'Conhecer o projeto')+'</a>':'')+
+      (lider()||(x.autor_id&&x.autor_id===eu())?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
+  // famílias que participam em oração deste projeto (só membros veem os nomes)
+  function adotantes(x){if(!membro()&&!lider())return '';var L=ADOC[x.id]||[];
+    if(!L.length)return '<div class="or-adot vazio">Nenhuma família participando ainda.</div>';
+    return '<div class="or-adot"><b>'+svg(I.maos,15)+'Participando em oração</b><ul>'+L.map(function(a){var pode=lider()||a.user_id===eu();
+      return '<li>'+e(a.familia)+(pode?'<button type="button" class="or-adx" data-adx="'+a.id+'" aria-label="Tirar '+e(a.familia)+'">×</button>':'')+'</li>'}).join('')+'</ul></div>'}
+  function minhaAdocao(x){return (ADOC[x.id]||[]).filter(function(a){return a.user_id&&a.user_id===eu()})[0]}
+  function botaoAdotar(x){var m=minhaAdocao(x);
+    return m?'<button type="button" class="or-orar on" data-adx="'+m.id+'">'+svg(I.ok,16)+'Sua família participa</button>':'<button type="button" class="or-orar" data-adt="'+x.id+'">'+svg(I.maos,16)+'Participar em oração</button>'}
+  function nomeFamilia(){var p=(window.IPT_AUTH&&IPT_AUTH.perfil)||{},n=(p.nome||'').split(' ')[0];return n?n+' e família':''}
+  function adotar(id,nome){var sb=db();if(!sb||!eu()){if(window.exigirLogin)exigirLogin(carregar);return Promise.resolve(false)}
+    var f=nome!=null?nome:prompt('Sua família vai participar em oração deste projeto. Como o nome da família deve aparecer? (ex.: Marcos e Lays)',nomeFamilia());if(f==null)return Promise.resolve(false);f=f.trim();if(f.length<2){toast('Escreva o nome da família.');return Promise.resolve(false)}
+    return sb.from('missoes_adocoes').insert({item_id:id,familia:f.slice(0,80)}).then(function(r){if(r.error){console.error(r.error);toast('Não foi possível salvar. Tente de novo.',4500);return false}toast('Sua família está participando em oração deste projeto.');carregar();return true})}
+  function tirarAdocao(id){var a=null;Object.keys(ADOC).forEach(function(k){ADOC[k].forEach(function(x){if(x.id===id)a=x})});if(!a)return;
+    if(!confirm('Tirar '+a.familia+' da lista de quem participa?'))return;
+    db().from('missoes_adocoes').delete().eq('id',id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}carregar()})}
+  // bandeira do país (assets/bandeiras, flag-icons MIT); em campo sensível ou região, só um globo com o nome da região
+  var BAND='ad,ae,af,ag,ai,al,am,ao,aq,ar,as,at,au,aw,ax,az,ba,bb,bd,be,bf,bg,bh,bi,bj,bl,bm,bn,bo,bq,br,bs,bt,bv,bw,by,bz,ca,cc,cd,cf,cg,ch,ci,ck,cl,cm,cn,co,cp,cr,cu,cv,cw,cx,cy,cz,de,dg,dj,dk,dm,do,dz,ec,ee,eg,eh,er,es,et,eu,fi,fj,fk,fm,fo,fr,ga,gb,gd,ge,gf,gg,gh,gi,gl,gm,gn,gp,gq,gr,gs,gt,gu,gw,gy,hk,hm,hn,hr,ht,hu,ic,id,ie,il,im,in,io,iq,ir,is,it,je,jm,jo,jp,ke,kg,kh,ki,km,kn,kp,kr,kw,ky,kz,la,lb,lc,li,lk,lr,ls,lt,lu,lv,ly,ma,mc,md,me,mf,mg,mh,mk,ml,mm,mn,mo,mp,mq,mr,ms,mt,mu,mv,mw,mx,my,mz,na,nc,ne,nf,ng,ni,nl,no,np,nr,nu,nz,om,pa,pc,pe,pf,pg,ph,pk,pl,pm,pn,pr,ps,pt,pw,py,qa,re,ro,rs,ru,rw,sa,sb,sc,sd,se,sg,sh,si,sj,sk,sl,sm,sn,so,sr,ss,st,sv,sx,sy,sz,tc,td,tf,tg,th,tj,tk,tl,tm,tn,to,tr,tt,tv,tw,tz,ua,ug,um,un,us,uy,uz,va,vc,ve,vg,vi,vn,vu,wf,ws,xk,xx,ye,yt,za,zm,zw'.split(','),BMAP=null;
+  function semAc(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+  function codigoPais(local){if(!local)return '';if(!BMAP){BMAP={};try{var dn=new Intl.DisplayNames(['pt-BR'],{type:'region'});BAND.forEach(function(c){var n=dn.of(c.toUpperCase());if(n&&n.toUpperCase()!==c.toUpperCase())BMAP[semAc(n)]=c})}catch(x){}
+      BMAP['guine bissau']='gw';BMAP['guine-bissau']='gw';BMAP['brasil']='br';BMAP['eua']='us';BMAP['estados unidos']='us';BMAP['timor leste']='tl';BMAP['timor-leste']='tl'}
+    var partes=String(local).split(/[·,\/(]/);for(var i=0;i<partes.length;i++){var k=semAc(partes[i]).replace(/^(no|na|em)\s+/,'');if(BMAP[k])return BMAP[k]}return ''}
+  function bandeira(x){var c=x.restrito?'':codigoPais(x.local);
+    if(c)return '<img class="or-band" src="assets/bandeiras/'+c+'.svg" alt="Bandeira: '+e(x.local)+'" loading="lazy">';
+    return '<span class="or-band or-reg" aria-hidden="true">'+svg(I.globo,26)+'</span>'}
   function precisaEntrar(txt){
     return '<div class="or-vazio">'+txt+'<br><button type="button" class="bt-p" id="orEntrar">Entrar no app</button></div>'}
 
@@ -125,9 +154,9 @@
         (pa.length?'<details class="or-ant"><summary>Campanhas anteriores ('+pa.length+')</summary>'+pa.map(cardCampanha).join('')+'</details>':'');
     }else{
       var ms=DADOS.filter(function(x){return x.tipo==='missao'});
-      h='<p class="or-dica">Projetos missionários que a igreja acompanha. Adote um em oração: ore pelos missionários, pela família e pelo povo que eles servem.</p>'+
-        (lider()?'<button type="button" class="or-novo" data-novo="missao">'+svg(I.mais,18)+'Novo projeto missionário</button>':'')+
-        (ms.length?ms.map(cardMissao).join(''):'<div class="or-vazio">Em breve, os projetos missionários que a igreja vai adotar em oração.</div>');
+      h='<p class="or-dica">Deus está trabalhando nestes lugares, e cada família da igreja pode participar em oração desse trabalho: orar pelos missionários, pela família deles e pelo povo que eles servem. Escolha um projeto daqui, ou acrescente aquele de que a sua família já participa.</p>'+
+        (membro()||lider()?'<button type="button" class="or-novo" data-novo="missao">'+svg(I.mais,18)+'Participar de um projeto</button>':'')+
+        (ms.length?ms.map(cardMissao).join(''):'<div class="or-vazio">Nenhum projeto ainda. Sua família pode ser a primeira a participar.</div>');
     }
     c.innerHTML=h;
     var en=$('orEntrar');if(en)en.onclick=function(){if(window.exigirLogin)exigirLogin(function(){carregar()})};
@@ -136,6 +165,8 @@
     c.querySelectorAll('[data-tirar]').forEach(function(b){b.onclick=function(){tirar(b.dataset.tirar)}});
     c.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){editar(item(b.dataset.ed))}});
     c.querySelectorAll('[data-novo]').forEach(function(b){b.onclick=function(){editar({tipo:b.dataset.novo})}});
+    c.querySelectorAll('[data-adt]').forEach(function(b){b.onclick=function(){adotar(b.dataset.adt)}});
+    c.querySelectorAll('[data-adx]').forEach(function(b){b.onclick=function(){tirarAdocao(b.dataset.adx)}});
   }
   function item(id){return DADOS.filter(function(x){return x.id===id})[0]}
 
@@ -162,7 +193,7 @@
         if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();toast('Registrado. Glória a Deus!');abaOr('respostas');carregar()})};
     abrirSheet('sh-orEd')}
   function editar(x){folha();var camp=x.tipo==='campanha';
-    $('orEdT').textContent=x.id?(camp?'Editar campanha de oração':'Editar projeto missionário'):(camp?'Nova campanha de oração':'Novo projeto missionário');
+    $('orEdT').textContent=x.id?(camp?'Editar campanha de oração':'Editar projeto missionário'):(camp?'Nova campanha de oração':'Participar de um projeto');
     $('orEdC').innerHTML=camp?
       campo('oeT','Nome da campanha',x.titulo,'text','Ex.: 21 dias de oração pela reforma')+campo('oeX','O que vamos pedir a Deus',x.texto,'area','Motivos, como participar, horário de oração…')+
       '<div class="cad-2">'+campo('oeI','Começa em',x.inicio,'date')+campo('oeF','Termina em',x.fim,'date')+'</div>'+campo('oeL','Link (opcional)',x.link,'url','https://')+
@@ -170,8 +201,10 @@
       campo('oeT','Projeto ou missionário',x.titulo,'text','Nome do projeto ou da família missionária')+campo('oeLo','Onde serve',x.local,'text','Cidade, povo ou país')+
       campo('oeX','Como orar por eles',x.texto,'area','Motivos de oração do projeto')+campo('oeL','Página do missionário (link)',x.link,'url','https://')+campo('oeIm','Foto (link)',x.imagem,'url','Vem do site da APMT ao escolher da lista')+
       campo('oeR','Notícias e respostas (opcional)',x.resposta,'area','Novidades que chegaram do campo')+
-      '<label class="or-chk"><input type="checkbox" id="oeRes"'+(x.restrito?' checked':'')+'> Só quem entrou no app vê (campo sensível)</label>';
+      '<label class="or-chk"><input type="checkbox" id="oeRes"'+(x.restrito?' checked':'')+'> Só quem entrou no app vê (campo sensível)</label>'+
+      (!x.id?campo('oeFa','Família que vai participar em oração (como aparece)',nomeFamilia(),'text','Ex.: Marcos e Lays'):'');
     if(!camp){var ie=$('oeIm');if(ie){ie.oninput=prever;if(x.imagem)prever()}}
+    if(!camp&&!x.id){var fg=$('oeFa')&&$('oeFa').closest('.grupo');if(fg)$('orEdC').insertBefore(fg,$('orEdC').firstChild)}
     if(!camp&&!x.id){var qb=document.createElement('button');qb.type='button';qb.className='or-novo';qb.style.marginTop='12px';qb.innerHTML=svg(I.globo,18)+'Escolher do quadro da APMT';qb.onclick=quadro;$('orEdC').insertBefore(qb,$('orEdC').firstChild)}
     if(x.id){var tb=document.createElement('button');tb.type='button';tb.className='or-sec2';tb.style.cssText='color:#C8453B;font-weight:600;min-height:44px;margin-top:10px';tb.textContent='Tirar da página';
       tb.onclick=function(){if(!confirm('Tirar da página de oração?'))return;db().from('oracao_itens').update({ativo:false}).eq('id',x.id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}fecharSheet();carregar()})};$('orEdC').appendChild(tb)}
@@ -181,8 +214,15 @@
       else{d.local=val('oeLo')||null;d.imagem=val('oeIm')||null;d.restrito=!!($('oeRes')&&$('oeRes').checked)}
       if(!d.titulo||!d.texto){toast('Preencha o nome e o texto.');return}
       if(d.link&&!/^https?:\/\//.test(d.link))d.link='https://'+d.link;if(d.imagem&&!/^https?:\/\//.test(d.imagem))d.imagem=null;
-      var q=x.id?db().from('oracao_itens').update(d).eq('id',x.id):db().from('oracao_itens').insert(d);
-      q.then(function(r){if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();toast(x.id?'Salvo.':(camp?'Campanha lançada.':'Projeto acrescentado.'));carregar()})};
+      var fam=!camp&&!x.id?val('oeFa'):'';
+      if(!camp&&!x.id&&!lider()&&fam.length<2){toast('Escreva o nome da família que vai participar.');return}
+      // se esse projeto já está na lista, a família só entra como participante
+      if(!camp&&!x.id){var ja=DADOS.filter(function(y){return y.tipo==='missao'&&String(y.titulo).trim().toLowerCase()===d.titulo.trim().toLowerCase()})[0];
+        if(ja){fecharSheet();if(fam)adotar(ja.id,fam);else toast('Esse missionário já está na lista.');return}}
+      var q=x.id?db().from('oracao_itens').update(d).eq('id',x.id):db().from('oracao_itens').insert(d).select('id').single();
+      q.then(function(r){if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();
+        if(!camp&&!x.id&&fam&&r.data){adotar(r.data.id,fam);return}
+        toast(x.id?'Salvo.':(camp?'Campanha lançada.':'Projeto acrescentado.'));carregar()})};
     abrirSheet('sh-orEd')}
 
   // ---------- missionários da APMT: lista, foto, região e link vêm do site apmt.org.br (função "apmt") ----------
@@ -197,7 +237,7 @@
   function quadro(){var box=$('orQd');if(box){box.remove();return}
     box=document.createElement('div');box.id='orQd';box.className='or-qd';
     box.innerHTML='<input class="campo" id="orQdB" placeholder="Buscar por nome ou país" autocomplete="off"><div id="orQdL" class="or-qdl"><p class="or-dica">Carregando os missionários da APMT…</p></div>'+
-      '<p class="or-dica" style="font-size:12.5px">Lista do site da APMT. Quem serve em campos sensíveis aparece lá só com iniciais e não está aqui, para protegê-los. Para adotar um deles, escreva à mão e marque “Só quem entrou no app vê”.</p>';
+      '<p class="or-dica" style="font-size:12.5px">Lista do site da APMT. Quem serve em campos sensíveis aparece lá só com iniciais e não está aqui, para protegê-los. Para participar de um deles, escreva à mão só com as iniciais e a região e marque “Só quem entrou no app vê”.</p>';
     var c=$('orEdC');c.insertBefore(box,c.children[1]||null);
     function sa(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
     function lista(){var q=sa(val('orQdB')),L=$('orQdL');if(!L||!QUADRO)return;
