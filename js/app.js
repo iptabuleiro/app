@@ -445,7 +445,7 @@ var cdDia=null,cdPasso=0;
 function cdSemana(){var hoje=new Date();var w=Math.floor((hoje-CD_INICIO)/(7*864e5));return Math.max(0,Math.min(CD_PER.length-1,w))}
 function cdSegunda(){var d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
 /* ajustes da semana feitos na engrenagem › Culto em família */
-function cdDados(d){var r=cdDadosBase(d);try{var c=(window.IPT_CONTEUDO||{}).culto_familia,o=c&&c.semana===cdSegunda()&&c.dias&&c.dias[d];if(o)['ref','ideia','adulto','crianca','oracao','conv','convRef','confVerso','confRef','louvVerso','louvRef','adultos','criancas','licoes','oraVerso','oraRef','tema','faseTxt','leitura'].forEach(function(k){if(o[k]&&String(o[k]).trim())r[k]=String(o[k]).trim()})}catch(x){}return r}
+function cdDados(d){var r=cdDadosBase(d);try{var c=(window.IPT_CONTEUDO||{}).culto_familia,o=c&&c.semana===cdSegunda()&&c.dias&&c.dias[d];if(o)['ref','ideia','adulto','crianca','oracao','conv','convRef','confVerso','confRef','louvVerso','louvRef','adultos','criancas','licoes','oraVerso','oraRef','tema','faseTxt','leitura','rotulo'].forEach(function(k){if(o[k]&&String(o[k]).trim())r[k]=String(o[k]).trim()})}catch(x){}return r}
 function cdDadosBase(d){var w=cdSemana(),fix=d<=3,P=fix?CD_PER[w]:CD_PER[w+1];
   if(!fix&&!P){var u=CD_PER[w].fix[2];return {fase:'prep',ref:u[0],cap:6,ideia:'A série terminou. Revisem juntos o que Deus ensinou em 1 Timóteo e orem pela próxima série.',adulto:u[2],crianca:u[3],oracao:'Ore pela próxima série da IPT.',per:'1 Timóteo'}}
   var x=(fix?P.fix:P.prep)[(d-1)%3];return {fase:fix?'fix':'prep',ref:x[0],cap:P.cap,ideia:x[1],adulto:x[2],crianca:x[3],oracao:x[4],conv:x[5]||'',convRef:x[6]||'',per:P.ref}}
@@ -500,7 +500,7 @@ function abrirCulto(d){cdDia=d||diaCulto();cdPasso=0;mostrar('culto');montarCult
 function montarCulto(){
   var dd=cdDados(cdDia),fix=dd.fase==='fix',conv=dd.conv?[dd.conv,dd.convRef]:CD_CONV[cdDia];
   var bt=function(k,n){return '<button class="'+(k===cdDia?'on ':'')+(k<=3?'fix':'prep')+'" onclick="cdDia='+k+';cdPasso=0;montarCulto()">'+n+'</button>'};
-  document.getElementById('cdDias').innerHTML='<div class="cd-grupo"><small>Fixação</small><div>'+bt(1,'Seg')+bt(2,'Ter')+bt(3,'Qua')+'</div></div><div class="cd-grupo prep"><small>Preparação</small><div>'+bt(4,'Qui')+bt(5,'Sex')+bt(6,'Sáb')+'</div></div>';
+  document.getElementById('cdDias').innerHTML='<div class="cd-grupo"><small>Fixação</small><div>'+bt(1,'Seg')+bt(2,'Ter')+bt(3,'Qua')+'</div></div><div class="cd-grupo prep"><small>'+((cdDados(4)||{}).rotulo||'Preparação')+'</small><div>'+bt(4,'Qui')+bt(5,'Sex')+bt(6,'Sáb')+'</div></div>';
   document.getElementById('cdFase').innerHTML=dd.faseTxt?dd.faseTxt:fix?'De segunda a quarta, <b>fixamos</b> a pregação do domingo que passou: <span>'+dd.per+'</span>.':'De quinta a sábado, nos <b>preparamos</b> para a pregação do próximo domingo: <span>'+dd.per+'</span>.';
   var LIV={'1Tm':'1TI','1 Tm':'1TI','Lc':'LUK','Mt':'MAT','Mc':'MRK','Jo':'JHN','Is':'ISA','Sl':'PSA'},mb=String(dd.ref||'').match(/^(\d?\s?[A-Za-zÀ-ú]+)\s*(\d+)/),liv=mb&&LIV[mb[1]],bib=liv?'https://www.bible.com/bible/1840/'+liv+'.'+mb[2]+'.NAA':'https://www.bible.com/bible/1840/1TI.'+dd.cap+'.NAA';
   // versículo que chama a responder, em qualquer passo (opcional)
@@ -528,7 +528,8 @@ function montarCulto(){
 }
 var cdTotal=5;
 function cdIr(d){if(cdPasso+d>cdTotal-1){cdRegistrar();document.getElementById('cdCard').hidden=true;document.getElementById('cdNav').hidden=true;document.getElementById('cdFim').hidden=false;document.getElementById('cdPassos').querySelectorAll('i').forEach(function(i){i.className='ok'});return}cdPasso=Math.max(0,cdPasso+d);montarCulto();window.scrollTo({top:0,behavior:'smooth'})}
-(function(){var t=document.getElementById('cdHomeDia');if(!t)return;var d=diaCulto(),dd=cdDados(d);t.textContent=(dd.fase==='fix'?'Fixação':'Preparação')+' · '+dd.ref})();
+function cdHome(){var t=document.getElementById('cdHomeDia');if(!t)return;var d=diaCulto(),dd=cdDados(d);t.textContent=(dd.rotulo||(dd.fase==='fix'?'Fixação':'Preparação'))+' · '+dd.ref}
+cdHome();setTimeout(cdHome,1500);setTimeout(cdHome,4000);
 (function(){var c=CD_CAT[cdSemana()%CD_CAT.length];document.getElementById('cdCatT').textContent='Para memorizar nesta semana · Breve Catecismo · '+c[0];document.getElementById('cdCatQ').textContent=c[1];document.getElementById('cdCatR').textContent=c[2]})();
 
 /* culto em família: guarda neste aparelho os dias em que a família fez o culto e mostra a semana */
