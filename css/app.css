@@ -895,3 +895,5 @@ html,body{overflow-x:clip}
 .cd-perg ol{margin:6px 0 0;padding-left:20px}.cd-perg li{font-size:15px;line-height:1.45;color:var(--v3);margin:4px 0}
 .cd-licoes{margin:4px 0 10px;padding:0;list-style:none}.cd-licoes li{position:relative;padding:10px 12px 10px 38px;margin:6px 0;background:var(--papel);border-radius:14px;font-size:15px;line-height:1.45;color:var(--v3)}
 .cd-licoes li::before{content:"";position:absolute;left:14px;top:15px;width:12px;height:7px;border-left:2px solid var(--v2);border-bottom:2px solid var(--v2);transform:rotate(-45deg)}
+
+.cd-leitura{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:#F7F3EA}.cd-leitura small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--v2);margin-bottom:6px}.cd-leitura p{margin:0 0 12px;font-size:16.5px;line-height:1.6;color:var(--v3)}.cd-leitura p:last-child{margin-bottom:0}
