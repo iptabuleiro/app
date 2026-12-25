@@ -48,6 +48,7 @@
     '.or-chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--v3)}.or-chk input{width:20px;height:20px;accent-color:var(--v2)}'+
     '.or-qd{background:var(--papel);border-radius:16px;padding:12px;margin-bottom:4px}.or-qd .campo{background:#fff}.or-qdl{max-height:300px;overflow:auto;margin-top:8px}.or-qdl button{display:block;width:100%;text-align:left;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px}.or-qdl b{display:block;color:var(--v3);font-size:15px}.or-qdl span{color:var(--t2);font-size:13px}'+
     '.or-mtop{display:flex;align-items:center;gap:12px;margin-bottom:6px}.or-mtop h3{margin:0}.or-card .or-mtop .or-band{flex:none;width:56px;height:42px;margin:0;max-width:none;aspect-ratio:auto;border-radius:8px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.or-reg{display:grid;place-items:center;background:#E8F3EC;color:var(--v2);box-shadow:none}'+
+    '.or-ocup{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--t2)}.or-qdl button.ocup{opacity:.45}'+
     '.or-miss{cursor:pointer}.or-mi-top{display:flex;align-items:center;gap:14px;margin:4px 0 10px}.or-mi-top h2{margin:0}.or-mi-band{flex:none;width:72px;height:54px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}span.or-mi-band{display:grid;place-items:center;background:#E8F3EC;color:var(--v2);box-shadow:none}.or-mi-foto{width:100%;border-radius:14px;margin:4px 0 8px}.or-mi-h{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--v2)}.or-mi-p{margin:0;line-height:1.55;white-space:pre-line;color:var(--v3)}'+
     '.or-mi-fam{list-style:none;margin:0;padding:0}.or-mi-fam li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #E3EAE5}.or-mi-fam li:first-child{border-top:0}.or-mi-fam b{color:var(--v3)}.or-mi-fam small{display:block;color:var(--t2);font-size:12.5px}.or-mi-av{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.or-av{border:0;border-radius:999px;background:#E3F4EA;color:var(--v2);font:inherit;font-size:13px;font-weight:600;padding:5px 10px}.or-av-sel{font:inherit;font-size:13px;border-radius:999px;border:1.5px dashed #B9CFC2;background:#fff;color:var(--v2);padding:5px 8px;max-width:100%}.or-mi-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}.or-mi-acoes button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--v2);color:#fff;font:inherit;font-weight:600;font-size:15px}.or-mi-acoes button.on{background:#E3F4EA;color:var(--v2)}.or-mi-acoes a{display:inline-flex;align-items:center;gap:6px;color:var(--v2);font-weight:600}'+
     '.or-adot{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:#F2F7F3}.or-adot b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--v2)}.or-adot ul{margin:6px 0 0;padding:0;list-style:none}.or-adot li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:15px;color:var(--v3);border-top:1px solid #E3EAE5}.or-adot li:first-child{border-top:0}.or-adx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:var(--t2);font-size:18px;line-height:1}.or-adot.vazio{font-size:13px;color:var(--t2)}'+
@@ -116,11 +117,12 @@
       return '<li>'+e(a.familia)+(pode?'<button type="button" class="or-adx" data-adx="'+a.id+'" aria-label="Tirar '+e(a.familia)+'">×</button>':'')+'</li>'}).join('')+'</ul></div>'}
   function minhaAdocao(x){var u=eu();return (ADOC[x.id]||[]).filter(function(a){return u&&((a.avisar||[]).indexOf(u)>=0||a.user_id===u)})[0]}
   function botaoAdotar(x){var m=minhaAdocao(x);
+    if(!m&&(ADOC[x.id]||[]).length&&!lider())return '<span class="or-ocup">'+svg(I.ok,15)+'Já tem uma família participando</span>';
     return m?'<button type="button" class="or-orar on" data-sair="'+x.id+'">'+svg(I.ok,16)+'Sua família participa</button>':'<button type="button" class="or-orar" data-adt="'+x.id+'">'+svg(I.maos,16)+'Participar em oração</button>'}
   function nomeFamilia(){var p=(window.IPT_AUTH&&IPT_AUTH.perfil)||{},n=(p.nome||'').split(' ')[0];return n?n+' e família':''}
   function adotar(id,nome){var sb=db();if(!sb||!eu()){if(window.exigirLogin)exigirLogin(carregar);return Promise.resolve(false)}
     var f=nome!=null?nome:prompt('Sua família vai participar em oração deste projeto. Como o nome da família deve aparecer? (ex.: Marcos e Lays)',nomeFamilia());if(f==null)return Promise.resolve(false);f=f.trim();if(f.length<2){toast('Escreva o nome da família.');return Promise.resolve(false)}
-    return sb.rpc('participar_missao',{p_item:id,p_familia:f.slice(0,80)}).then(function(r){if(r.error){console.error(r.error);toast('Não foi possível salvar. Tente de novo.',4500);return false}toast('Sua família está participando em oração deste projeto. A cada dois dias, ao meio-dia, você recebe um lembrete para orar.',5000);carregar().then(function(){if($('sh-orMi')&&$('sh-orMi').classList.contains('on'))detalhe(id)});return true})}
+    return sb.rpc('participar_missao',{p_item:id,p_familia:f.slice(0,80)}).then(function(r){if(r.error){console.error(r.error);toast(/ja escolhido/.test(r.error.message||'')?'Este projeto já tem uma família participando. Escolha outro, para que mais projetos sejam lembrados em oração.':'Não foi possível salvar. Tente de novo.',5500);carregar();return false}toast('Sua família está participando em oração deste projeto. A cada dois dias, ao meio-dia, você recebe um lembrete para orar.',5000);carregar().then(function(){if($('sh-orMi')&&$('sh-orMi').classList.contains('on'))detalhe(id)});return true})}
   function sair(id){if(!confirm('Deixar de participar e de receber o lembrete deste projeto?'))return;db().rpc('sair_missao',{p_item:id}).then(function(r){if(r.error){toast('Não foi possível salvar.');return}toast('Você não recebe mais o lembrete deste projeto.');carregar().then(function(){if($('sh-orMi')&&$('sh-orMi').classList.contains('on'))detalhe(id)})})}
   function tirarAdocao(id){var a=null;Object.keys(ADOC).forEach(function(k){ADOC[k].forEach(function(x){if(x.id===id)a=x})});if(!a)return;
     if(!confirm('Tirar '+a.familia+' da lista de quem participa?'))return;
@@ -131,6 +133,8 @@
   function codigoPais(local){if(!local)return '';if(!BMAP){BMAP={};try{var dn=new Intl.DisplayNames(['pt-BR'],{type:'region'});BAND.forEach(function(c){var n=dn.of(c.toUpperCase());if(n&&n.toUpperCase()!==c.toUpperCase())BMAP[semAc(n)]=c})}catch(x){}
       BMAP['guine bissau']='gw';BMAP['guine-bissau']='gw';BMAP['brasil']='br';BMAP['eua']='us';BMAP['estados unidos']='us';BMAP['timor leste']='tl';BMAP['timor-leste']='tl'}
     var partes=String(local).split(/[·,\/(]/);for(var i=0;i<partes.length;i++){var k=semAc(partes[i]).replace(/^(no|na|em)\s+/,'');if(BMAP[k])return BMAP[k]}return ''}
+  // campo sensível: o país não aparece claramente (só região) ou o nome está só em iniciais, como no quadro da APMT
+  function sensivelAuto(titulo,local){return !codigoPais(local)||/(^|[\s·])[A-ZÁ-Ú]\.(?=\s|$|,|·)/.test(String(titulo||''))}
   function bandeira(x){var c=x.restrito?'':codigoPais(x.local);
     if(c)return '<img class="or-band" src="assets/bandeiras/'+c+'.svg" alt="Bandeira: '+e(x.local)+'" loading="lazy">';
     return '<span class="or-band or-reg" aria-hidden="true">'+svg(I.globo,26)+'</span>'}
@@ -239,7 +243,7 @@
       campo('oeT','Projeto ou missionário',x.titulo,'text','Nome do projeto ou da família missionária')+campo('oeLo','Onde serve',x.local,'text','Cidade, povo ou país')+
       campo('oeX','Como orar por eles',x.texto,'area','Motivos de oração do projeto')+campo('oeL','Página do missionário (link)',x.link,'url','https://')+campo('oeIm','Foto (link)',x.imagem,'url','Vem do site da APMT ao escolher da lista')+
       campo('oeR','Notícias e respostas (opcional)',x.resposta,'area','Novidades que chegaram do campo')+
-      '<label class="or-chk"><input type="checkbox" id="oeRes"'+(x.restrito?' checked':'')+'> Só quem entrou no app vê (campo sensível)</label>'+
+      (lider()?'<label class="or-chk"><input type="checkbox" id="oeRes"'+(x.restrito?' checked':'')+'> Só quem entrou no app vê (campo sensível). Marca sozinho quando o país não aparece ou o nome está só em iniciais.</label>':'')+
       (!x.id?campo('oeFa','Família que vai participar em oração (como aparece)',nomeFamilia(),'text','Ex.: Marcos e Lays'):'');
     if(!camp){var ie=$('oeIm');if(ie){ie.oninput=prever;if(x.imagem)prever()}}
     if(!camp&&!x.id){var fg=$('oeFa')&&$('oeFa').closest('.grupo');if(fg)$('orEdC').insertBefore(fg,$('orEdC').firstChild)}
@@ -249,14 +253,14 @@
     $('orEdOk').onclick=function(){
       var d={tipo:x.tipo,titulo:val('oeT')||null,texto:val('oeX'),link:val('oeL')||null,resposta:val('oeR')||null};
       if(camp){d.inicio=val('oeI')||null;d.fim=val('oeF')||null;if(d.inicio&&d.fim&&d.fim<d.inicio){toast('A data de término vem antes do começo.');return}}
-      else{d.local=val('oeLo')||null;d.imagem=val('oeIm')||null;d.restrito=!!($('oeRes')&&$('oeRes').checked)}
+      else{d.local=val('oeLo')||null;d.imagem=val('oeIm')||null;d.restrito=sensivelAuto(d.titulo,d.local)||!!($('oeRes')&&$('oeRes').checked)}
       if(!d.titulo||!d.texto){toast('Preencha o nome e o texto.');return}
       if(d.link&&!/^https?:\/\//.test(d.link))d.link='https://'+d.link;if(d.imagem&&!/^https?:\/\//.test(d.imagem))d.imagem=null;
       var fam=!camp&&!x.id?val('oeFa'):'';
       if(!camp&&!x.id&&!lider()&&fam.length<2){toast('Escreva o nome da família que vai participar.');return}
       // se esse projeto já está na lista, a família só entra como participante
       if(!camp&&!x.id){var ja=DADOS.filter(function(y){return y.tipo==='missao'&&String(y.titulo).trim().toLowerCase()===d.titulo.trim().toLowerCase()})[0];
-        if(ja){fecharSheet();if(fam)adotar(ja.id,fam);else toast('Esse missionário já está na lista.');return}}
+        if(ja){if((ADOC[ja.id]||[]).length&&!lider()){toast('Esse projeto já tem uma família participando. Escolha outro, para que mais projetos sejam lembrados em oração.',5500);return}fecharSheet();if(fam)adotar(ja.id,fam);else toast('Esse missionário já está na lista.');return}}
       var q=x.id?db().from('oracao_itens').update(d).eq('id',x.id):db().from('oracao_itens').insert(d).select('id').single();
       q.then(function(r){if(r.error){toast('Não foi possível salvar.');console.error(r.error);return}fecharSheet();
         if(!camp&&!x.id&&fam&&r.data){adotar(r.data.id,fam);return}
@@ -275,13 +279,14 @@
   function quadro(){var box=$('orQd');if(box){box.remove();return}
     box=document.createElement('div');box.id='orQd';box.className='or-qd';
     box.innerHTML='<input class="campo" id="orQdB" placeholder="Buscar por nome ou país" autocomplete="off"><div id="orQdL" class="or-qdl"><p class="or-dica">Carregando os missionários da APMT…</p></div>'+
-      '<p class="or-dica" style="font-size:12.5px">Lista do site da APMT. Quem serve em campos sensíveis aparece lá só com iniciais e não está aqui, para protegê-los. Para participar de um deles, escreva à mão só com as iniciais e a região e marque “Só quem entrou no app vê”.</p>';
+      '<p class="or-dica" style="font-size:12.5px">Lista do site da APMT. Quem serve em campos sensíveis aparece lá só com iniciais e não está aqui, para protegê-los. Para participar de um deles, escreva à mão só com as iniciais e a região: o app já guarda como campo sensível.</p>';
     var c=$('orEdC');c.insertBefore(box,c.children[1]||null);
     function sa(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
     function lista(){var q=sa(val('orQdB')),L=$('orQdL');if(!L||!QUADRO)return;
       var r=QUADRO.filter(function(m){return !q||sa(m.nome+' '+m.pais).indexOf(q)>=0}).slice(0,60);
-      L.innerHTML=r.length?r.map(function(m){return '<button type="button" data-q="'+QUADRO.indexOf(m)+'"><b>'+e(m.nome)+'</b><span>'+e(m.pais)+'</span></button>'}).join(''):'<p class="or-dica">Ninguém encontrado.</p>';
-      L.querySelectorAll('button').forEach(function(b){b.onclick=function(){escolher(QUADRO[+b.dataset.q],box)}})}
+      function ocupado(m){var it=DADOS.filter(function(y){return y.tipo==='missao'&&sa(y.titulo)===sa(m.nome)})[0];return it&&(ADOC[it.id]||[]).length}
+      L.innerHTML=r.length?r.map(function(m){var oc=ocupado(m);return '<button type="button" data-q="'+QUADRO.indexOf(m)+'"'+(oc?' disabled class="ocup"':'')+'><b>'+e(m.nome)+'</b><span>'+e(m.pais)+(oc?' · já tem família orando':'')+'</span></button>'}).join(''):'<p class="or-dica">Ninguém encontrado.</p>';
+      L.querySelectorAll('button:not([disabled])').forEach(function(b){b.onclick=function(){escolher(QUADRO[+b.dataset.q],box)}})}
     carregaQuadro().then(lista).catch(function(){var L=$('orQdL');if(L)L.innerHTML='<p class="or-dica">Não foi possível abrir a lista agora.</p>'});
     $('orQdB').oninput=lista;setTimeout(function(){$('orQdB').focus()},100)}
   function escolher(m,box){

@@ -258,3 +258,4 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v118: filhos da família (cônjuge vê e corrige), trigger filhos_sem_duplicar, 3 duplicados juntados (ver 2026-12-filhos-familia.sql)
 -- v121: tabela missoes_adocoes (famílias que adotam missionários; nomes só para membros); membros podem acrescentar missão (oi_novo); 9 missionários e adoções cadastrados
 -- v122: missoes_adocoes.avisar uuid[]; rpc participar_missao/sair_missao/avisar_missao; notif_missoes() + cron ipt-missoes 0 15 * * * (a cada 2 dias desde 26/12, 12h Maceió, para u:<id>); link #missao/<id>
+-- v123: participar_missao recusa projeto que já tem outra família; notif_missoes_convite() + cron ipt-missoes-convite 0 13 * * 3 (quarta 10h) para quem não participa; campo sensível automático (sem país ou nome em iniciais); quadro Missões no mural rotativo (assets/missoes-slide.jpg, ação missoes)
