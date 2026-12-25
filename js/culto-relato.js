@@ -9,27 +9,27 @@
     '.cr-rel textarea{width:100%;min-height:84px;resize:vertical}.cr-rel input{width:100%;margin-top:8px}.cr-rel .bt-p{width:100%;margin-top:10px}.cr-rel .cr-ok{margin:0;font-weight:600;color:var(--v2);text-align:center}';
   document.head.appendChild(css);
   var tipo='experiencia';
-  function montar(){var f=$('cdFim');if(!f||$('crRel'))return;var bt=[].filter.call(f.querySelectorAll('button'),function(b){return /Ver de novo/.test(b.textContent)})[0];
-    var d=document.createElement('div');d.className='cr-rel';d.id='crRel';f.insertBefore(d,bt||null);desenhar()}
-  function desenhar(){var d=$('crRel');if(!d)return;var logado=!!(window.IPT_AUTH&&IPT_AUTH.sessao);
+  function montar(){var f=$('cdFim');if(!f||$('cfrRel'))return;var bt=[].filter.call(f.querySelectorAll('button'),function(b){return /Ver de novo/.test(b.textContent)})[0];
+    var d=document.createElement('div');d.className='cr-rel';d.id='cfrRel';f.insertBefore(d,bt||null);desenhar()}
+  function desenhar(){var d=$('cfrRel');if(!d)return;var logado=!!(window.IPT_AUTH&&IPT_AUTH.sessao);
     d.innerHTML='<h4>Como foi o culto de hoje?</h4><p>Conte para a liderança como foi na sua casa, ou deixe uma sugestão para o culto em família. É opcional.</p>'+
       '<div class="cr-tp" role="radiogroup"><button type="button" data-t="experiencia" class="'+(tipo==='experiencia'?'on':'')+'">Como foi</button><button type="button" data-t="sugestao" class="'+(tipo==='sugestao'?'on':'')+'">Sugestão</button></div>'+
-      '<textarea class="campo" id="crTx" maxlength="1500" aria-label="Sua mensagem" placeholder="'+(tipo==='sugestao'?'O que podia ser diferente ou melhor?':'Ex.: as crianças gostaram da pergunta sobre…')+'"></textarea>'+
-      (logado?'':'<input class="campo" id="crNome" maxlength="60" placeholder="Seu nome (opcional)" aria-label="Seu nome">')+
-      '<button type="button" class="bt-p" id="crEnv">Enviar</button>';
-    d.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){var tx=$('crTx').value;tipo=b.dataset.t;desenhar();$('crTx').value=tx}});
-    $('crEnv').onclick=enviar}
-  function enviar(){var tx=($('crTx').value||'').trim();if(tx.length<2){toast('Escreva algumas palavras antes de enviar.');return}
+      '<textarea class="campo" id="cfrTx" maxlength="1500" aria-label="Sua mensagem" placeholder="'+(tipo==='sugestao'?'O que podia ser diferente ou melhor?':'Ex.: as crianças gostaram da pergunta sobre…')+'"></textarea>'+
+      (logado?'':'<input class="campo" id="cfrNome" maxlength="60" placeholder="Seu nome (opcional)" aria-label="Seu nome">')+
+      '<button type="button" class="bt-p" id="cfrEnv">Enviar</button>';
+    d.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){var tx=$('cfrTx').value;tipo=b.dataset.t;desenhar();$('cfrTx').value=tx}});
+    $('cfrEnv').onclick=enviar}
+  function enviar(){var tx=($('cfrTx').value||'').trim();if(tx.length<2){toast('Escreva algumas palavras antes de enviar.');return}
     var db=window.IPT_DB;if(!db){toast('Sem conexão agora. Tente de novo.');return}
-    var b=$('crEnv');b.disabled=true;b.textContent='Enviando…';
+    var b=$('cfrEnv');b.disabled=true;b.textContent='Enviando…';
     var ref='';try{ref=(document.querySelector('#cdFase')||{}).textContent||''}catch(x){}
-    var x={tipo:tipo,texto:tx,ref:ref.slice(0,160)||null};var n=$('crNome');if(n&&n.value.trim())x.nome=n.value.trim();
+    var x={tipo:tipo,texto:tx,ref:ref.slice(0,160)||null};var n=$('cfrNome');if(n&&n.value.trim())x.nome=n.value.trim();
     db.from('culto_relatos').insert(x).then(function(r){
       if(r.error){console.error(r.error);b.disabled=false;b.textContent='Enviar';toast('Não conseguimos enviar. Confira a internet e tente de novo.',4500);return}
-      $('crRel').innerHTML='<p class="cr-ok">Obrigado por contar! A liderança vai ler.</p>'},
+      $('cfrRel').innerHTML='<p class="cr-ok">Obrigado por contar! A liderança vai ler.</p>'},
       function(){b.disabled=false;b.textContent='Enviar';toast('Não conseguimos enviar. Tente de novo.',4500)})}
   // aparece cada vez que a tela de "Culto em família feito!" é mostrada
-  var f=$('cdFim');if(f)new MutationObserver(function(){if(!f.hidden){if(!$('crRel'))montar();else if(!$('crTx'))return}}).observe(f,{attributes:true,attributeFilter:['hidden']});
+  var f=$('cdFim');if(f)new MutationObserver(function(){if(!f.hidden){if(!$('cfrRel'))montar();else if(!$('cfrTx'))return}}).observe(f,{attributes:true,attributeFilter:['hidden']});
   // "Ver de novo" e um novo culto: o formulário volta limpo na próxima vez
-  var mc=window.montarCulto;if(mc)window.montarCulto=function(){var r=mc.apply(this,arguments);var d=$('crRel');if(d)d.remove();return r};
+  var mc=window.montarCulto;if(mc)window.montarCulto=function(){var r=mc.apply(this,arguments);var d=$('cfrRel');if(d)d.remove();return r};
 })();

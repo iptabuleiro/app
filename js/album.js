@@ -152,5 +152,7 @@
 
   function registrar(){if(window.IPT_LINK)IPT_LINK.registrar('album',function(p){if(window.muAba){mostrar('mural');muAba('prog')}abrirAlbum(p[0])})}
   if(window.IPT_LINK)registrar();else document.addEventListener('DOMContentLoaded',registrar);
-  window.IPT_ALBUM={abrir:abrirAlbum,carregar:carregar};
+  // o lápis do mural rotativo abre direto o formulário da programação
+  function editarPorId(id){var sb=window.IPT_DB;if(!sb)return;sb.from('programacoes').select('*').eq('id',id).maybeSingle().then(function(r){if(r.error||!r.data){toast('Não encontramos essa programação.');return}editar(r.data)})}
+  window.IPT_ALBUM={abrir:abrirAlbum,carregar:carregar,editar:editarPorId};
 })();

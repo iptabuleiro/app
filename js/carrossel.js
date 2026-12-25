@@ -59,7 +59,7 @@
   document.head.appendChild(css);
   function slideHtml(q){var claro=!q.img&&CLAROS[q.cor];
     return (q.arte?'<span class="arte-marca" style="background-image:url(&quot;'+esc(q.arte)+'&quot;)"></span><img class="arte-mini" src="'+esc(q.arte)+'" alt="">':'')+'<span class="tipo">'+esc(q.rotulo||'')+'</span><h3>'+esc(q.titulo||'')+'</h3>'+(q.texto?'<p>'+esc(q.texto)+'</p>':'')}
-  function estiloSlide(el,q){el.className='slide s-extra'+(!q.img&&CLAROS[q.cor]?' claro':'')+(q.img?' comimg':'')+(q.arte?' com-arte':'');el.style.background=q.img?'url("'+q.img+'") center/cover':(CORES[q.cor]||CORES.verde)}
+  function estiloSlide(el,q){el.className='slide s-extra'+(!q.img&&CLAROS[q.cor]?' claro':'')+(q.img?' comimg':'')+(q.arte?' com-arte':'');el.style.background=q.img?'url("'+q.img+'") center/cover':(q.cor==='original'&&q.bg?q.bg:(CORES[q.cor]||CORES.verde))}
   function aplicar(){var tr=$('trilho');if(!tr)return;
     tr.querySelectorAll('.s-extra').forEach(function(x){x.remove()});
     itens().forEach(function(x){var el=x.el;
@@ -80,27 +80,29 @@
 
   /* ---------- editor ---------- */
   var ED=null,img=null;
-  function sheet(){var s=$('sh-carrossel');if(s)return s;s=document.createElement('div');s.className='sheet';s.id='sh-carrossel';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby','crTit');document.body.appendChild(s);return s}
+  function sheet(){var s=$('sh-carrossel');if(s)return s;s=document.createElement('div');s.className='sheet';s.id='sh-carrossel';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby','crTitulo');document.body.appendChild(s);return s}
   function salvar(nova,msg){var db=window.IPT_DB;if(!db)return Promise.resolve(false);
     return db.from('conteudo').upsert({chave:'carrossel',valor:nova,atualizado_em:new Date().toISOString()}).then(function(r){
       if(r.error){console.error(r.error);toast('Não foi possível salvar. Confira a internet e tente de novo.',4500);return false}
       CFG=nova;if(window.IPT_CONTEUDO)IPT_CONTEUDO.carrossel=nova;aplicar();if(msg)toast(msg);return true},function(){toast('Não foi possível salvar.',4500);return false})}
   function copia(){return JSON.parse(JSON.stringify(CFG))}
   function lista(){var s=sheet();ED=null;var L=itens(),hj=hoje();
-    var h='<div class="alca"></div><h2 id="crTit">Mural rotativo</h2><div class="sub">Os quadros que passam na tela inicial, na ordem em que aparecem. Para mudar, segure a alça ⋮⋮ e arraste. Também dá para tocar no número e dizer a posição.</div>'+
+    var h='<div class="alca"></div><h2 id="crTitulo">Mural rotativo</h2><div class="sub">Os quadros que passam na tela inicial, na ordem em que aparecem. Para mudar, segure a alça ⋮⋮ e arraste. Também dá para tocar no número e dizer a posição.</div>'+
       '<button type="button" class="cr-novo" id="crNovo">+ Novo quadro</button>';
     h+='<div class="cr-lista">'+L.map(function(x,n){var nome,sub,mini='',ed='';
       if(x.tipo==='extra'){var q=x.q;nome=q.titulo||'(sem título)';mini=q.img?'url(&quot;'+esc(q.img)+'&quot;) center/cover':CORES[q.cor]||CORES.verde;
         sub=q.fim&&hj>q.fim?'<small class="fim">Seu quadro · terminou em '+dm(q.fim)+'</small>':q.inicio&&hj<q.inicio?'<small>Seu quadro · começa em '+dm(q.inicio)+(q.fim?', até '+dm(q.fim):'')+'</small>':'<small>Seu quadro · '+(q.fim?'até '+dm(q.fim):'sem data para sair')+'</small>';
         ed='<button type="button" class="cr-ic" data-ed="'+x.i+'" aria-label="Editar">'+LAPIS+'</button>'}
-      else if(x.tipo==='prog'){var p=x.q;nome=p.titulo;mini=p.arte?'url(&quot;'+esc(p.arte)+'&quot;) center/cover':CORES.verde;sub='<small>Programação · '+(p.passou?'já passou, pedindo as fotos':dm(p.data)+(p.hora?' · '+esc(p.hora):''))+'</small>'}
-      else{nome=x.nome;mini='#E3EAE5';sub='<small>Quadro fixo do app</small>'}
+      else if(x.tipo==='prog'){var p=x.q;nome=p.titulo;mini=p.arte?'url(&quot;'+esc(p.arte)+'&quot;) center/cover':CORES.verde;sub='<small>Programação · '+(p.passou?'já passou, pedindo as fotos':dm(p.data)+(p.hora?' · '+esc(p.hora):''))+'</small>';ed='<button type="button" class="cr-ic" data-edp="'+esc(p.prog)+'" aria-label="Editar programação">'+LAPIS+'</button>'}
+      else{nome=x.nome;mini=esc(getComputedStyle(x.el).backgroundImage!=='none'?getComputedStyle(x.el).backgroundImage:getComputedStyle(x.el).backgroundColor).replace(/"/g,'&quot;');sub='<small>Quadro fixo do app</small>';ed='<button type="button" class="cr-ic" data-edf="'+esc(x.k)+'" aria-label="Editar uma cópia">'+LAPIS+'</button>'}
       return '<div class="cr-it" data-k="'+esc(x.k)+'"><span class="cr-pega" aria-label="Arrastar para mudar a ordem">'+PEGA+'</span><button type="button" class="cr-pos" data-pos="'+n+'" aria-label="Posição '+(n+1)+'. Tocar para escolher outra">'+(n+1)+'</button><span class="cr-mini" style="background:'+mini+'"></span><div><b>'+esc(nome)+'</b>'+sub+'</div>'+ed+
         '<button type="button" class="cr-sw'+(x.on?'':' off')+'" data-sw="'+n+'">'+(x.on?'Aparece':'Escondido')+'</button></div>'}).join('')+'</div>';
     h+='<p class="ld-obs" style="margin-top:12px">As programações marcadas no Mural entram sozinhas e usam a primeira foto do álbum como capa. Depois do evento ficam uma semana chamando para as fotos.</p>';
     s.innerHTML=h;
     $('crNovo').onclick=function(){form(null)};
     s.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){form(+b.dataset.ed)}});
+    s.querySelectorAll('[data-edp]').forEach(function(b){b.onclick=function(){if(window.IPT_ALBUM&&IPT_ALBUM.editar){fecharSheet();setTimeout(function(){IPT_ALBUM.editar(b.dataset.edp)},300)}}});
+    s.querySelectorAll('[data-edf]').forEach(function(b){b.onclick=function(){copiaFixo(b.dataset.edf,L)}});
     function mover(de,para){if(de===para)return;var ks=L.map(function(x){return x.k});ks.splice(para,0,ks.splice(de,1)[0]);var c=copia();c.ordem=ks;salvar(c,'Ordem salva').then(lista)}
     s.querySelectorAll('[data-pos]').forEach(function(b){b.onclick=function(){var de=+b.dataset.pos,tot=L.length,v=prompt('Mover este quadro para qual posição? (1 a '+tot+')',String(de+1));if(v==null)return;var n=parseInt(v,10);if(!(n>=1&&n<=tot)){toast('Escolha um número de 1 a '+tot);return}mover(de,n-1)}});
     var cx=s.querySelector('.cr-lista');sortable().then(function(){if(!window.Sortable||!cx)return;Sortable.create(cx,{handle:'.cr-pega',draggable:'.cr-it',animation:160,onEnd:function(ev){if(ev.oldIndex!==ev.newIndex)mover(ev.oldIndex,ev.newIndex)}})}).catch(function(){});
@@ -108,13 +110,21 @@
       if(x.tipo==='extra'){var q=c.extras[x.i];q.ativo=q.ativo===false}else{var i=c.ocultos.indexOf(x.k);if(i>=0)c.ocultos.splice(i,1);else c.ocultos.push(x.k)}
       salvar(c,x.on?'Quadro escondido':'O quadro voltou a aparecer').then(lista)}});
   }
+  // quadro fixo: vira uma cópia editável no mesmo lugar; o original fica escondido (volta se a cópia for apagada)
+  var ACAO_FIXO={'s-servir':'servir','s-pg':'pg','s-prog':'agenda','s-saf':'saf','s-ajunt':'ajunt'};
+  function copiaFixo(k,L){var el=document.querySelector('#trilho [data-sl="'+k+'"]');if(!el)return;var cs=getComputedStyle(el);
+    var q={id:'fx'+Date.now(),copiaDe:k,rotulo:((el.querySelector('.tipo')||{}).textContent||'').trim(),titulo:((el.querySelector('h3')||{}).textContent||el.dataset.nome||'').trim(),
+      texto:((el.querySelector('p')||{}).textContent||'').trim(),cor:'original',bg:cs.backgroundImage!=='none'?cs.backgroundImage:cs.backgroundColor,img:'',acao:ACAO_FIXO[k]||'nada',url:'',inicio:'',fim:'',ativo:true};
+    var n=copia();n.extras=n.extras||[];n.extras.unshift(q);if(n.ocultos.indexOf(k)<0)n.ocultos.push(k);
+    var ks=L.map(function(x){return x.k===k?'x:'+q.id:x.k});n.ordem=ks;
+    salvar(n,'Cópia criada. Agora é só editar.').then(function(ok){if(ok)form(0)})}
   function form(i){var s=sheet(),q=i==null?{id:'q'+Date.now(),rotulo:'',titulo:'',texto:'',cor:'verde',img:'',acao:'agenda',url:'',inicio:hoje(),fim:'',ativo:true}:JSON.parse(JSON.stringify(CFG.extras[i]));ED={i:i,q:q};img=null;
-    s.innerHTML='<div class="alca"></div><h2 id="crTit">'+(i==null?'Novo quadro':'Editar quadro')+'</h2>'+
+    s.innerHTML='<div class="alca"></div><h2 id="crTitulo">'+(i==null?'Novo quadro':'Editar quadro')+'</h2>'+
       '<div class="cr-prev"><article class="slide" id="crPrev"></article></div>'+
       '<label for="crRot">Rótulo pequeno (ex.: Programação, Aviso)</label><input class="campo" id="crRot" maxlength="30" value="'+esc(q.rotulo)+'">'+
       '<label for="crTitI">Título</label><input class="campo" id="crTitI" maxlength="60" value="'+esc(q.titulo)+'">'+
       '<label for="crTx">Texto curto (opcional)</label><input class="campo" id="crTx" maxlength="90" value="'+esc(q.texto)+'">'+
-      '<label>Cor do fundo</label><div class="cr-cores">'+Object.keys(CORES).map(function(k){return '<button type="button" data-cor="'+k+'" aria-label="'+NOMES[k]+'" title="'+NOMES[k]+'" style="background:'+CORES[k]+'"></button>'}).join('')+'</div>'+
+      '<label>Cor do fundo</label><div class="cr-cores">'+(q.bg?'<button type="button" data-cor="original" aria-label="Original" title="Original" style="background:'+esc(q.bg).replace(/&quot;/g,"'")+'"></button>':'')+Object.keys(CORES).map(function(k){return '<button type="button" data-cor="'+k+'" aria-label="'+NOMES[k]+'" title="'+NOMES[k]+'" style="background:'+CORES[k]+'"></button>'}).join('')+'</div>'+
       '<label>Ou um fundo pronto</label><div class="cr-fundos">'+FUNDOS.map(function(f){return '<button type="button" data-fundo="'+f[0]+'" aria-label="'+f[1]+'" style="background-image:url(&quot;'+f[0]+'&quot;)"><span>'+f[1]+'</span></button>'}).join('')+'</div>'+
       '<label>Ou uma imagem (a arte da programação, uma foto)</label><div class="cr-2"><label class="bt-s" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;cursor:pointer;color:var(--v2)">Escolher imagem<input type="file" id="crImg" accept="image/*" hidden></label><button type="button" class="bt-s" id="crSemImg">Sem imagem</button></div>'+
       '<label for="crAc">Ao tocar no quadro</label><select class="campo" id="crAc">'+ACOES.map(function(a){return '<option value="'+a[0]+'"'+(q.acao===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select>'+
@@ -133,7 +143,7 @@
     $('crSemImg').onclick=function(){q.img='';img=null;prev()};
     $('crImg').onchange=function(){var f=this.files[0];if(!f)return;reduzir(f).then(function(b){img={blob:b,url:URL.createObjectURL(b)};prev()})};
     $('crVoltar').onclick=lista;
-    if($('crApagar'))$('crApagar').onclick=function(){var b=this;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar';return}var n=copia();n.extras.splice(i,1);salvar(n,'Quadro apagado').then(lista)};
+    if($('crApagar'))$('crApagar').onclick=function(){var b=this;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar';return}var n=copia(),del=n.extras.splice(i,1)[0];if(del&&del.copiaDe){var oi=n.ocultos.indexOf(del.copiaDe);if(oi>=0)n.ocultos.splice(oi,1);n.ordem=(n.ordem||[]).map(function(k){return k==='x:'+del.id?del.copiaDe:k})}salvar(n,del&&del.copiaDe?'Cópia apagada. O quadro original voltou.':'Quadro apagado').then(lista)};
     $('crSalvar').onclick=function(){ler();
       if(!q.titulo){toast('Escreva o título do quadro.');return}
       if(q.acao==='link'&&!/^https:\/\//.test(q.url)){toast('O link precisa começar com https://');return}
