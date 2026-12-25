@@ -48,6 +48,8 @@
     '.or-chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--v3)}.or-chk input{width:20px;height:20px;accent-color:var(--v2)}'+
     '.or-qd{background:var(--papel);border-radius:16px;padding:12px;margin-bottom:4px}.or-qd .campo{background:#fff}.or-qdl{max-height:300px;overflow:auto;margin-top:8px}.or-qdl button{display:block;width:100%;text-align:left;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px}.or-qdl b{display:block;color:var(--v3);font-size:15px}.or-qdl span{color:var(--t2);font-size:13px}'+
     '.or-mtop{display:flex;align-items:center;gap:12px;margin-bottom:6px}.or-mtop h3{margin:0}.or-card .or-mtop .or-band{flex:none;width:56px;height:42px;margin:0;max-width:none;aspect-ratio:auto;border-radius:8px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.or-reg{display:grid;place-items:center;background:#E8F3EC;color:var(--v2);box-shadow:none}'+
+    '.or-miss{cursor:pointer}.or-mi-top{display:flex;align-items:center;gap:14px;margin:4px 0 10px}.or-mi-top h2{margin:0}.or-mi-band{flex:none;width:72px;height:54px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}span.or-mi-band{display:grid;place-items:center;background:#E8F3EC;color:var(--v2);box-shadow:none}.or-mi-foto{width:100%;border-radius:14px;margin:4px 0 8px}.or-mi-h{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--v2)}.or-mi-p{margin:0;line-height:1.55;white-space:pre-line;color:var(--v3)}'+
+    '.or-mi-fam{list-style:none;margin:0;padding:0}.or-mi-fam li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #E3EAE5}.or-mi-fam li:first-child{border-top:0}.or-mi-fam b{color:var(--v3)}.or-mi-fam small{display:block;color:var(--t2);font-size:12.5px}.or-mi-av{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.or-av{border:0;border-radius:999px;background:#E3F4EA;color:var(--v2);font:inherit;font-size:13px;font-weight:600;padding:5px 10px}.or-av-sel{font:inherit;font-size:13px;border-radius:999px;border:1.5px dashed #B9CFC2;background:#fff;color:var(--v2);padding:5px 8px;max-width:100%}.or-mi-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}.or-mi-acoes button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--v2);color:#fff;font:inherit;font-weight:600;font-size:15px}.or-mi-acoes button.on{background:#E3F4EA;color:var(--v2)}.or-mi-acoes a{display:inline-flex;align-items:center;gap:6px;color:var(--v2);font-weight:600}'+
     '.or-adot{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:#F2F7F3}.or-adot b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--v2)}.or-adot ul{margin:6px 0 0;padding:0;list-style:none}.or-adot li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:15px;color:var(--v3);border-top:1px solid #E3EAE5}.or-adot li:first-child{border-top:0}.or-adx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:var(--t2);font-size:18px;line-height:1}.or-adot.vazio{font-size:13px;color:var(--t2)}'+
     '#sh-orEd .grupo{margin-top:12px}#sh-orEd .cad-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}';
   document.head.appendChild(css);
@@ -77,7 +79,7 @@
       if(!membro()&&!lider()){ORANDO={};MEUS={};desenhar();return}
       var ids=DADOS.map(function(x){return x.id});if(!ids.length){desenhar();return}
       var mids=DADOS.filter(function(x){return x.tipo==='missao'}).map(function(x){return x.id});
-      var pa=mids.length?sb.from('missoes_adocoes').select('id,item_id,familia,user_id,criado_em').in('item_id',mids).order('criado_em').then(function(a){ADOC={};(a.data||[]).forEach(function(x){(ADOC[x.item_id]=ADOC[x.item_id]||[]).push(x)})},function(){}):Promise.resolve(ADOC={});
+      var pa=mids.length?sb.from('missoes_adocoes').select('id,item_id,familia,user_id,avisar,criado_em').in('item_id',mids).order('criado_em').then(function(a){ADOC={};(a.data||[]).forEach(function(x){(ADOC[x.item_id]=ADOC[x.item_id]||[]).push(x)})},function(){}):Promise.resolve(ADOC={});
       return Promise.all([sb.from('oracao_orando').select('item_id,user_id').in('item_id',ids),pa]).then(function(rr){var q=rr[0];ORANDO={};MEUS={};
         (q.data||[]).forEach(function(o){ORANDO[o.item_id]=(ORANDO[o.item_id]||0)+1;if(o.user_id===eu())MEUS[o.item_id]=1});desenhar()})
     }).catch(function(x){console.error(x);desenhar()})}
@@ -102,7 +104,7 @@
       '<div class="or-acoes">'+(membro()?botaoOrar(x,['Vou participar','Estou participando']):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+'Saiba mais</a>':'')+
       (lider()?'<button type="button" class="or-sec2" data-ed="'+x.id+'">'+svg(I.lapis,16)+'Editar</button>':'')+'</div></div>'}
   function cardMissao(x){
-    return '<div class="or-card or-miss">'+(x.restrito?'<span class="or-per" style="color:var(--t2)">Visível só para quem entrou no app</span>':'')+(x.imagem?'<img src="'+e(x.imagem)+'" alt="" loading="lazy">':'')+'<div class="or-mtop">'+bandeira(x)+'<div><h3>'+e(x.titulo)+'</h3>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'</div></div>'+'<p>'+e(x.texto)+'</p>'+
+    return '<div class="or-card or-miss" data-card="'+x.id+'" role="button" tabindex="0" aria-label="Abrir '+e(x.titulo)+'">'+(x.restrito?'<span class="or-per" style="color:var(--t2)">Visível só para quem entrou no app</span>':'')+(x.imagem?'<img src="'+e(x.imagem)+'" alt="" loading="lazy">':'')+'<div class="or-mtop">'+bandeira(x)+'<div><h3>'+e(x.titulo)+'</h3>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'</div></div>'+'<p>'+e(x.texto)+'</p>'+
       (x.resposta?'<div class="or-resp"><b>'+svg(I.luz,16)+'Notícias e respostas</b><p>'+e(x.resposta)+'</p></div>':'')+
       adotantes(x)+
       '<div class="or-acoes">'+(membro()?botaoAdotar(x):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+(/apmt\.org\.br/.test(x.link)?'Ver no site da APMT':'Conhecer o projeto')+'</a>':'')+
@@ -112,16 +114,17 @@
     if(!L.length)return '<div class="or-adot vazio">Nenhuma família participando ainda.</div>';
     return '<div class="or-adot"><b>'+svg(I.maos,15)+'Participando em oração</b><ul>'+L.map(function(a){var pode=lider()||a.user_id===eu();
       return '<li>'+e(a.familia)+(pode?'<button type="button" class="or-adx" data-adx="'+a.id+'" aria-label="Tirar '+e(a.familia)+'">×</button>':'')+'</li>'}).join('')+'</ul></div>'}
-  function minhaAdocao(x){return (ADOC[x.id]||[]).filter(function(a){return a.user_id&&a.user_id===eu()})[0]}
+  function minhaAdocao(x){var u=eu();return (ADOC[x.id]||[]).filter(function(a){return u&&((a.avisar||[]).indexOf(u)>=0||a.user_id===u)})[0]}
   function botaoAdotar(x){var m=minhaAdocao(x);
-    return m?'<button type="button" class="or-orar on" data-adx="'+m.id+'">'+svg(I.ok,16)+'Sua família participa</button>':'<button type="button" class="or-orar" data-adt="'+x.id+'">'+svg(I.maos,16)+'Participar em oração</button>'}
+    return m?'<button type="button" class="or-orar on" data-sair="'+x.id+'">'+svg(I.ok,16)+'Sua família participa</button>':'<button type="button" class="or-orar" data-adt="'+x.id+'">'+svg(I.maos,16)+'Participar em oração</button>'}
   function nomeFamilia(){var p=(window.IPT_AUTH&&IPT_AUTH.perfil)||{},n=(p.nome||'').split(' ')[0];return n?n+' e família':''}
   function adotar(id,nome){var sb=db();if(!sb||!eu()){if(window.exigirLogin)exigirLogin(carregar);return Promise.resolve(false)}
     var f=nome!=null?nome:prompt('Sua família vai participar em oração deste projeto. Como o nome da família deve aparecer? (ex.: Marcos e Lays)',nomeFamilia());if(f==null)return Promise.resolve(false);f=f.trim();if(f.length<2){toast('Escreva o nome da família.');return Promise.resolve(false)}
-    return sb.from('missoes_adocoes').insert({item_id:id,familia:f.slice(0,80)}).then(function(r){if(r.error){console.error(r.error);toast('Não foi possível salvar. Tente de novo.',4500);return false}toast('Sua família está participando em oração deste projeto.');carregar();return true})}
+    return sb.rpc('participar_missao',{p_item:id,p_familia:f.slice(0,80)}).then(function(r){if(r.error){console.error(r.error);toast('Não foi possível salvar. Tente de novo.',4500);return false}toast('Sua família está participando em oração deste projeto. A cada dois dias, ao meio-dia, você recebe um lembrete para orar.',5000);carregar().then(function(){if($('sh-orMi')&&$('sh-orMi').classList.contains('on'))detalhe(id)});return true})}
+  function sair(id){if(!confirm('Deixar de participar e de receber o lembrete deste projeto?'))return;db().rpc('sair_missao',{p_item:id}).then(function(r){if(r.error){toast('Não foi possível salvar.');return}toast('Você não recebe mais o lembrete deste projeto.');carregar().then(function(){if($('sh-orMi')&&$('sh-orMi').classList.contains('on'))detalhe(id)})})}
   function tirarAdocao(id){var a=null;Object.keys(ADOC).forEach(function(k){ADOC[k].forEach(function(x){if(x.id===id)a=x})});if(!a)return;
     if(!confirm('Tirar '+a.familia+' da lista de quem participa?'))return;
-    db().from('missoes_adocoes').delete().eq('id',id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}carregar()})}
+    db().from('missoes_adocoes').delete().eq('id',id).then(function(r){if(r.error){toast('Não foi possível tirar.');return}carregar().then(function(){if($('sh-orMi')&&$('sh-orMi').classList.contains('on'))detalhe(a.item_id)})})}
   // bandeira do país (assets/bandeiras, flag-icons MIT); em campo sensível ou região, só um globo com o nome da região
   var BAND='ad,ae,af,ag,ai,al,am,ao,aq,ar,as,at,au,aw,ax,az,ba,bb,bd,be,bf,bg,bh,bi,bj,bl,bm,bn,bo,bq,br,bs,bt,bv,bw,by,bz,ca,cc,cd,cf,cg,ch,ci,ck,cl,cm,cn,co,cp,cr,cu,cv,cw,cx,cy,cz,de,dg,dj,dk,dm,do,dz,ec,ee,eg,eh,er,es,et,eu,fi,fj,fk,fm,fo,fr,ga,gb,gd,ge,gf,gg,gh,gi,gl,gm,gn,gp,gq,gr,gs,gt,gu,gw,gy,hk,hm,hn,hr,ht,hu,ic,id,ie,il,im,in,io,iq,ir,is,it,je,jm,jo,jp,ke,kg,kh,ki,km,kn,kp,kr,kw,ky,kz,la,lb,lc,li,lk,lr,ls,lt,lu,lv,ly,ma,mc,md,me,mf,mg,mh,mk,ml,mm,mn,mo,mp,mq,mr,ms,mt,mu,mv,mw,mx,my,mz,na,nc,ne,nf,ng,ni,nl,no,np,nr,nu,nz,om,pa,pc,pe,pf,pg,ph,pk,pl,pm,pn,pr,ps,pt,pw,py,qa,re,ro,rs,ru,rw,sa,sb,sc,sd,se,sg,sh,si,sj,sk,sl,sm,sn,so,sr,ss,st,sv,sx,sy,sz,tc,td,tf,tg,th,tj,tk,tl,tm,tn,to,tr,tt,tv,tw,tz,ua,ug,um,un,us,uy,uz,va,vc,ve,vg,vi,vn,vu,wf,ws,xk,xx,ye,yt,za,zm,zw'.split(','),BMAP=null;
   function semAc(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
@@ -131,6 +134,39 @@
   function bandeira(x){var c=x.restrito?'':codigoPais(x.local);
     if(c)return '<img class="or-band" src="assets/bandeiras/'+c+'.svg" alt="Bandeira: '+e(x.local)+'" loading="lazy">';
     return '<span class="or-band or-reg" aria-hidden="true">'+svg(I.globo,26)+'</span>'}
+  /* projeto aberto: tudo sobre ele, quem participa e, para a liderança, quem recebe o lembrete */
+  var PESSOAS=null;
+  function detalhe(id){var x=item(id);if(!x)return;var s=$('sh-orMi');
+    if(!s){s=document.createElement('div');s.className='sheet';s.id='sh-orMi';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby','orMiT');document.body.appendChild(s)}
+    var L=ADOC[x.id]||[],c=x.restrito?'':codigoPais(x.local);
+    s.innerHTML='<div class="alca"></div><div class="or-mi-top">'+(c?'<img class="or-mi-band" src="assets/bandeiras/'+c+'.svg" alt="Bandeira: '+e(x.local)+'">':'<span class="or-mi-band or-reg">'+svg(I.globo,40)+'</span>')+
+      '<div><h2 id="orMiT">'+e(x.titulo)+'</h2>'+(x.local?'<span class="or-loc">'+svg(I.pino,15)+e(x.local)+'</span>':'')+'</div></div>'+
+      (x.restrito?'<p class="or-dica" style="margin:0 0 8px">Campo sensível: visível só para quem entrou no app. Não compartilhe fora da igreja.</p>':'')+
+      (x.imagem?'<img class="or-mi-foto" src="'+e(x.imagem)+'" alt="">':'')+
+      '<h4 class="or-mi-h">Como orar</h4><p class="or-mi-p">'+e(x.texto)+'</p>'+
+      (x.resposta?'<h4 class="or-mi-h">Notícias e respostas</h4><p class="or-mi-p">'+e(x.resposta)+'</p>':'')+
+      (membro()||lider()?'<h4 class="or-mi-h">Participando em oração</h4>'+(L.length?'<ul class="or-mi-fam">'+L.map(function(a){
+          var quem=(a.avisar||[]).length;return '<li><div><b>'+e(a.familia)+'</b>'+(lider()?'<small>'+(quem?quem+(quem>1?' pessoas recebem':' pessoa recebe')+' o lembrete':'Ainda não recebe lembrete no app')+'</small><span class="or-mi-av" data-av="'+a.id+'"></span>':'')+'</div>'+
+          (lider()?'<button type="button" class="or-adx" data-adx="'+a.id+'" aria-label="Tirar '+e(a.familia)+'">×</button>':'')+'</li>'}).join('')+'</ul>':'<p class="or-dica">Nenhuma família participando ainda.</p>'):'')+
+      '<div class="or-mi-acoes">'+(membro()?botaoAdotar(x):'')+(x.link?'<a href="'+e(x.link)+'" target="_blank" rel="noopener">'+svg(I.link,16)+(/apmt\.org\.br/.test(x.link)?'Ver no site da APMT':'Conhecer o projeto')+'</a>':'')+'</div>'+
+      (membro()?'<p class="or-dica" style="font-size:13px">Quem participa recebe, a cada dois dias, ao meio-dia, um lembrete para orar por este projeto.</p>':'');
+    s.querySelectorAll('[data-adt]').forEach(function(b){b.onclick=function(){adotar(b.dataset.adt)}});
+    s.querySelectorAll('[data-sair]').forEach(function(b){b.onclick=function(){sair(b.dataset.sair)}});
+    s.querySelectorAll('[data-adx]').forEach(function(b){b.onclick=function(){tirarAdocao(b.dataset.adx)}});
+    if(lider())ligacoes(s,L);
+    abrirSheet('sh-orMi')}
+  // liderança: escolher quem do app recebe o lembrete de cada família
+  function ligacoes(s,L){var sb=db();if(!sb)return;
+    (PESSOAS?Promise.resolve(PESSOAS):sb.from('perfis').select('id,nome').not('nome','is',null).order('nome').then(function(r){PESSOAS=r.data||[];return PESSOAS})).then(function(P){
+      L.forEach(function(a){var box=s.querySelector('[data-av="'+a.id+'"]');if(!box)return;var av=a.avisar||[];
+        box.innerHTML=av.map(function(u){var p=P.filter(function(x){return x.id===u})[0];return '<button type="button" class="or-av on" data-u="'+u+'">'+e(p?p.nome.split(' ').slice(0,2).join(' '):'Conta do app')+' ×</button>'}).join('')+
+          '<select class="or-av-sel" aria-label="Pessoa que recebe o lembrete"><option value="">+ Quem recebe o lembrete…</option>'+P.filter(function(x){return av.indexOf(x.id)<0}).map(function(x){return '<option value="'+x.id+'">'+e(x.nome)+'</option>'}).join('')+'</select>';
+        box.querySelectorAll('.or-av').forEach(function(b){b.onclick=function(){liga(a,b.dataset.u,false)}});
+        box.querySelector('select').onchange=function(){if(this.value)liga(a,this.value,true)}})})}
+  function liga(a,u,on){db().rpc('avisar_missao',{p_adocao:a.id,p_user:u,p_on:on}).then(function(r){if(r.error){console.error(r.error);toast('Não foi possível salvar.');return}
+    toast(on?'Essa pessoa vai receber o lembrete.':'Não recebe mais o lembrete.');carregar().then(function(){detalhe(a.item_id)})})}
+  function rotaMissao(){if(!window.IPT_LINK)return setTimeout(rotaMissao,40);IPT_LINK.registrar('missao',function(p){mostrar('oracao');abaOr('missoes');var id=p&&p[0];if(!id)return;var n=0;(function t(){if(item(id))return detalhe(id);if(++n<20)setTimeout(t,300)})()})}
+  rotaMissao();
   function precisaEntrar(txt){
     return '<div class="or-vazio">'+txt+'<br><button type="button" class="bt-p" id="orEntrar">Entrar no app</button></div>'}
 
@@ -167,6 +203,8 @@
     c.querySelectorAll('[data-novo]').forEach(function(b){b.onclick=function(){editar({tipo:b.dataset.novo})}});
     c.querySelectorAll('[data-adt]').forEach(function(b){b.onclick=function(){adotar(b.dataset.adt)}});
     c.querySelectorAll('[data-adx]').forEach(function(b){b.onclick=function(){tirarAdocao(b.dataset.adx)}});
+    c.querySelectorAll('[data-sair]').forEach(function(b){b.onclick=function(){sair(b.dataset.sair)}});
+    c.querySelectorAll('[data-card]').forEach(function(k){k.onclick=function(ev){if(ev.target.closest('button,a'))return;detalhe(k.dataset.card)};k.onkeydown=function(ev){if(ev.key==='Enter'&&ev.target===k)detalhe(k.dataset.card)}});
   }
   function item(id){return DADOS.filter(function(x){return x.id===id})[0]}
 
