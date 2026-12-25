@@ -79,7 +79,7 @@
     Promise.all([todosAcessos(desde),sb.from('perfis').select('id,nome,email,papel'),sb.from('metricas_ignorar').select('aparelho')]).then(function(r){
       if(r[0].error){$('mtGeral').innerHTML='<p class="ld-vazio">Não conseguimos carregar as métricas.</p>';return}
       // só a conta da IPT não conta (todos os outros, admins inclusive, aparecem)
-      var ign={};(r[2].data||[]).forEach(function(x){ign[x.aparelho]=1});var adm={'a8679a8e-7eae-452b-9640-db47ef59caf6':1}; // só a conta da IPT fica fora; quem está sem login sempre conta
+      var ign={};(r[2].data||[]).forEach(function(x){ign[x.aparelho]=1});var adm={'a8679a8e-7eae-452b-9640-db47ef59caf6':1,'3958ce10-67fe-4bb1-b0da-b6a49286622d':1}; // as contas do Bruno ficam fora; todos os outros aparecem com o nome
       r[0].data=(r[0].data||[]).filter(function(x){return !adm[x.user_id]});
       M.ev=(r[0].data||[]).sort(function(a,b){return a.criado_em<b.criado_em?-1:1});M.perfis={};(r[1].data||[]).forEach(function(p){M.perfis[p.id]=p});agrupar();geral();lista()});
   }

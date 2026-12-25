@@ -14,12 +14,13 @@
   function enviar(fim){
     if(!fila.length)return;var lote=fila.splice(0,fila.length);
     // quem não está logado não pode mandar user_id
-    var u=usuario();lote.forEach(function(x){if(x.user_id&&x.user_id!==u)x.user_id=null});
+    // e o que foi registrado nos primeiros segundos, antes de o login terminar de carregar, fica com a pessoa certa
+    var u=usuario();lote.forEach(function(x){if(x.user_id&&x.user_id!==u)x.user_id=null;else if(!x.user_id&&u)x.user_id=u});
     if(fim&&CFG.url){var a=window.IPT_AUTH||{},tk=(a.sessao&&a.sessao.access_token)||CFG.anon;
       try{fetch(CFG.url+'/rest/v1/acessos',{method:'POST',keepalive:true,headers:{'apikey':CFG.anon,'Authorization':'Bearer '+tk,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(lote)})}catch(e){}return}
     sb.from('acessos').insert(lote).then(function(r){if(r.error)console.warn('métricas',r.error.message)});
   }
-  setInterval(enviar,8000);
+  setTimeout(function(){setInterval(enviar,8000)},4000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){fimLeitura();enviar(true)}else{inicioLeitura()}});
   window.addEventListener('pagehide',function(){fimLeitura();enviar(true)});
 
