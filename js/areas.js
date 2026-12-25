@@ -103,11 +103,15 @@
   // os números do resumo levam para a aba certa dentro do Acompanhamento
   if(resumo)resumo.querySelectorAll('button').forEach(function(b){var m=/ldAba\('(\w+)'\)/.exec(b.getAttribute('onclick')||'');if(m){b.removeAttribute('onclick');b.onclick=function(){ir(m[1])}}});
   // ao abrir o Painel, espera as outras partes decidirem o que a função pode ver
-  new MutationObserver(function(){if(!vl.hidden)setTimeout(inicio,150)}).observe(vl,{attributes:true,attributeFilter:['hidden']});
+  // se foi aberto por uma notificação (ou link), vai direto para a aba pedida, em vez da tela inicial do Painel
+  var pend=null,pendT=0;
+  new MutationObserver(function(){if(!vl.hidden)setTimeout(function(){if(pend&&Date.now()-pendT<6000){var c=pend;tentaAbrir(c,0)}else inicio()},150)}).observe(vl,{attributes:true,attributeFilter:['hidden']});
   // abrir direto numa aba (usado pelos links das notificações: #painel/rol, #painel/cuidado…)
-  function abrir(chave){var d=disponiveis().filter(function(x){return x.abas.some(function(y){return y[0]===chave})})[0];
+  function abrir(chave){pend=chave;pendT=Date.now();var d=disponiveis().filter(function(x){return x.abas.some(function(y){return y[0]===chave})})[0];
     if(!d)return false;entrar(d,disponiveis().length===1);ir(chave);return true}
-  window.IPT_PAINEL={inicio:inicio,ir:ir,abrir:abrir};
+  // as permissões chegam alguns instantes depois de abrir o app: tenta por até 5 segundos
+  function tentaAbrir(c,n){if(abrir(c)){setTimeout(function(){if(atual===null&&pend===c)abrir(c);pend=null},400);return}if(n<16)setTimeout(function(){tentaAbrir(c,n+1)},300);else{pend=null;inicio()}}
+  window.IPT_PAINEL={inicio:inicio,ir:ir,abrir:function(c){var ok=abrir(c);if(!ok)tentaAbrir(c,0);return ok}};
   if(window.IPT_NOTIF)IPT_NOTIF.ao(function(){if(!vl.hidden&&!grade.hidden&&atual===null)inicio()});
   // quando os números reais chegam, atualiza os cartões da tela inicial do Painel
   var tmr=null,obs=new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(function(){if(!vl.hidden&&!grade.hidden&&atual===null)inicio()},200)});

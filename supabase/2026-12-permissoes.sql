@@ -261,3 +261,4 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v123: participar_missao recusa projeto que já tem outra família; notif_missoes_convite() + cron ipt-missoes-convite 0 13 * * 3 (quarta 10h) para quem não participa; campo sensível automático (sem país ou nome em iniciais); quadro Missões no mural rotativo (assets/missoes-slide.jpg, ação missoes)
 -- v125: acessos_filtra ignora as duas contas do Bruno; métricas anexam o usuário aos registros feitos antes do login carregar; apagados os registros sem login do aparelho do Bruno (521fad91...)
 -- v126: conteudo 'versiculos_datas' {data:{texto,ref}} vale mais que o do dia da semana (app e notif_versiculo); Natal 25-27/12
+-- v127: Métricas › Culto em família por data (mais recente primeiro); notificação de relato abre #painel/mculto (bolinha na área e na aba); relatos novos marcados; ref do relato com dia e passagem

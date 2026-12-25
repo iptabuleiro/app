@@ -22,7 +22,7 @@
   function enviar(){var tx=($('cfrTx').value||'').trim();if(tx.length<2){toast('Escreva algumas palavras antes de enviar.');return}
     var db=window.IPT_DB;if(!db){toast('Sem conexão agora. Tente de novo.');return}
     var b=$('cfrEnv');b.disabled=true;b.textContent='Enviando…';
-    var ref='';try{ref=(document.querySelector('#cdFase')||{}).textContent||''}catch(x){}
+    var ref='';try{var dd=window.cdDados?cdDados(window.cdDia||1):{},DS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],hj=new Date();ref=DS[(window.cdDia||hj.getDay())%7]+', '+('0'+hj.getDate()).slice(-2)+'/'+('0'+(hj.getMonth()+1)).slice(-2)+(dd.ref?' · '+dd.ref:'')+(dd.tema?' · '+dd.tema:'')}catch(x){}
     var x={tipo:tipo,texto:tx,ref:ref.slice(0,160)||null};var n=$('cfrNome');if(n&&n.value.trim())x.nome=n.value.trim();
     db.from('culto_relatos').insert(x).then(function(r){
       if(r.error){console.error(r.error);b.disabled=false;b.textContent='Enviar';toast('Não conseguimos enviar. Confira a internet e tente de novo.',4500);return}

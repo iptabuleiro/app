@@ -18,6 +18,7 @@
     '.mt-dias{display:flex;align-items:flex-end;gap:2px;height:80px}.mt-dias i{flex:1;background:var(--v1);border-radius:3px 3px 0 0;min-height:2px}.mt-dias-l{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-top:4px}'+
     '.mt-l{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);font-size:14px}.mt-l:first-of-type{border-top:0}.mt-l span{color:var(--t2);white-space:nowrap}.mt-l em{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
     '.mt-p{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px;box-shadow:var(--sombra)}.mt-p b{color:var(--v3)}.mt-p small{display:block;color:var(--t2);font-size:12px}.mt-p .tag{font-size:11px;border-radius:999px;padding:2px 8px;background:#E4ECE2;color:var(--v2);font-weight:600}.mt-p .tag.vis{background:#EFE9DF;color:var(--t2)}'+
+    '.mt-novo{display:inline-block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#C8453B;border-radius:999px;padding:2px 8px;vertical-align:middle}.mt-p-novo{box-shadow:inset 3px 0 0 #C8453B}'+
     '.mt-top{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #EEF2EF;font-size:14px}.mt-top:first-of-type{border-top:0}.mt-top b{color:var(--v2)}.mt-vis{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:var(--sombra)}.mt-vis h5{margin:0;font-size:14px;color:var(--v3)}.mt-rota{margin:6px 0 4px;font-size:13px;color:var(--t2);line-height:1.5}.mt-rota i{font-style:normal;color:var(--v1)}.mt-pg{border-left:3px solid #DDEBE3;padding:4px 0 4px 10px;margin-top:8px}.mt-pg b{display:block;color:var(--v3);font-size:14.5px}.mt-pg small{display:block;color:var(--t2);font-size:12.5px}.mt-pg ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--t2)}.mt-pg li{margin:2px 0}'+
     '.mt-s{margin-top:12px}.mt-s h5{margin:0 0 4px;font-size:13px;color:var(--v2)}.mt-ev{display:flex;gap:8px;font-size:13.5px;padding:4px 0;border-left:2px solid var(--linha);padding-left:10px;margin-left:4px}.mt-ev span{color:var(--t2);flex:0 0 38px}.mt-ev.pg b{color:var(--v3)}.mt-ev.cl{color:var(--t2)}';
   document.head.appendChild(css);
@@ -29,14 +30,21 @@
     return {bt:bt,sec:sec};
   }
   /* quem abriu e quem marcou "Fizemos o culto" no Culto em família */
-  var CF={dias:30};
+  var CF={dias:30},VISTO0=null; // o que já tinha sido visto antes de abrir o app desta vez
   function culto(sec){
+    // quando a aba Culto em família aparece, busca de novo (marca como visto o que a pessoa realmente viu)
+    if(!sec.dataset.obs){sec.dataset.obs=1;new MutationObserver(function(){if(sec.offsetParent&&$('cfRel'))relatos()}).observe(sec,{attributes:true,attributeFilter:['hidden','class','style']})}
     sec.innerHTML='<div class="mt-per" id="cfPer">'+[[7,'7 dias'],[30,'30 dias'],[90,'90 dias']].map(function(x){return '<button data-d="'+x[0]+'"'+(x[0]===CF.dias?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div><div id="cfLista"><p class="ld-vazio">Carregando…</p></div>';
     sec.querySelectorAll('#cfPer button').forEach(function(x){x.onclick=function(){CF.dias=+x.dataset.d;culto(sec)}});
     sb.rpc('culto_familia_painel',{p_dias:CF.dias}).then(function(r){var el=$('cfLista');if(!el)return;
       if(r.error){el.innerHTML='<p class="ld-vazio">Não conseguimos carregar. Tente de novo.</p>';return}
       var L=r.data||[],com=L.filter(function(x){return x.conta}),sem=L.filter(function(x){return !x.conta})[0];
-      com.sort(function(x,y){return (y.dias_fizemos-x.dias_fizemos)||(y.dias_abriu-x.dias_abriu)||(x.nome<y.nome?-1:1)});
+      // do mais recente para o mais antigo
+      com.sort(function(x,y){return x.ultimo<y.ultimo?1:x.ultimo>y.ultimo?-1:(x.nome<y.nome?-1:1)});
+      // as datas em que marcou "Fizemos o culto" também da mais recente para a mais antiga (dd/mm, virando o ano)
+      var hj=new Date(),mh=hj.getMonth()+1;
+      function chave(dm){var p=String(dm).split('/'),d=+p[0],m=+p[1],a=hj.getFullYear()-(m>mh?1:0);return a*10000+m*100+d}
+      L.forEach(function(x){if(x.quando)x.quando=String(x.quando).split(/,\s*/).sort(function(a,b){return chave(b)-chave(a)}).join(', ')});
       var fiz=com.filter(function(x){return x.dias_fizemos>0}),so=com.filter(function(x){return !x.dias_fizemos});
       function dm(d){var p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]:''}
       function linha(x){return '<div class="mt-p"><span><b>'+e(x.nome)+'</b><small>'+(x.dias_fizemos?'Marcou "Fizemos o culto": '+e(x.quando):'Abriu em '+x.dias_abriu+(x.dias_abriu===1?' dia':' dias'))+' · última vez '+dm(x.ultimo)+'</small></span>'+(x.dias_fizemos?'<span class="tag">'+x.dias_fizemos+'×</span>':'')+'</div>'}
@@ -52,8 +60,13 @@
       var L=r.data||[];if(!L.length){box.innerHTML='<h4>Como foi e sugestões</h4><p class="ld-obs" style="margin:0">Ninguém escreveu neste período. Quem termina o culto pode contar como foi ou deixar uma sugestão.</p>';return}
       var ids=L.map(function(x){return x.user_id}).filter(Boolean);
       (ids.length?sb.from('perfis').select('id,nome').in('id',ids):Promise.resolve({data:[]})).then(function(q){var nm={};(q.data||[]).forEach(function(x){nm[x.id]=x.nome});
-        box.innerHTML='<h4>Como foi e sugestões ('+L.length+')</h4>'+L.map(function(x){var quem=x.nome||nm[x.user_id]||'Sem nome';
-          return '<div class="mt-p" style="display:block"><small>'+(x.tipo==='sugestao'?'Sugestão':'Como foi')+' · '+e(quem)+' · '+hora(x.criado_em)+'</small><p style="margin:4px 0 0;color:var(--v3);white-space:pre-wrap">'+e(x.texto)+'</p>'+(x.ref?'<small>'+e(x.ref)+'</small>':'')+'</div>'}).join('')})})}
+        // o que chegou depois da última vez que esta pessoa abriu esta parte aparece como Novo
+        var vk='ipt_cr_visto';if(VISTO0==null){VISTO0='';try{VISTO0=localStorage.getItem(vk)||''}catch(x){}}var visto=VISTO0;
+        var novos=L.filter(function(x){return x.criado_em>visto}).length;
+        box.innerHTML='<h4>Como foi e sugestões ('+L.length+')'+(novos?' <em class="mt-novo">'+novos+(novos>1?' novos':' novo')+'</em>':'')+'</h4>'+L.map(function(x){var quem=x.nome||nm[x.user_id]||'Sem nome',nv=x.criado_em>visto;
+          return '<div class="mt-p'+(nv?' mt-p-novo':'')+'" style="display:block"><small>'+(nv?'<em class="mt-novo">Novo</em> ':'')+(x.tipo==='sugestao'?'Sugestão':'Como foi')+' · '+e(quem)+' · '+hora(x.criado_em)+'</small><p style="margin:4px 0 0;color:var(--v3);white-space:pre-wrap">'+e(x.texto)+'</p>'+(x.ref?'<small>'+e(x.ref)+'</small>':'')+'</div>'}).join('');
+        if(box.offsetParent){try{localStorage.setItem(vk,L[0].criado_em)}catch(x){}}
+        if(novos&&box.offsetParent){var pn=box.querySelector('.mt-p-novo')||box;setTimeout(function(){pn.scrollIntoView({behavior:'smooth',block:'center'})},250)}})})}
   var M={dias:7,ev:[],perfis:{},pessoas:[]};
   function montar(){
     var a=aba('metricas','Visão geral'),b=aba('mpessoas','Pessoas'),cf=aba('mculto','Culto em família');if(!a)return;

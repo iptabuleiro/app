@@ -779,3 +779,7 @@ document.getElementById('cFoto').addEventListener('change',function(e){var f=e.t
 })();
 
 (function(){try{var el=document.getElementById('ouvProx');if(!el)return;var P=CD_PER[cdSemana()+1];var cf=(window.IPT_CONTEUDO||{}).culto_familia;if(cf&&cf.proxTxt&&cf.semana===cdSegunda()){el.textContent=cf.proxTxt;return}el.textContent=P?'No próximo domingo: '+P.ref.replace('1Tm','1 Timóteo')+'.':'A série termina neste domingo.'}catch(x){}})();
+
+/* Tempo de Natal (20/dez a 6/jan): o cartão do versículo do dia ganha o fundo de Natal */
+(function(){var d=new Date(),m=d.getMonth()+1,dia=d.getDate();if(!((m===12&&dia>=20)||(m===1&&dia<=6)))return;
+  document.documentElement.classList.add('tempo-natal')})();

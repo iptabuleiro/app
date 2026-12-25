@@ -26,10 +26,11 @@
   /* programações marcadas no Mural entram sozinhas, do dia em que são marcadas até o dia seguinte ao evento */
   var PROGS=[];var DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   // depois do evento, o quadro fica uma semana chamando para as fotos
+  // programação de Natal ainda sem foto no álbum: usa o fundo de Natal
   function ontem(){var d=new Date();d.setDate(d.getDate()-7);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function progQuadros(){var h=hoje(),o=ontem();var mb=window.IPT_AUTH&&IPT_AUTH.perfil&&IPT_AUTH.perfil.papel&&IPT_AUTH.perfil.papel!=='pendente';return PROGS.filter(function(p){return p.data>=o&&(mb||p.data>=h)}).sort(function(a,b){var pa=a.data<h,pb=b.data<h;if(pa!==pb)return pa?1:-1;return a.data<b.data?(pa?1:-1):(pa?-1:1)}).map(function(p){
     var dt=new Date(p.data+'T12:00:00'),passou=p.data<h,dia=p.data===h?'Hoje':DS[dt.getDay()]+', '+dm(p.data);
-    return {k:'prog:'+p.id,rotulo:passou?'Confira as fotos':'Programação',titulo:p.titulo,texto:passou?'Veja como foi e envie as suas fotos também.':[dia,p.hora,p.local].filter(Boolean).join(' · '),cor:'verde',img:'',arte:(passou?p.depois:p.capa)||p.capa||'',acao:'album',prog:p.id,data:p.data,hora:p.hora,passou:passou}})}
+    return {k:'prog:'+p.id,rotulo:passou?'Confira as fotos':'Programação',titulo:p.titulo,texto:passou?'Veja como foi e envie as suas fotos também.':[dia,p.hora,p.local].filter(Boolean).join(' · '),cor:'verde',img:(!p.capa&&!p.depois&&/natal/i.test(p.titulo||''))?'assets/fundos/culto-natal.jpg':'',arte:(passou?p.depois:p.capa)||p.capa||'',acao:'album',prog:p.id,data:p.data,hora:p.hora,passou:passou}})}
   /* todos os quadros na ordem escolhida (CFG.ordem); os novos entram na frente */
   function itens(){var L=[];
     (CFG.extras||[]).forEach(function(q,i){L.push({k:'x:'+q.id,tipo:'extra',i:i,q:q,on:q.ativo!==false,vale:vale(q)})});
