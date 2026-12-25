@@ -16,6 +16,9 @@
 
   /* fundos que a pessoa pode escolher na hora de compartilhar */
   var FUNDOS=[
+    // Natal (artes originais do app)
+    {k:'natal-estrela',n:'Estrela de Belém',img:'assets/fundos/natal-estrela.jpg',pais:1},{k:'natal-manjedoura',n:'Manjedoura',img:'assets/fundos/natal-manjedoura.jpg',pais:1},
+    {k:'natal-pastores',n:'Pastores',img:'assets/fundos/natal-pastores.jpg',pais:1},{k:'natal-luz',n:'Luz',img:'assets/fundos/natal-luz.jpg',pais:1},
     {k:'verde',n:'Verde'},{k:'floresta',n:'Floresta'},{k:'salvia',n:'Sálvia'},{k:'terracota',n:'Terracota'},
     {k:'papel',n:'Papel',claro:1},{k:'broto',n:'Broto',claro:1},
     {k:'montanhas',n:'Montanhas',img:'assets/fundos/montanhas.jpg',pais:1},{k:'mar',n:'Mar',img:'assets/fundos/mar.jpg',pais:1},{k:'trigo',n:'Trigo',img:'assets/fundos/trigo.jpg',pais:1},

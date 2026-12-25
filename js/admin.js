@@ -41,7 +41,10 @@
     var n=Math.floor(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/864e5/7);return l[n%l.length]}
   window.IPT_VERSO_DOMINGO=versoDomingo;
   function versoDoDia(){
-    var hj=new Date().getDay(),vs=C.versiculos&&C.versiculos.dias,d=hj===0?versoDomingo():(vs&&vs[hj]);if(!d||!norm(d.texto))return;
+    var hj=new Date().getDay(),vs=C.versiculos&&C.versiculos.dias,d=hj===0?versoDomingo():(vs&&vs[hj]);
+    // uma data especial (ex.: Natal) vale mais que o versículo do dia da semana
+    var dt=new Date(),iso=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2),esp=C.versiculos_datas&&C.versiculos_datas[iso];if(esp&&norm(esp.texto))d=esp;
+    if(!d||!norm(d.texto))return;
     var q=document.querySelector('#v-inicio .verso blockquote'),ci=document.querySelector('#v-inicio .verso cite');
     if(q){var t=norm(d.texto).replace(/^[“"]|[”"]$/g,'');if(q.textContent!==t){q.textContent=t;q.dataset.o=t}}
     if(ci&&norm(d.ref)){var r=norm(d.ref);if(ci.textContent!==r){ci.textContent=r;ci.dataset.o=r}}
