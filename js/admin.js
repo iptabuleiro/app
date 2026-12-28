@@ -309,7 +309,7 @@
       VF=[['auto','Automático'+(t?' ('+t.nome+')':''),t?t.verso[0][0]:''],['verde','Verde','']].concat(t?t.verso.map(function(x){return ['img:'+x[0],t.nome+': '+x[1],x[0]]}):[]),
       vfSel=(!vf.modo||vf.modo==='auto'||(vf.ate&&vf.ate<hojeIso()))?'auto':vf.modo==='img'?'img:'+vf.img:'verde';
     if(!VF.some(function(o){return o[0]===vfSel}))vfSel='auto';
-    c.innerHTML='<div class="adm-dia"><h4>Fundo do cartão</h4><p class="ld-obs" style="margin:0">No automático, o app segue o calendário da IPB: Natal (20 a 26/12), Ano Novo (27/12 a 2/1), Paixão e Páscoa e Reforma Protestante. Fora dessas épocas fica o verde. Se escolher outro e marcar uma data, depois dela volta ao automático.</p>'+
+    c.innerHTML='<div class="adm-dia"><h4>Fundo do cartão</h4><p class="ld-obs" style="margin:0">No automático, o app segue o calendário da IPB: Natal (20 a 26/12), Ano Novo (27/12 a 2/1), Semana de Oração (1ª semana de janeiro), Paixão e Páscoa, Mês da Família (maio), Mês de Missões (agosto) e Reforma Protestante (25 a 31/10). Fora dessas épocas fica o verde. Se escolher outro e marcar uma data, depois dela volta ao automático.</p>'+
       '<div class="vf-op">'+VF.map(function(o){return '<button type="button" data-vf="'+o[0]+'"'+(o[2]?' style="background-image:linear-gradient(transparent 40%,rgba(0,0,0,.55)),url('+o[2]+')"':'')+(o[0]===vfSel?' class="on"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'+
       '<label class="ld-obs" style="display:block">Até que dia vale a sua escolha (opcional)</label><input class="campo" type="date" id="vfAte" style="width:100%" value="'+e(vf.ate||'')+'">'+
       '<button class="bt-s" id="vfS" style="width:100%;margin-top:8px">Salvar fundo</button></div>'+
