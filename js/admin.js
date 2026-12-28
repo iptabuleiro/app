@@ -49,7 +49,14 @@
     if(q){var t=norm(d.texto).replace(/^[“"]|[”"]$/g,'');if(q.textContent!==t){q.textContent=t;q.dataset.o=t}}
     if(ci&&norm(d.ref)){var r=norm(d.ref);if(ci.textContent!==r){ci.textContent=r;ci.dataset.o=r}}
   }
-  function listas(){versoDoDia();
+  // fundo do cartão do versículo, escolhido no editor de versículos (conteudo.verso_fundo = {img, ate})
+  function hojeIso(){var dt=new Date();return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2)}
+  // modo: 'auto' (padrão: segue a temporada do calendário da IPB), 'verde' ou 'img'. Com data, a escolha vale até ela e depois volta ao automático
+  function fundoAtual(){var f=C.verso_fundo||{},vale=f.modo&&f.modo!=='auto'&&(!f.ate||f.ate>=hojeIso()),t=window.IPT_TEMPORADA&&IPT_TEMPORADA.dados();
+    if(vale)return f.modo==='img'?f.img:'';return t?t.verso[0][0]:''}
+  function fundoVerso(){var el=document.querySelector('#v-inicio .verso');if(!el)return;var img=fundoAtual();
+    el.classList.toggle('com-fundo',!!img);if(img)el.style.setProperty('--vf','url("'+new URL(img,location.href).href+'")');else el.style.removeProperty('--vf')}
+  function listas(){versoDoDia();fundoVerso();
     if(C.agenda&&C.agenda.dias&&window.agenda&&window.montarAgenda){window.agenda.length=0;C.agenda.dias.forEach(function(d){window.agenda.push(d)});try{montarAgenda()}catch(x){}}
     if(C.pregacoes&&C.pregacoes.novas&&window.SERVO&&!window.__pregNovas){window.__pregNovas=1;C.pregacoes.novas.slice().reverse().forEach(function(m){if(!SERVO.some(function(x){return x[4]===m[4]}))SERVO.unshift(m)});try{listarServo()}catch(x){}}
   }
@@ -298,7 +305,15 @@
     var s=sheet('sh-adm-vs','Versículos da semana'),c=s.querySelector('.cs-corpo');
     var vs=(C.versiculos&&C.versiculos.dias)||[],hoje=new Date().getDay();
     var q=document.querySelector('#v-inicio .verso blockquote'),ci=document.querySelector('#v-inicio .verso cite');
-    c.innerHTML='<p class="ld-obs">Escreva o texto na NAA e a referência. O app mostra o do dia, e o compartilhamento usa o mesmo texto. Dia vazio mantém o versículo de sempre.</p>'+
+    var vf=C.verso_fundo||{},t=window.IPT_TEMPORADA&&IPT_TEMPORADA.dados(),
+      VF=[['auto','Automático'+(t?' ('+t.nome+')':''),t?t.verso[0][0]:''],['verde','Verde','']].concat(t?t.verso.map(function(x){return ['img:'+x[0],t.nome+': '+x[1],x[0]]}):[]),
+      vfSel=(!vf.modo||vf.modo==='auto'||(vf.ate&&vf.ate<hojeIso()))?'auto':vf.modo==='img'?'img:'+vf.img:'verde';
+    if(!VF.some(function(o){return o[0]===vfSel}))vfSel='auto';
+    c.innerHTML='<div class="adm-dia"><h4>Fundo do cartão</h4><p class="ld-obs" style="margin:0">No automático, o app segue o calendário da IPB: Natal (20 a 26/12), Ano Novo (27/12 a 2/1), Paixão e Páscoa e Reforma Protestante. Fora dessas épocas fica o verde. Se escolher outro e marcar uma data, depois dela volta ao automático.</p>'+
+      '<div class="vf-op">'+VF.map(function(o){return '<button type="button" data-vf="'+o[0]+'"'+(o[2]?' style="background-image:linear-gradient(transparent 40%,rgba(0,0,0,.55)),url('+o[2]+')"':'')+(o[0]===vfSel?' class="on"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'+
+      '<label class="ld-obs" style="display:block">Até que dia vale a sua escolha (opcional)</label><input class="campo" type="date" id="vfAte" style="width:100%" value="'+e(vf.ate||'')+'">'+
+      '<button class="bt-s" id="vfS" style="width:100%;margin-top:8px">Salvar fundo</button></div>'+
+      '<p class="ld-obs">Escreva o texto na NAA e a referência. O app mostra o do dia, e o compartilhamento usa o mesmo texto. Dia vazio mantém o versículo de sempre.</p>'+
       DIAS.map(function(d,i){var v=vs[i]||{};
         if(i===0){var pd=new Date();pd.setDate(pd.getDate()+((7-pd.getDay())%7));var vd=versoDomingo(pd)||{};
           return '<div class="adm-dia"><h4>Domingo'+(hoje===0?' · hoje':'')+'</h4><p class="ld-obs" style="margin:0">Todo domingo o app usa um dos versículos de adoração, em rodízio, e a notificação diz “Hoje é dia do Senhor, vamos juntos adorá-lo”. '+(hoje===0?'Hoje':'No próximo domingo')+': <b>'+e(vd.ref||'')+'</b> · “'+e(vd.texto||'')+'”</p></div>'}
@@ -306,6 +321,9 @@
         '<textarea class="msg" data-vt="'+i+'" style="min-height:90px;width:100%" placeholder="'+(i===hoje&&q?e(q.textContent):'Texto do versículo')+'">'+e(v.texto||'')+'</textarea>'+
         '<input class="campo" data-vr="'+i+'" style="margin-top:6px;width:100%" placeholder="Referência (ex.: Romanos 11.36)" value="'+e(v.ref||'')+'"></div>'}).join('')+
       '<div class="cs-bar" style="position:sticky;bottom:0;background:var(--papel);padding:10px 0"><button class="bt-p" id="vsS" style="width:100%">Salvar a semana</button></div>';
+    [].forEach.call(c.querySelectorAll('[data-vf]'),function(b){b.onclick=function(){vfSel=b.dataset.vf;[].forEach.call(c.querySelectorAll('[data-vf]'),function(x){x.classList.toggle('on',x===b)})}});
+    $('vfS').onclick=function(){var v=vfSel==='auto'?{modo:'auto'}:vfSel==='verde'?{modo:'verde',ate:$('vfAte').value||''}:{modo:'img',img:vfSel.slice(4),ate:$('vfAte').value||''};
+      gravar('verso_fundo',v).then(function(ok){if(ok){fundoVerso();toast('Fundo do versículo salvo')}})};
     $('vsS').onclick=function(){
       var dias=DIAS.map(function(d,i){if(i===0)return {texto:'',ref:''};return {texto:norm(c.querySelector('[data-vt="'+i+'"]').value),ref:norm(c.querySelector('[data-vr="'+i+'"]').value)}});
       var falta=dias.filter(function(x){return x.texto&&!x.ref}).length;if(falta){toast('Falta a referência em '+falta+' dia(s)');return}

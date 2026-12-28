@@ -262,3 +262,6 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 -- v125: acessos_filtra ignora as duas contas do Bruno; métricas anexam o usuário aos registros feitos antes do login carregar; apagados os registros sem login do aparelho do Bruno (521fad91...)
 -- v126: conteudo 'versiculos_datas' {data:{texto,ref}} vale mais que o do dia da semana (app e notif_versiculo); Natal 25-27/12
 -- v127: Métricas › Culto em família por data (mais recente primeiro); notificação de relato abre #painel/mculto (bolinha na área e na aba); relatos novos marcados; ref do relato com dia e passagem
+
+-- v129: fundo do versículo editável (conteudo 'verso_fundo'), mesma permissão dos versículos
+-- create or replace function pode_conteudo: incluir 'verso_fundo' em ('versiculos',...) via pode('versiculos')

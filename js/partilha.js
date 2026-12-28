@@ -16,14 +16,18 @@
 
   /* fundos que a pessoa pode escolher na hora de compartilhar */
   var FUNDOS=[
-    // Natal (artes originais do app)
-    {k:'natal-estrela',n:'Estrela de Belém',img:'assets/fundos/natal-estrela.jpg',pais:1},{k:'natal-manjedoura',n:'Manjedoura',img:'assets/fundos/natal-manjedoura.jpg',pais:1},
-    {k:'natal-pastores',n:'Pastores',img:'assets/fundos/natal-pastores.jpg',pais:1},{k:'natal-luz',n:'Luz',img:'assets/fundos/natal-luz.jpg',pais:1},
+    // artes de temporada (calendário da IPB): só aparecem na época, e primeiro
+    {k:'natal-estrela',n:'Estrela de Belém',img:'assets/fundos/natal-estrela.jpg',pais:1,temp:'natal'},{k:'natal-manjedoura',n:'Manjedoura',img:'assets/fundos/natal-manjedoura.jpg',pais:1,temp:'natal'},
+    {k:'natal-pastores',n:'Pastores',img:'assets/fundos/natal-pastores.jpg',pais:1,temp:'natal'},{k:'natal-luz',n:'Luz',img:'assets/fundos/natal-luz.jpg',pais:1,temp:'natal'},
+    {k:'anonovo-aurora',n:'Aurora',img:'assets/fundos/anonovo-aurora.jpg',pais:1,temp:'anonovo'},{k:'anonovo-caminho',n:'Caminho',img:'assets/fundos/anonovo-caminho.jpg',pais:1,temp:'anonovo'},
+    {k:'pascoa-tumulo',n:'Túmulo vazio',img:'assets/fundos/pascoa-tumulo.jpg',pais:1,temp:'pascoa'},{k:'pascoa-cruz',n:'Cruz vazia',img:'assets/fundos/pascoa-cruz.jpg',pais:1,temp:'pascoa'},
+    {k:'reforma-biblia',n:'Bíblia aberta',img:'assets/fundos/reforma-biblia.jpg',pais:1,temp:'reforma'},{k:'reforma-porta',n:'A porta',img:'assets/fundos/reforma-porta.jpg',pais:1,temp:'reforma'},
     {k:'verde',n:'Verde'},{k:'floresta',n:'Floresta'},{k:'salvia',n:'Sálvia'},{k:'terracota',n:'Terracota'},
     {k:'papel',n:'Papel',claro:1},{k:'broto',n:'Broto',claro:1},
     {k:'montanhas',n:'Montanhas',img:'assets/fundos/montanhas.jpg',pais:1},{k:'mar',n:'Mar',img:'assets/fundos/mar.jpg',pais:1},{k:'trigo',n:'Trigo',img:'assets/fundos/trigo.jpg',pais:1},
     {k:'lago',n:'Lago',img:'assets/fundos/lago.jpg',pais:1},{k:'estrelas',n:'Estrelas',img:'assets/fundos/estrelas.jpg',pais:1},{k:'floresta2',n:'Floresta',img:'assets/fundos/floresta.jpg',pais:1},
     {k:'biblia',n:'Bíblia',img:'assets/hero-crer.jpg'},{k:'espaco',n:'Nosso espaço',img:'assets/projeto/op1-frente.jpg'}];
+  function fundosAgora(){var t=window.IPT_TEMPORADA?IPT_TEMPORADA.atual():'';return FUNDOS.filter(function(f){return !f.temp||f.temp===t})}
   function fundoDe(k){for(var i=0;i<FUNDOS.length;i++)if(FUNDOS[i].k===k)return FUNDOS[i];return null}
   function grad(ctx,a,b){var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   function brilho(ctx,x,y,r,c){var rg=ctx.createRadialGradient(x,y,10,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)}
@@ -140,7 +144,7 @@
     var a=c.querySelector('.pt-link');a.href=link;a.textContent=link.replace(/^https?:\/\//,'');
     abrirSheet('sh-partilha');
     var AM={verde:'linear-gradient(135deg,#1B3528,#2C8563)',floresta:'#1B3528',salvia:'linear-gradient(135deg,#86A291,#5D7A69)',terracota:'linear-gradient(135deg,#B5653F,#7E3F24)',papel:'#F4EFE6',broto:'linear-gradient(135deg,#EAF6EF,#CFEBDC)'};
-    var lista=(arte.tipo==='foto'&&arte.foto?[{k:'foto',n:'Foto',img:arte.foto}]:[]).concat(FUNDOS);
+    var lista=(arte.tipo==='foto'&&arte.foto?[{k:'foto',n:'Foto',img:arte.foto}]:[]).concat(fundosAgora());
     var atual=arte.fundo||(arte.tipo==='foto'&&arte.foto?'foto':arte.tipo==='papel'?'papel':'verde'),vez=0;
     var fs=c.querySelector('.pt-fundos');
     fs.innerHTML=lista.map(function(f){return '<button type="button" class="pt-f" data-k="'+f.k+'" aria-pressed="'+(f.k===atual)+'"><i style="background:'+(f.img?'url(\''+f.img+'\') center/cover':AM[f.k])+'"></i>'+f.n+'</button>'}).join('');

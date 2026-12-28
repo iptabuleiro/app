@@ -897,4 +897,6 @@ html,body{overflow-x:clip}
 .cd-licoes li::before{content:"";position:absolute;left:14px;top:15px;width:12px;height:7px;border-left:2px solid var(--v2);border-bottom:2px solid var(--v2);transform:rotate(-45deg)}
 
 .cd-leitura{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:#F7F3EA}.cd-leitura small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--v2);margin-bottom:6px}.cd-leitura p{margin:0 0 12px;font-size:16.5px;line-height:1.6;color:var(--v3)}.cd-leitura p:last-child{margin-bottom:0}
-.tempo-natal #v-inicio .verso{background:linear-gradient(100deg,rgba(8,18,32,.72) 0%,rgba(8,18,32,.35) 55%,rgba(8,18,32,0) 85%),url(../assets/fundos/verso-natal.jpg) center 35%/cover,#0E1E2C}
+
+#v-inicio .verso.com-fundo{background:linear-gradient(100deg,rgba(8,18,32,.72) 0%,rgba(8,18,32,.35) 55%,rgba(8,18,32,0) 85%),var(--vf) center 35%/cover,#0E1E2C}
+.vf-op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.vf-op button{border:2px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#0E3A28;color:#fff;font:500 12px Inter,sans-serif;height:64px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;background-size:cover;background-position:center}.vf-op button.on{border-color:var(--ipt-verde-1,#60C692);box-shadow:0 0 0 2px #fff inset}
