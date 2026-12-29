@@ -274,7 +274,7 @@
     var x=document.getElementById('ovMusFix');if(x)x.textContent=m.fixacao||'A definir';var y=document.getElementById('ovMusPrep');if(y)y.textContent=m.preparacao||'A definir';
   });
 
-  var css=document.createElement('style');css.textContent='.ld-abas.ld-abas6{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ld-abas.ld-abas6::-webkit-scrollbar{display:none}.ld-abas.ld-abas6 button{flex:0 0 auto;padding-left:16px;padding-right:16px}#ld-acessos .ld-acoes select{margin-top:4px}';document.head.appendChild(css);
+  var css=document.createElement('style');css.textContent='.ld-abas.ld-abas6{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ld-abas.ld-abas6::-webkit-scrollbar{display:none}.ld-abas.ld-abas6 button{flex:0 0 auto;padding-left:16px;padding-right:16px}#ld-acessos .ld-acoes select{margin-top:4px}#mu-avisos .mu-item.mu-link{cursor:pointer}#mu-avisos .mu-seta{margin-left:auto;align-self:center;color:var(--v2);flex:none;width:36px;height:36px;border-radius:50%;background:#E8F0EA;display:grid;place-items:center}';document.head.appendChild(css);
   // ---------- Acessos: o Conselho define quem é pastor, presbítero, diácono e líder ----------
   var NOMES={pendente:'Aguardando liberação',membro:'Membro',lider:'Líder de ministério',lider_pg:'Líder de PG',recepcao:'Recepção',dep_infantil:'Departamento infantil',coral:'Regente do coral',ump:'Diretoria UMP',saf:'Diretoria SAF',comunicacao:'Comunicação',tesoureiro:'Tesoureiro',diacono:'Diácono',presbitero:'Presbítero',pastor:'Pastor',admin:'Administrador',obra:'Comissão da reforma'};
   function acessos(){
