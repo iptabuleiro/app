@@ -259,7 +259,11 @@
       if(l.querySelector('[data-aviso="'+a.id+'"]'))return;
       var d=document.createElement('div');d.className='mu-item';d.dataset.aviso=a.id;
       d.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><small>Aviso</small><b></b><span></span></div>';
-      d.querySelector('b').textContent=a.titulo;d.querySelector(':scope > div > span').textContent=a.texto||'';l.insertBefore(d,l.firstChild);
+      d.querySelector('b').textContent=a.titulo;d.querySelector(':scope > div > span').textContent=a.texto||'';
+      // aviso com link: o cartão inteiro leva até lá (link do próprio app, como #semana-oracao, ou um site)
+      if(a.link){d.classList.add('mu-link');d.setAttribute('role','link');d.tabIndex=0;var ir=function(){var k=String(a.link);if(/^#/.test(k)){if(location.hash===k){location.hash='';setTimeout(function(){location.hash=k},30)}else location.hash=k}else window.open(k,'_blank','noopener')};
+        d.onclick=ir;d.onkeydown=function(e){if(e.key==='Enter')ir()};var c=document.createElement('span');c.className='mu-seta';c.setAttribute('aria-hidden','true');c.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';d.appendChild(c)}
+      l.insertBefore(d,l.firstChild);
     });
   };
   sb.from('avisos').select('*').eq('ativo',true).order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data&&r.data.length)muralExtras(r.data)});
