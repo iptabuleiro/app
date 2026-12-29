@@ -265,3 +265,6 @@ alter table public.filhos add column if not exists sociedades text[] not null de
 
 -- v129: fundo do versículo editável (conteudo 'verso_fundo'), mesma permissão dos versículos
 -- create or replace function pode_conteudo: incluir 'verso_fundo' em ('versiculos',...) via pode('versiculos')
+
+-- v131: Semana de Oração 2027 (conteudo 'semana_oracao' {link}: pode('enviar_aviso') ou admin/pastor/presbitero)
+-- notif_semana_oracao(): de 3 a 9/1/2027, às 5h50 de Maceió (cron 'ipt-semana-oracao' '50 8 * * *'), abre ./#semana-oracao
