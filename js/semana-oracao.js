@@ -77,7 +77,7 @@
     var s=$('sdoLkS');if(s)s.onclick=salvar;$('sdoPt').onclick=compartilhar}
   // compartilha o card da campanha (imagem) com o convite e o link da página
   function compartilhar(){var url=location.origin+location.pathname+'#semana-oracao',
-      txt='Campanha de oração · Semana Mundial de Oração\nPai Nosso · 3 a 9 de janeiro\nTodos os dias, das 6h às 7h, on-line.\n\nVeja os encontros e entre na oração pelo app da IPT:\n'+url;
+      txt='Oi! Queria te fazer um convite especial.\n\nDe 3 a 9 de janeiro, a minha igreja, a IPT (Igreja Presbiteriana do Tabuleiro), vai começar o ano orando junta, todos os dias, das 6h às 7h, on-line. Vamos caminhar pelo Pai Nosso e aprender com Jesus a orar e a viver como filhos de Deus.\n\nSeria uma alegria ter você com a gente, nem que seja em um dos dias. Dá para participar de casa, do jeito que você estiver.\n\nAqui estão os encontros e o link para entrar:\n'+url;
     fetch(CARD).then(function(r){return r.blob()}).then(function(b){var f=new File([b],'semana-de-oracao-ipt.jpg',{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:txt}).catch(function(){});
       if(navigator.share)return navigator.share({title:'Semana de Oração',text:txt}).catch(function(){});
