@@ -4,7 +4,7 @@
 (function(){
   function $(id){return document.getElementById(id)}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var PDF='assets/docs/semana-de-oracao-2027.pdf',INI=new Date(2027,0,3),CFG={link:''};
+  var PDF='assets/docs/semana-de-oracao-2027.pdf',CARD='assets/docs/semana-oracao-card.jpg',INI=new Date(2027,0,3),CFG={link:''};
   var E=[
    {d:'Domingo · 03/01',t:'Um Pai a quem pertencemos',v:'“Pai nosso, que estás nos céus.”',r:'Mateus 6.9',
     m:['Jesus nos ensina a começar a oração não falando sobre as nossas necessidades, mas falando daquele a quem nos dirigimos: Deus é nosso Pai. Por meio de Cristo, fomos recebidos em sua família e podemos nos aproximar dele com confiança, não como estranhos, mas como filhos amados. Essa relação não diminui a grandeza de Deus; pelo contrário, a expressão “que estás nos céus” nos lembra de sua majestade, santidade e soberania.','A palavra “nosso” também nos ensina que a vida cristã não é individualista. Quando oramos, reconhecemos que pertencemos a uma família formada por pessoas que compartilham a mesma graça. Não caminhamos sozinhos: temos um Pai e, nele, irmãos e irmãs com quem somos chamados a viver em amor, comunhão e cuidado mútuo.'],
@@ -45,6 +45,7 @@
    '#v-sdo .sdo-hero small{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#9FE0BE}#v-sdo .sdo-hero h1{font-family:var(--t-marca);font-size:34px;margin:4px 0 2px;color:#fff}#v-sdo .sdo-hero p{margin:0;color:#DDEFE5;font-size:15px}'+
    '#v-sdo .sdo-on{margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.1)}#v-sdo .sdo-on b{display:block;font-size:15.5px}#v-sdo .sdo-on span{font-size:13.5px;color:#DDEFE5}'+
    '#v-sdo .sdo-bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:#fff;color:#1B3528;font:inherit;font-weight:700;font-size:15.5px;text-decoration:none}#v-sdo .sdo-bt[aria-disabled=true]{opacity:.6}'+
+   '#v-sdo .sdo-pt{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}'+
    '#v-sdo .sdo-ed{margin-top:10px;display:flex;gap:6px}#v-sdo .sdo-ed input{flex:1;min-width:0;border:0;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}#v-sdo .sdo-ed button{border:0;border-radius:12px;padding:0 14px;background:#60C692;color:#1B3528;font:inherit;font-weight:700}'+
    '#v-sdo .sdo-enc{background:#fff;border-radius:18px;margin:10px 0;box-shadow:0 1px 0 #E3EAE5;overflow:hidden}#v-sdo .sdo-enc>button{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:14px;font:inherit;color:inherit}'+
    '#v-sdo .sdo-n{flex:none;width:38px;height:38px;border-radius:12px;background:#E3F4EA;color:var(--v2);display:grid;place-items:center;font-weight:700}#v-sdo .sdo-enc.hoje .sdo-n{background:var(--v2);color:#fff}'+
@@ -55,6 +56,7 @@
    '#v-sdo .sdo-pdf{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#E3F4EA;color:var(--v2);font-weight:700;text-decoration:none;margin:6px 0 10px}#v-sdo .sdo-fim{font-size:14.5px;color:var(--t2);line-height:1.55}#v-sdo .sdo-cred{font-size:12px;color:var(--t2);margin:12px 0 30px}';
   document.head.appendChild(css);
   var IC_VID='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
+      IC_PT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>',
       IC_PDF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
   function vista(){var v=$('v-sdo');if(v)return v;v=document.createElement('main');v.id='v-sdo';v.className='vista';v.hidden=true;var c=$('v-culto');(c&&c.parentNode||document.body).insertBefore(v,c?c.nextSibling:null);return v}
   function encHtml(e,i,aberto,hoje){return '<section class="sdo-enc'+(hoje?' hoje':'')+'" id="sdoE'+i+'"><button type="button" aria-expanded="'+(aberto?'true':'false')+'" data-i="'+i+'"><span class="sdo-n">'+(i+1)+'</span><span><small>'+esc(e.d)+(hoje?'<span class="tag">Hoje</span>':'')+'</small><h3>'+esc(e.t)+'</h3></span></button>'+
@@ -62,17 +64,26 @@
     '<h4>Aplicação</h4><ol>'+e.a.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ol><h4>Guia de oração</h4>'+(e.gi?'<p>'+esc(e.gi)+'</p>':'')+'<ul>'+e.g.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul></div></section>'}
   function desenhar(){var v=vista(),hi=hojeIdx(),ed=podeEditar(),link=CFG.link||'';
     v.innerHTML='<button class="voltar" onclick="mostrar(\'inicio\')" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>'+
-     '<div class="sdo-hero"><small>Semana Mundial de Oração · 3 a 9/1</small><h1>Pai Nosso</h1><p>Aprendendo a orar e a viver como filhos (Mateus 6.9-13).</p>'+
+     '<div class="sdo-hero"><small>Campanha de oração · 3 a 9/1</small><h1>Pai Nosso</h1><p>Aprendendo a orar e a viver como filhos (Mateus 6.9-13).</p>'+
      '<div class="sdo-on"><b>Oração on-line, todos os dias, das 6h às 7h</b><span>'+(hi>=0?'Hoje: '+esc(E[hi].t):'De domingo, 3/1, a sábado, 9/1.')+'</span>'+
      (link?'<a class="sdo-bt" href="'+esc(link)+'" target="_blank" rel="noopener">'+IC_VID+'Entrar na oração on-line</a>':'<span class="sdo-bt" aria-disabled="true">'+IC_VID+'O link da chamada vai aparecer aqui</span>')+
-     (ed?'<div class="sdo-ed"><input id="sdoLk" type="url" inputmode="url" placeholder="Cole o link da chamada" value="'+esc(link)+'" aria-label="Link da chamada"><button type="button" id="sdoLkS">Salvar</button></div>':'')+'</div></div>'+
+     '<button type="button" class="sdo-bt sdo-pt" id="sdoPt">'+IC_PT+'Compartilhar a campanha</button>'+(ed?'<div class="sdo-ed"><input id="sdoLk" type="url" inputmode="url" placeholder="Cole o link da chamada" value="'+esc(link)+'" aria-label="Link da chamada"><button type="button" id="sdoLkS">Salvar</button></div>':'')+'</div></div>'+
      E.map(function(e,i){return encHtml(e,i,i===hi,i===hi)}).join('')+
      '<h4>Roteiro para os encontros · 60 a 70 min</h4><div class="sdo-rot">'+ROT.map(function(r){return '<div><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span><p>'+esc(r[2])+'</p></div>'}).join('')+'</div>'+
      '<a class="sdo-pdf" href="'+PDF+'" target="_blank" rel="noopener" download>'+IC_PDF+'Baixar o guia completo (PDF)</a>'+
      '<h4>Encerramento</h4><p class="sdo-fim">A oração que Jesus nos ensinou não deve ficar restrita aos momentos de reunião. Ela deve moldar nossa maneira de pensar, nossas prioridades, nossos relacionamentos e nosso testemunho no mundo.</p>'+
      '<p class="sdo-cred">Guia de oração: Equipe APECOM. Textos bíblicos do guia citados conforme o original.</p>';
     v.querySelectorAll('.sdo-enc>button').forEach(function(b){b.onclick=function(){var c=b.nextElementSibling,ab=c.hidden;c.hidden=!ab;b.setAttribute('aria-expanded',ab?'true':'false')}});
-    var s=$('sdoLkS');if(s)s.onclick=salvar}
+    var s=$('sdoLkS');if(s)s.onclick=salvar;$('sdoPt').onclick=compartilhar}
+  // compartilha o card da campanha (imagem) com o convite e o link da página
+  function compartilhar(){var url=location.origin+location.pathname+'#semana-oracao',
+      txt='Campanha de oração · Semana Mundial de Oração\nPai Nosso · 3 a 9 de janeiro\nTodos os dias, das 6h às 7h, on-line.\n\nVeja os encontros e entre na oração pelo app da IPT:\n'+url;
+    fetch(CARD).then(function(r){return r.blob()}).then(function(b){var f=new File([b],'semana-de-oracao-ipt.jpg',{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:txt}).catch(function(){});
+      if(navigator.share)return navigator.share({title:'Semana de Oração',text:txt}).catch(function(){});
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='semana-de-oracao-ipt.jpg';document.body.appendChild(a);a.click();a.remove();
+      if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast('Imagem baixada e convite copiado')},function(){toast('Imagem baixada')});else toast('Imagem baixada')})
+    .catch(function(){if(navigator.share)navigator.share({title:'Semana de Oração',text:txt}).catch(function(){});else toast('Não conseguimos compartilhar agora. Tente de novo.')})}
   function salvar(){var l=($('sdoLk').value||'').trim();if(l&&!/^https:\/\//i.test(l)){toast('Cole um link que comece com https://');return}
     var db=window.IPT_DB;if(!db){toast('Sem conexão agora. Tente de novo.');return}var b=$('sdoLkS');b.disabled=true;
     var nv={link:l};db.from('conteudo').upsert({chave:'semana_oracao',valor:nv,atualizado_em:new Date().toISOString()}).then(function(r){b.disabled=false;
